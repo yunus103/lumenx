@@ -3,6 +3,7 @@
 // build.ts for how each part is turned.
 // Modelling a new turned lamp = add its file here, register it in ../../models.ts, fill the product's modelKey.
 import type { Grain, ShadeSpec } from "../materials";
+import { finish3D, type Finish3D } from "../../finishes";
 
 // r, y; a third value marks a hard edge, where the smooth curve stops and a new one starts
 export type ProfilePoint = [r: number, y: number, corner?: 1];
@@ -42,6 +43,8 @@ export interface OpalShell {
   tint?: string;
   // Opt-in: alabaster clouding as ShadeSpec alabaster (Carina), here on the shell: top-level `opal` or `hat.opal`
   alabaster?: { scale: number; strength: number };
+  // Opt-in: veins in the shell (a veined marble or alabaster dome: Flora), see Veins; `glow` tints them at night
+  veins?: Veins;
 }
 
 // Opt-in: the profile's runs between two of its corners (`from`, `to`: heights in cm, like `knurl`) keep one finish
@@ -93,6 +96,44 @@ export interface Marble {
   scale: number;
   width: number;
   rough?: number;
+  // Opt-in: the crackle network instead of the strands, and drips of the vein colour (see Veins)
+  style?: "strands" | "crackle";
+  specks?: number;
+}
+
+// Veins drawn on a stone zone (StoneFinish) or an opal shell (OpalShell): `color`, `scale` (cm) and `width` (mm) as
+// Marble's. `style` "strands" (default): Marble's thin wandering strands. "crackle": a crazed print, polygonal cells
+// about `scale` cm across outlined by dark cracks `width` mm wide (half to 1.5 times that along each), finer cracks
+// branching off in places (Amore: scale 2, width 1). `glow` (opal shells): the colour the shell's glow takes through a
+// vein (relative, 1 = unchanged): pale veins by day turn warm at night (Flora's orange veins). `specks` (0-1): dots
+// 0.6-1.6 mm across in the veins' colour scattered over the surface (Flora 0.6).
+export interface Veins {
+  color: string;
+  scale: number;
+  width: number;
+  style?: "strands" | "crackle";
+  glow?: string;
+  specks?: number;
+}
+
+// Opt-in: a stone zone, as a FixedFinish but drawn in its own colour whatever the finish, never metal: the profile's
+// runs between `from` and `to` (heights in cm, corners). `color` is the ground (as lit by day), `rough` its roughness
+// (0.9, matte, when left out), `speckle` (0-1) a granular speckle of lighter and darker grains well under 1 mm (1 a
+// travertine), `pores` (0-1) how many dark pinholes 0.3-1 mm across are scattered over it (0.5 a travertine),
+// `veins` a vein print over it (see Veins). `glow`: a translucent body lit from inside (resin, onyx): at night it
+// glows in its own colour, veins dark over it, brightest at the light's height and fading downwards over `fade` cm;
+// `strength` sets how bright (Amore 5, fade 5). Far copies draw the stone plain, without the glow.
+export interface StoneFinish {
+  from: number;
+  to: number;
+  stone: {
+    color: string;
+    rough?: number;
+    speckle?: number;
+    pores?: number;
+    veins?: Veins;
+    glow?: { strength: number; fade: number };
+  };
 }
 
 // Opt-in, per spec: a wood finish drawn in this lamp's photo stain instead of the calibrated one (Defne's), whenever
@@ -137,7 +178,7 @@ export interface HatSpec {
   grain?: Grain;
   facets?: Facets;
   opal?: OpalBand | OpalShell;
-  fixed?: FixedFinish[];
+  fixed?: (FixedFinish | StoneFinish)[];
   // Opt-in: the hat's painted inside, lit by an LED hidden in a housing under it (Bella): a FixedFinish zone (its
   // runs between `from` and `to`) that takes the LED's light at night as lit paint, never brighter than about white,
   // and replaces the LED disc, which is then not drawn. Far copies keep the disc.
@@ -159,7 +200,7 @@ export interface KitSpec {
     // grooves are, relative to the first's (default 1, a full diamond). Same finish as the body.
     knurl?: { from: number; to: number; pitch: number; angle: number; cross?: number };
     facets?: Facets;
-    fixed?: FixedFinish[];
+    fixed?: (FixedFinish | StoneFinish)[];
     // Opt-in: fine brushing lines round the axis (0-1, how strongly they break up the reflections; 0.5 is Torino's
     // satin brushed brass), on brushed metal finishes only (metalness above 0.5 and roughness 0.2 or more: not krom,
     // not paint) and with `antique`. A side view shows fine horizontal streaks, a flat top concentric ones. Not on
@@ -171,7 +212,7 @@ export interface KitSpec {
   antique?: Antique;
   marble?: Marble;
   // Opt-in, see WoodTone: per wood finish slug
-  woodTone?: Partial<Record<"ceviz" | "kayin", WoodTone>>;
+  woodTone?: Partial<Record<"ceviz" | "kayin" | "ahsap", WoodTone>>;
   // `shape` (opt-in): the button's outline in units of r and h, [0, 0] to [0, 1] (the default dome when left out:
   // [[0, 0], [1, 0], [1, 0.2], [0.9, 0.6], [0.55, 0.92], [0, 1]]). `finish` (opt-in): "body" for the selected finish,
   // or a slug from finishes.ts; brass when left out.
@@ -181,11 +222,21 @@ export interface KitSpec {
   glass?: GlassPart;
   details?: Detail[];
   light: { kelvin: number; lumen: number; y: number; dimmer: number[]; body: number; bounce: number };
+  // Opt-in: finishes (slugs from finishes.ts) that are another casting, built from their own whole spec instead of
+  // this one (Amore's all-beech `ahsap` body). Picking one rebuilds the lamp; its own `variants` are ignored.
+  variants?: Record<string, KitSpec>;
 }
 
 const loaded: Record<string, KitSpec> = {};
 
-export const kitSpec = (key: string) => loaded[key];
+// The spec the lamp is built from in `finish`: a variant's (KitSpec variants) or its own. Matched by value, as the
+// finish may arrive as a copy.
+export function kitSpec(key: string, finish: Finish3D): KitSpec {
+  const spec = loaded[key];
+  const same = (f: Finish3D) => f.hex === finish.hex && f.metal === finish.metal && f.wood?.early === finish.wood?.early;
+  const hit = Object.entries(spec.variants ?? {}).find(([slug]) => same(finish3D({ slug: { current: slug } })));
+  return hit ? hit[1] : spec;
+}
 
 export async function loadKitSpec(key: string) {
   loaded[key] ||= (await import(`./${key}`)).default as KitSpec;

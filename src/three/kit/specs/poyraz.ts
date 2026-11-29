@@ -11,7 +11,7 @@ const poyraz: KitSpec = {
   body: {
     // oak-like stained wood: a horizontal pith through the ball's centre, turned towards the camera, puts the photo's
     // bullseye on the front-right of the ball; rings ~1.8 mm
-    grain: { pith: [0, 5.15, 0], dir: [0.72, 0.04, 0.69], ring: 0.18, contrast: 0.5 },
+    grain: { pith: [0, 5.15, 0], dir: [0.72, 0.04, 0.69], ring: 0.18, contrast: 0.5, figure: { wood: "oak", streaks: 0.6 } },
     profile: [
       // straight foot ring
       [0, 0.08], [2.78, 0.08, 1], [2.86, 0.11], [2.9, 0.2], [2.9, 0.55], [2.9, 0.9], [2.9, 1.25], [2.9, 1.6, 1],
@@ -31,7 +31,7 @@ const poyraz: KitSpec = {
   },
   hat: {
     // a side-grain blank of its own, its pith running out through the front of the rim: the photos' oval rings there, streaks across the top
-    grain: { pith: [0, 20.1, 5.4], dir: [1, 0, 0], ring: 0.18, contrast: 0.5, pores: 0.6 },
+    grain: { pith: [0, 20.1, 5.4], dir: [1, 0, 0], ring: 0.18, contrast: 0.5, pores: 0.6, figure: { wood: "oak" } },
     profile: [
       // flat underside round the LED, the rim rolling up into the widest point and over into the flat top
       [0.48, 18.7], [3.7, 18.7, 1], [3.95, 18.72], [4.2, 18.79], [4.4, 18.9], [4.55, 19.05], [4.65, 19.24], [4.71, 19.45],

@@ -7,6 +7,7 @@ import { finish3D, woodFromHex, type Finish3D, type WoodFinish } from "../finish
 import {
   alabastered,
   brightnessLimited,
+  insideLit,
   CM,
   LINEN_TILE,
   fabricMaterial,
@@ -17,15 +18,17 @@ import {
   marbled,
   opalMaterial,
   radiusAt,
+  stoned,
   ringShadowed,
   surfaceTreated,
   woodMaterial,
+  woven,
   type LinerUniforms,
   type RingUniforms,
   type ShadeSpec,
   type WashSpec,
 } from "./materials";
-import type { Facets, FixedFinish, GlassPart, KitSpec, OpalShell, ProfilePoint } from "./specs";
+import type { Facets, FixedFinish, GlassPart, KitSpec, OpalShell, ProfilePoint, StoneFinish } from "./specs";
 
 const v2 = (r: number, y: number) => new THREE.Vector2(r * CM, y * CM);
 
@@ -336,12 +339,34 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     }
     return z.m;
   };
+  // a stone zone (StoneFinish): paint in its own colour with its speckle, pores and veins, lit as a fixed zone; one
+  // with a glow also takes the lamp's light from inside (driven with the fabrics in setLight). Far copies: plain.
+  const glowing: ReturnType<typeof insideLit>[] = [];
+  const stoneMat = (st: StoneFinish["stone"]) => {
+    const key = "stone:" + JSON.stringify(st);
+    let z = fixed.get(key);
+    if (!z) {
+      const r = st.rough ?? 0.9;
+      const m = new THREE.MeshPhysicalMaterial({ color: st.color, metalness: 0, roughness: far ? Math.max(r, 0.55) : r });
+      m.userData.envI = 1;
+      if (!far) {
+        const v = st.veins;
+        if (v) marbled(m, v.color, v.scale, v.width / 10, v.style, undefined, v.specks).uMarble.value = 1;
+        stoned(m, st.speckle ?? 0, st.pores ?? 0);
+        if (st.glow) glowing.push(insideLit(m, st.glow.strength, st.glow.fade));
+      }
+      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash), limit: brightnessLimited(m), top: BODY_LIMIT };
+      fixed.set(key, z);
+    }
+    return z.m;
+  };
   // the runs of each fixed-finish zone as their own meshes, the rest in the selected finish. A part with no runs
   // (a hat wholly in fixed zones) gets no mesh: an empty geometry can't be built.
-  const zoned = (all: THREE.Vector2[][], zones: (FixedFinish & { lit?: boolean })[] = []) => ({
+  const zoned = (all: THREE.Vector2[][], zones: ((FixedFinish & { lit?: boolean }) | StoneFinish)[] = []) => ({
     rest: all.filter((run) => !zones.some((z) => within(run, z.from, z.to))),
     zones: zones.flatMap((z) => {
       const runs = all.filter((run) => within(run, z.from, z.to));
+      if ("stone" in z) return runs.length ? [{ runs, brush: 0, mat: stoneMat(z.stone) }] : [];
       const brush = far ? 0 : (z.brush ?? 0);
       return runs.length ? [{ runs, brush, mat: fixedMat(z.finish, z.rough, z.lit, brush > 0) }] : [];
     }),
@@ -362,7 +387,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   const antiqueAs = antique && finish3D({ slug: { current: antique.finish } });
   // a marble print (KitSpec marble): one patch on the body's material, which the hat and a body-finish button share
   const marble = wood ? undefined : spec.marble;
-  const marb = marble && marbled(surface, marble.vein, marble.scale, marble.width / 10);
+  const marb = marble && marbled(surface, marble.vein, marble.scale, marble.width / 10, marble.style, undefined, marble.specks);
   const marbleAs = marble && finish3D({ slug: { current: marble.finish } });
   const probeHide: THREE.Mesh[] = [];
   if (bodyZones.rest.length) {
@@ -457,7 +482,13 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     const circ = Math.PI * (s.rBottom + s.rTop);
     const outer = s.opal
       ? opalMaterial(s.transmission)
-      : fabricMaterial({ color: "#eee4cc", transmission: s.transmission, ...linenSet([Math.round(circ / LINEN_TILE), s.h / LINEN_TILE]) });
+      : s.weave
+        ? fabricMaterial({ color: s.weave.color, transmission: s.transmission })
+        : fabricMaterial({ color: "#eee4cc", transmission: s.transmission, ...linenSet([Math.round(circ / LINEN_TILE), s.h / LINEN_TILE]) });
+    if (s.weave && !s.opal) {
+      const slant = Math.hypot(s.h, s.rBottom - s.rTop);
+      woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open);
+    }
     const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: "#efe6d2", transmission: s.liner, inward: true });
     if (s.opal && s.alabaster) for (const m of [outer, inner]) alabastered(m, s.alabaster.scale, s.alabaster.strength);
     // the tape is folded over the rim: three layers of fabric, so lit from inside it reads as a band a little darker
@@ -498,7 +529,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       const capGeo = lathe([v2(0, y1 - capT / 2), v2(s.rTop - 0.05, y1 - capT / 2), v2(s.rTop - 0.05, y1 + capT / 2), v2(0, y1 + capT / 2)], far ? 24 : 120);
       const cap = s.opal
         ? opalMaterial(s.transmission * 1.6)
-        : fabricMaterial({ color: "#eee4cc", transmission: s.transmission * 1.6, ...linenSet([(2 * s.rTop) / LINEN_TILE, (2 * s.rTop) / LINEN_TILE]) });
+        : fabricMaterial({ color: s.capColor ?? "#eee4cc", transmission: s.transmission * 1.6, ...linenSet([(2 * s.rTop) / LINEN_TILE, (2 * s.rTop) / LINEN_TILE]) });
       fabrics.push(cap);
       add(capGeo, cap, false);
       // Planar UVs for the disc so the weave doesn't pinch towards the centre
@@ -523,6 +554,8 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     const inside = opalMaterial(o.transmission, false, o.rough, o.tint);
     inside.side = THREE.BackSide;
     if (o.alabaster) for (const m of [out, inside]) alabastered(m, o.alabaster.scale, o.alabaster.strength);
+    const v = far ? undefined : o.veins;
+    if (v) for (const m of [out, inside]) marbled(m, v.color, v.scale, v.width / 10, v.style, v.glow, v.specks).uMarble.value = 1;
     fabrics.push(out, inside);
     add(shell, out, false);
     add(shell, inside, false);
@@ -657,6 +690,11 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       };
       for (const u of lit) liner(u, body);
       for (const { m, u } of fixed.values()) if (u) liner(u, m.metalness > 0.5 ? L.body : L.body * PAINT_BODY);
+      for (const u of glowing) {
+        u.uGlowI.value = intensity;
+        u.uGlowL.value.copy(worldPos);
+        u.uGlowColor.value.copy(c);
+      }
       for (const u of rings) u.uBase.value.copy(worldPos).sub(lampPos);
     },
   };

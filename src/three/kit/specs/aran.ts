@@ -20,7 +20,7 @@ const aran: KitSpec = {
   },
   hat: {
     // a side-grain blank of its own: near-horizontal streaks across the cone, parallel figure on the top
-    grain: { pith: [0, 18, -40], dir: [1, 0.04, 0.12], ring: 0.13, contrast: 0.25, pores: 0.5 },
+    grain: { pith: [0, 18, -40], dir: [1, 0.04, 0.12], ring: 0.13, contrast: 0.25, pores: 0.5, rays: "along" },
     profile: [
       // LED plate recessed inside a thin rim, the rim's rounded outer edge, the straight cone, a softened top edge
       [1.45, 15.6], [6.2, 15.6, 1], [6.2, 15.5, 1], [6.56, 15.5], [6.64, 15.52], [6.69, 15.57], [6.7, 15.64],

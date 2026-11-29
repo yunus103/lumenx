@@ -4,7 +4,6 @@ import * as THREE from "three";
 import { coarse } from "../env";
 import { lathe, pleatedShade, pointLight } from "../geometry";
 import { buildLamp, type KitLamp } from "../kit/build";
-import { kitSpec } from "../kit/specs";
 import { pleatTex } from "../textures";
 import type { Viewer } from "../Viewer";
 import type { SceneMaterials } from "./materials";
@@ -28,9 +27,10 @@ const KIT_SHADOW_FAR = 4;
 // Lamps built by the kit from a photo-measured spec. Light leaving the shade's bottom opening comes off the
 // whole lit liner, not a point on the axis (the neck would shadow the body), so shadowed points on a ring just
 // inside the opening carry it. The lamp's own parts ignore them: the kit lights its body from the liner and
-// computes the fabric's glow in its shader, from the same intensity.
-export function kitLamp(v: Viewer, key: string, parent: THREE.Object3D, dummy: boolean): LampInfo & { lamp: KitLamp } {
-  const lamp = buildLamp(kitSpec(key), dummy);
+// computes the fabric's glow in its shader, from the same intensity. Built from the viewer's current spec (a finish's
+// variant or the lamp's own).
+export function kitLamp(v: Viewer, parent: THREE.Object3D, dummy: boolean): LampInfo & { lamp: KitLamp } {
+  const lamp = buildLamp(v.lampSpec!, dummy);
   parent.add(lamp.group);
   v.emitters.push(...lamp.emitters);
   const seen = new Set<THREE.Material>();

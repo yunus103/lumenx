@@ -462,6 +462,8 @@ def main() -> None:
     finish = args.finish or next((f for f in known if f in image["fileName"]), "ceviz" if spec["body"].get("grain") else "gold")
     if finish not in known:
         raise SystemExit(f"unknown finish '{finish}': {known}")
+    # a finish that is another casting is fitted with its own spec (KitSpec variants)
+    spec = spec.get("variants", {}).get(finish, spec)
     photo = image_path(image)
 
     outlines = parts(spec)

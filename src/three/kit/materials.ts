@@ -226,6 +226,13 @@ export interface ShadeSpec {
   thickness: number;
   tape: number;
   cap?: boolean;
+  // the cap's fabric colour (the wall's linen colour when left out), e.g. a white disc on a woven shade (Kamelya)
+  capColor?: string;
+  // Opt-in: a coarse open basket weave on the wall instead of linen (Kamelya, Lila): flat ribbons `color` on a square
+  // grid `pitch` cm apart, open square holes `open` (0-1) of the pitch wide between them. By day the holes show the
+  // shaded liner, darker; at night each hole glows near white and the ribbons warm, darker where they cross. The
+  // shade's `transmission` still sets the mean glow. The tape and cap stay linen.
+  weave?: { pitch: number; open: number; color: string };
   // Opt-in: smooth white opal (milky acrylic) instead of linen: no weave, no tape, glossy; the same glow
   opal?: boolean;
   // Opt-in, with `opal`: the wall turned from this profile (r, y in cm; a bell closed at the top) instead of the cone,
@@ -541,7 +548,10 @@ export function surfaceTreated(m: THREE.MeshPhysicalMaterial): SurfaceUniforms {
 /* ---------- marble and alabaster ---------- */
 
 // Gradient noise: smooth, without value noise's lattice-aligned creases, which show in warped strands and clouds.
+// Guarded: one material may take several patches that use it (an opal shell with alabaster and veins).
 const GNOISE = /* glsl */ `
+#ifndef KIT_GNOISE
+#define KIT_GNOISE
   float kgh(vec3 p) { p = fract(p * vec3(.1031, .103, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
   vec3 kgg(vec3 p) { return vec3(kgh(p), kgh(p + 17.1), kgh(p + 31.7)) * 2. - 1.; }
   float kgc(vec3 i, vec3 f, vec3 o) { return dot(kgg(i + o), f - o); }
@@ -550,13 +560,15 @@ const GNOISE = /* glsl */ `
     return mix(mix(mix(kgc(i, f, vec3(0, 0, 0)), kgc(i, f, vec3(1, 0, 0)), u.x), mix(kgc(i, f, vec3(0, 1, 0)), kgc(i, f, vec3(1, 1, 0)), u.x), u.y),
                mix(mix(kgc(i, f, vec3(0, 0, 1)), kgc(i, f, vec3(1, 0, 1)), u.x), mix(kgc(i, f, vec3(0, 1, 1)), kgc(i, f, vec3(1, 1, 1)), u.x), u.y), u.z);
   }
+#endif
 `;
 
 // Veins: six sets of thin sheets, each set roughly parallel (bent by its own warp) across one of six evenly spread
 // directions; where a sheet cuts the surface it draws a strand. Every slot of a set's spacing holds a strand or none,
 // shifted within the slot, with its own width and ink, cut into pieces by its own noise, so the strands start and stop
 // independently and the six sets cross at every angle as the print's thrown strands do. All share a warp that bends
-// them, one that meanders them and creased ones that kink them and crinkle their edges. Solid in object space: no seam
+// them, one that meanders them, a finer smooth one that curls them like thrown hairs (creased, it kinked them into
+// cracks) and a faint creased one that roughens their edges. Solid in object space: no seam
 // round the turning. Each strand is box-filtered over the pixel from its distance in pixels, so one thinner than a
 // pixel draws fainter instead of breaking into dashes; detail and whole sets whose spacing shrinks to a few pixels
 // fade to their mean tone.
@@ -577,7 +589,7 @@ const MARBLE = /* glsl */ `
     // fades for detail of period p (in units of the scale): gone before it would alias
     #define MFADE(p) smoothstep(3., 8., uMScale * (p) / px)
     vec3 Pw = P + uMScale * (marbleWarp(q * .7, 0.) * .2 + marbleWarp(q * 1.8, 41.) * .1 * MFADE(.55)
-      + (abs(marbleWarp(q * 4., 3.)) - .25) * .07 * MFADE(.25) + (abs(marbleWarp(q * 16., 7.)) - .25) * .045 * MFADE(.06));
+      + marbleWarp(q * 4., 3.) * .07 * MFADE(.25) + (abs(marbleWarp(q * 16., 7.)) - .25) * .015 * MFADE(.06));
     vec3 Q = Pw / uMScale;
     vec3 N = normalize(vMarbN);
     // thick and thin along each strand, where the ink pooled or ran thin
@@ -618,13 +630,101 @@ const MARBLE = /* glsl */ `
   }
 `;
 
+// Crackle: a dipped print over a crazed glaze, polygonal cells outlined by dark cracks (Amore). The cells are a solid
+// Voronoi field in object space (cut by the surface: no seam round the turning), its edges warped so they wander and
+// jag; a second, finer field draws cracks branching off and splitting some cells, only in places. Cracks vary in width
+// along their length and in darkness from place to place. Each is box-filtered over the pixel from its distance to
+// the cell edge; where the cells shrink to a few pixels the print fades to its mean tone.
+const CRACKLE = /* glsl */ `
+  uniform float uMarble, uMScale, uMWidth;
+  uniform vec3 uVein;
+  varying vec3 vMarbP, vMarbN;
+  vec3 crH(vec3 p) { return vec3(kgh(p), kgh(p + 17.1), kgh(p + 31.7)); }
+  // distance (cell units) to the nearest edge of x's cell (Quilez's two passes) and that edge's normal (in en);
+  // branch-free (ANGLE compile times)
+  float crEdge(vec3 x, out vec3 en) {
+    vec3 n = floor(x), f = fract(x), mg = vec3(0.), mr = vec3(0.);
+    float md = 8.;
+    for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec3 g = vec3(i, j, k), r = g + crH(n + g) - f;
+      float d = dot(r, r), s = step(d, md);
+      md = mix(md, d, s); mr = mix(mr, r, s); mg = mix(mg, g, s);
+    }
+    md = 8.;
+    en = vec3(0., 1., 0.);
+    for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec3 g = mg + vec3(i, j, k), r = g + crH(n + g) - f, e = r - mr;
+      float l = dot(e, e);
+      e *= inversesqrt(l + 1e-12);
+      float d = mix(8., dot(.5 * (mr + r), e), step(1e-6, l)), s = step(d, md);
+      md = mix(md, d, s); en = mix(en, e, s);
+    }
+    return md;
+  }
+  // a crack network of cells sc cm across (a little taller than wide), cracks w cm wide; px the pixel size (cm)
+  float crack(vec3 P, vec3 N, float sc, float w, float px, float seed) {
+    vec3 q = P / sc * vec3(1., .8, 1.);
+    float jag = smoothstep(2., 6., sc / 9. / px);
+    vec3 qw = q + vec3(gn(q * 1.7 + seed), gn(q * 1.7 + seed + 5.3), gn(q * 1.7 + seed + 11.7)) * .16
+      + vec3(gn(q * 9. + seed), gn(q * 9. + seed + 3.1), gn(q * 9. + seed + 8.2)) * .035 * jag
+      + vec3(gn(q * 30. + seed), gn(q * 30. + seed + 4.7), gn(q * 30. + seed + 9.9)) * .012 * smoothstep(2., 6., sc / 30. / px);
+    vec3 en;
+    float d = crEdge(qw, en) * sc / px;
+    // a cell face nearly along the surface would cut it in a broad smear: such a crack thins out and goes
+    float facing = smoothstep(.45, .8, length(cross(en, N)));
+    float wp = w * mix(.35, 1.6, smoothstep(-.35, .35, gn(q * 3. + seed + 20.) + .5 * gn(q * 11. + seed + 2.))) / px;
+    float cov = clamp(min(d + .5, wp * .5) - max(d - .5, -wp * .5), 0., 1.) * facing;
+    // ink soaked a little into the glaze round each crack: a frayed, faint edge
+    cov = max(cov, .15 * exp(-max(d - wp * .5, 0.) / max(wp * 1.2, 1.)) * facing * jag);
+    return mix(min(w * 2.2 / sc, 1.) * .8, cov, smoothstep(3., 8., sc / px));
+  }
+  float marbleVeins(vec3 P) {
+    float px = max(max(length(dFdx(P)), length(dFdy(P))), 1e-5);
+    vec3 q = P / uMScale;
+    vec3 N = normalize(vMarbN);
+    float c = crack(P, N, uMScale, uMWidth, px, 0.);
+    float sub = crack(P, N, uMScale * .45, uMWidth * .5, px, 37.) * smoothstep(0., .3, gn(q * 1.3 + 61.)) * .7;
+    float ink = mix(.65, 1., smoothstep(-.25, .25, gn(q * 2.2 + 13.)));
+    return max(c, sub) * ink;
+  }
+`;
+
+// Specks in a vein print: dots ~0.6-1.6 mm across in the veins' colour, scattered as the stone's pores are (a 4 mm
+// lattice, each cell holding one with probability uMSpecks), fading out once finer than the pixel.
+const SPECKS = /* glsl */ `
+  uniform float uMSpecks;
+  float marbleSpecks(vec3 P) {
+    float px = max(max(length(dFdx(P)), length(dFdy(P))), 1e-5);
+    vec3 i = floor(P / .4), c = (i + .2 + .6 * vec3(kgh(i + 5.1), kgh(i + 25.3), kgh(i + 45.9))) * .4;
+    float s = kgh(i + 9.7), r = mix(.03, .08, s * s);
+    return step(kgh(i + 15.3), uMSpecks) * (1. - smoothstep(r - px * .5, r + px * .5, length(P - c))) * (1. - smoothstep(r, r * 3., px)) * mix(.5, 1., kgh(i + 2.9));
+  }
+`;
+
 export interface MarbleUniforms {
   uMarble: U<number>;
 }
 
-// `scale`, `width` in cm (KitSpec marble's width is in mm)
-export function marbled(m: THREE.MeshPhysicalMaterial, vein: string, scale: number, width: number): MarbleUniforms {
-  const u = { uMarble: { value: 0 }, uMScale: { value: scale }, uMWidth: { value: width }, uVein: { value: new THREE.Color(vein) } };
+// `scale`, `width` in cm (KitSpec marble's width is in mm). `style`: the strands (Konra) or the crackle (Amore).
+// `glow` (opal shells): the colour the shell's own glow takes through a vein, so the veins show lit from inside.
+// `specks` (0-1): dots in the veins' colour scattered over it (Veins specks).
+export function marbled(
+  m: THREE.MeshPhysicalMaterial,
+  vein: string,
+  scale: number,
+  width: number,
+  style: "strands" | "crackle" = "strands",
+  glow?: string,
+  specks = 0
+): MarbleUniforms {
+  const u = {
+    uMarble: { value: 0 },
+    uMScale: { value: scale },
+    uMWidth: { value: width },
+    uVein: { value: new THREE.Color(vein) },
+    uVeinGlow: { value: new THREE.Color(glow ?? "#ffffff") },
+    uMSpecks: { value: specks },
+  };
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     prev.call(m, s, r);
@@ -632,16 +732,98 @@ export function marbled(m: THREE.MeshPhysicalMaterial, vein: string, scale: numb
     s.vertexShader =
       "varying vec3 vMarbP, vMarbN;\n" +
       s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvMarbP = transformed * 100.;\nvMarbN = objectNormal;");
-    s.fragmentShader =
+    let f =
       GNOISE +
-      MARBLE +
+      (style === "crackle" ? CRACKLE : MARBLE) +
+      (specks ? SPECKS : "") +
       s.fragmentShader.replace(
         "#include <color_fragment>",
-        "#include <color_fragment>\nif (uMarble > .5) diffuseColor.rgb = mix(diffuseColor.rgb, uVein, marbleVeins(vMarbP));"
+        "#include <color_fragment>\nfloat kitVein = 0.;\nif (uMarble > .5) kitVein = marbleVeins(vMarbP);\n" +
+          (specks ? "kitVein = max(kitVein, marbleSpecks(vMarbP));\n" : "") +
+          "diffuseColor.rgb = mix(diffuseColor.rgb, uVein, kitVein);"
+      );
+    // after the glow (fabricMaterial adds it right after emissivemap_fragment)
+    if (glow)
+      f = "uniform vec3 uVeinGlow;\n" + f.replace("#include <lights_physical_fragment>", "totalEmissiveRadiance *= mix(vec3(1.), uVeinGlow, kitVein);\n#include <lights_physical_fragment>");
+    s.fragmentShader = f;
+  };
+  const key = m.customProgramCacheKey.call(m);
+  m.customProgramCacheKey = () => key + "-marble-" + style + (glow ? "-glow" : "") + (specks ? "-specks" : "");
+  return u;
+}
+
+// Stone (StoneFinish): the ground's tone mottled over a few cm, a granular speckle of lighter and darker grains well
+// under a millimetre, clumped in places, and scattered dark pinhole pores 0.3-1 mm across (spheres in a 2.5 mm
+// lattice, each cell holding one with probability `pores`, cut by the surface). Grains and pores finer than the pixel
+// fade out (to the mean tone: the speckle is balanced, the pores too sparse to matter).
+const STONE = /* glsl */ `
+  uniform float uSpeckle, uPores;
+  varying vec3 vStoneP;
+  float stoneTone(vec3 P) {
+    float px = max(max(length(dFdx(P)), length(dFdy(P))), 1e-5);
+    float t = 1. + .05 * gn(P / 2.5) + .03 * gn(P / .6 + 3.);
+    // distinct grains: the peaks of two noise fields, dark ones ~.3-.6 mm and softer pale ones, denser in clumps
+    float clump = .5 + .5 * smoothstep(-.1, .35, gn(P / .3 + 11.) + .5 * gn(P / .1 + 4.));
+    float g = (smoothstep(.12, .32, gn(P / .06)) * .3 - smoothstep(.14, .3, gn(P / .04 + 5.)) * .45) * clump;
+    t *= 1. + uSpeckle * mix(g, 0., smoothstep(.5, 1.2, px / .04));
+    vec3 i = floor(P / .25), c = (i + .2 + .6 * vec3(kgh(i + 3.3), kgh(i + 23.1), kgh(i + 41.7))) * .25;
+    float s = kgh(i + 7.7), r = mix(.015, .04, s * s);
+    // ragged, not round
+    float pd = length(P - c) * (1. + .35 * gn(P / .015 + i));
+    float pore = step(kgh(i + 13.9), uPores) * (1. - smoothstep(r - px * .5, r + px * .5, pd)) * (1. - smoothstep(r, r * 3., px));
+    return t * (1. - .7 * pore);
+  }
+`;
+
+export function stoned(m: THREE.MeshPhysicalMaterial, speckle: number, pores: number) {
+  const u = { uSpeckle: { value: speckle }, uPores: { value: pores } };
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    prev.call(m, s, r);
+    Object.assign(s.uniforms, u);
+    s.vertexShader =
+      "varying vec3 vStoneP;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvStoneP = transformed * 100.;");
+    // ahead of a vein print's line (marbled), which draws over the stone
+    s.fragmentShader =
+      GNOISE + STONE + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= stoneTone(vStoneP);");
+  };
+  const key = m.customProgramCacheKey.call(m);
+  m.customProgramCacheKey = () => key + "-stone";
+}
+
+// A translucent part lit from inside (StoneFinish glow): it glows in its own colour (filtered as the fabric's glow is,
+// veins and pores included), brightest at the light's height and fading downwards over `fade` cm. The viewer drives
+// the uniforms as a fabric's (setLight).
+export interface GlowUniforms {
+  uGlowL: U<THREE.Vector3>;
+  uGlowI: U<number>;
+  uGlowColor: U<THREE.Color>;
+  [k: string]: U<unknown>;
+}
+
+export function insideLit(m: THREE.MeshPhysicalMaterial, strength: number, fade: number): GlowUniforms {
+  const u: GlowUniforms = {
+    uGlowL: { value: new THREE.Vector3() },
+    uGlowI: { value: 0 },
+    uGlowColor: { value: new THREE.Color() },
+    uGlowS: { value: strength },
+    uGlowFade: { value: fade },
+  };
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    prev.call(m, s, r);
+    Object.assign(s.uniforms, u);
+    s.vertexShader =
+      "varying vec3 vGlowW;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvGlowW = (modelMatrix * vec4(transformed, 1.)).xyz;");
+    s.fragmentShader =
+      "varying vec3 vGlowW;\nuniform vec3 uGlowL, uGlowColor;\nuniform float uGlowI, uGlowS, uGlowFade;\n" +
+      s.fragmentShader.replace(
+        "#include <emissivemap_fragment>",
+        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlowColor * pow(diffuseColor.rgb, vec3(1.5)) * uGlowI * uGlowS * exp(-max(uGlowL.y - vGlowW.y, 0.) * 100. / uGlowFade) * RECIPROCAL_PI;"
       );
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + "-marble";
+  m.customProgramCacheKey = () => key + "-inside-lit";
   return u;
 }
 
@@ -709,6 +891,29 @@ export interface Grain {
   contrast?: number;
   pores?: number;
   relief?: number;
+  // Opt-in: the species' own figure on top of the rings, the same whatever the pith. `oak`: straight streaks along
+  // the grain (the quarter-sawn look), big pores as dark dashed lines and thin pale (less stained) ray flecks
+  // crossing the grain; `beech`: the pores vanish and dense 1-2 mm dark ray flecks show along the grain. `streaks`
+  // (oak) and `flecks` scale those (1 when left out); `pores` still scales how dark pores and flecks are. Replaces
+  // the default rays.
+  // `rays` (oak): the flecks become long thin crisp pale lines instead: `length` (cm) of the pieces, `angle` (deg)
+  // turned from square across the grain, `crisp` (0-1) how sharp they stay once they are finer than a pixel (1:
+  // drawn by coverage at full strength, 0: faded out as the default flecks), `width` (cm, 0.024 when left out;
+  // wider for broad flakes). `flecks` still sets their paleness. `ringPores` (oak, 0-1): the pores follow the
+  // rings' spring wood (dark dashed ring lines) instead of the streaks.
+  figure?: {
+    wood: "oak" | "beech";
+    streaks?: number;
+    flecks?: number;
+    rays?: { length: number; angle?: number; crisp?: number; width?: number };
+    ringPores?: number;
+  };
+  // Opt-in: rays measured by true arc length round the pith, so they show as dashes along the grain. Without it a
+  // side-grain blank (pith far off, as `hat.grain`) draws them as ticks across the grain.
+  rays?: "along";
+  // Opt-in: broad lighter and darker patches where the stain took unevenly, `size` cm across (three times that
+  // along the grain), `strength` the tone swing between them (0.3: about +-15 %).
+  mottle?: { strength: number; size: number };
 }
 
 export interface WoodMaterial extends THREE.MeshPhysicalMaterial {
@@ -729,13 +934,27 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
     uRings: { value: grain.contrast ?? 0.38 },
     uPores: { value: grain.pores ?? 1 },
     uRelief: { value: grain.relief ?? 1 },
+    uFigure: { value: grain.figure ? (grain.figure.wood === "oak" ? 1 : 2) : 0 },
+    uStreaks: { value: grain.figure?.streaks ?? 1 },
+    uFlecks: { value: grain.figure?.flecks ?? 1 },
+    uRaysAlong: { value: +(grain.rays === "along") },
+    uMottle: { value: new THREE.Vector2(grain.mottle?.strength ?? 0, grain.mottle?.size ?? 1) },
+    uRayLine: {
+      value: new THREE.Vector4(
+        grain.figure?.rays?.length ?? 0,
+        THREE.MathUtils.degToRad(grain.figure?.rays?.angle ?? 0),
+        grain.figure?.rays?.crisp ?? 1,
+        (grain.figure?.rays?.width ?? 0.024) / 2
+      ),
+    },
+    uRingPores: { value: grain.figure?.ringPores ?? 0 },
   };
   m.userData.uniforms = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = "varying vec3 vLocal;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position * 100.;");
     s.fragmentShader =
-      "varying vec3 vLocal;\nuniform vec3 uEarly, uLate, uPith, uGrain;\nuniform float uRing, uRings, uPores, uRelief;\n" +
+      "varying vec3 vLocal;\nuniform vec3 uEarly, uLate, uPith, uGrain;\nuniform float uRing, uRings, uPores, uRelief, uFigure, uStreaks, uFlecks, uRaysAlong;\nuniform vec2 uMottle;\nuniform vec4 uRayLine;\nuniform float uRingPores;\n" +
       NOISE +
       s.fragmentShader
         .replace(
@@ -765,13 +984,60 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
           // oak rays: thin sheets fanning out from the pith, a few mm tall along the grain; where the turning cuts
           // them they show as short ticks across the grain
           vec3 e1 = normalize(cross(uGrain, abs(uGrain.z) < .9 ? vec3(0., 0., 1.) : vec3(1., 0., 0.))), e2 = cross(uGrain, e1);
-          float arc = atan(dot(radial, e2), dot(radial, e1)) * rho;
-          float ray = mix(smoothstep(.66, .82, n3(vec3(arc * 28., along * 1.6, rho * 2.5))), .1, smoothstep(.012, .04, fw));
+          float arc = atan(dot(radial, e2), dot(radial, e1));
+          // angle * rho is no arc length where the angle is far from zero: moving outwards changes it too, so the
+          // ticks stretch across the grain. The true arc: angle times a 1 cm band's radius (each band offset).
+          float band = floor(rho), arcT = arc * (band + .5) + band * 7.31;
+          arc *= rho;
+          float ray = mix(smoothstep(.66, .82, n3(vec3((uRaysAlong > .5 ? arcT : arc) * 28., along * 1.6, rho * 2.5))), .1, smoothstep(.012, .04, fw));
           // broad streaks along the grain, patches the oil soaked into unevenly, and a drift between golden and
           // redder wood across the piece
           float figure = n3(along * .12 * uGrain + radial * 1.2 + 11.), oil = fbm(p * .5 + 5.);
           float tone = (.9 + .2 * fbm(p * .18 + 3.)) * (.94 + .12 * figure);
           vec3 c = mix(uEarly, uLate, late * uRings) * (.9 + .2 * fibre) * mix(vec3(1.03, 1., .92), vec3(.97, 1., 1.08), fbm(p * .25 + 17.));
+          // Grain figure, opt-in, drawn the same whatever the pith (the photos' turnings read quarter-sawn). Oak:
+          // straight streaks along the grain (bundles of fibre a few mm wide, many cm long), its big earlywood pores
+          // as dark dashes ~1 x .2 mm in lines, and thin pale ray flecks ~6 mm long crossing the grain. Beech: diffuse
+          // pores that don't show, and dense dark ray flecks 1-2 mm long along the grain.
+          if (uFigure > .5) {
+            if (uFigure < 1.5) {
+              float st = mix(fbm(along * .03 * uGrain + radial * 7. + 23.), .47, smoothstep(.04, .12, fw));
+              c *= 1. + (st - .47) * .8 * uStreaks;
+              float lines = .25 + .75 * smoothstep(.3, .7, n3(along * .2 * uGrain + radial * 14. + 41.));
+              float figPore = mix(smoothstep(.6, .8, n3(along * 10. * uGrain + radial * 60.)) * lines * 1.8, lines * .35, smoothstep(.012, .04, fw));
+              pore = uRingPores > 0. ? mix(figPore, pore, uRingPores) : figPore;
+              // the rays take less stain: pale golden lines, a ~.2 mm band round one level of a field that changes
+              // fast along the grain and slowly across it (its width from the field's slope per cm), broken into
+              // pieces a few mm to a cm long
+              float fl;
+              if (uRayLine.x > 0.) {
+                // long rays: the same level line, in axes turned by the angle (a across the lines, b along them),
+                // slow along b so the lines run straight for the length. A pixel wider than the ~.2 mm line draws
+                // it by its coverage (crisp), or fades it to its average as the short flecks do.
+                vec3 ra = cos(uRayLine.y) * uGrain + sin(uRayLine.y) * e1, rb = cos(uRayLine.y) * e1 - sin(uRayLine.y) * uGrain;
+                float ru = dot(r, ra), rw = dot(r, rb), rv = dot(r, e2), L = uRayLine.x;
+                float rn = n3(vec3(ru * 6., rw * .5 / L, rv * .5) + 61.), dd = abs(rn - .5) / max(fwidth(rn) / max(fw, 1e-4), 1e-4);
+                float W = max(uRayLine.w, fw * .5);
+                float crisp = (1. - smoothstep(W * .7, W * 1.3, dd)) * uRayLine.w / W;
+                float soft = mix(1. - smoothstep(.012, .025, dd), .06, smoothstep(.015, .05, fw));
+                fl = mix(soft, crisp, uRayLine.z) * smoothstep(.3, .5, n3(vec3(ru * 2., rw / L, rv / L) + 7.));
+              } else {
+                float rn = n3(along * 3. * uGrain + radial * .5 + 61.), slope = fwidth(rn) / max(fw, 1e-4);
+                fl = (1. - smoothstep(.012 * slope, .025 * slope, abs(rn - .5))) * smoothstep(.3, .55, n3(along * .8 * uGrain + radial * .9 + 7.));
+                fl = mix(fl, .06, smoothstep(.015, .05, fw));
+              }
+              c = mix(c, uEarly * 1.3, min(fl * .6 * uFlecks, 1.));
+              ray = 0.;
+            } else {
+              pore *= .4;
+              ray = mix(smoothstep(.7, .84, n3(along * 5. * uGrain + radial * 20. + 61.)), .1, smoothstep(.03, .09, fw)) * uFlecks;
+            }
+          }
+          // opt-in stain mottle: the paler patches read more golden, the darker ones richer
+          if (uMottle.x > 0.) {
+            float mt = smoothstep(.25, .7, fbm(along / (3. * uMottle.y) * uGrain + radial / uMottle.y + 31.)) - .5;
+            c *= 1. + mt * uMottle.x * vec3(.9, 1., 1.15);
+          }
           diffuseColor.rgb = mix(c, uLate * .6, (pore * .32 + ray * .4) * uPores) * tone;
           // rays are dense and polish glossier than the open spring wood
           float woodRough = late * .04 + (pore * .2 - ray * .1) * uPores + (oil - .5) * .16;
@@ -891,6 +1157,102 @@ export function opalMaterial(transmission: number, inward = false, rough?: numbe
   m.clearcoat = rough === undefined ? 0.6 : 0;
   m.clearcoatRoughness = 0.08;
   return m;
+}
+
+// Basket weave (ShadeSpec weave), drawn in the shader from the wall's uv (`repeat` pitches around and along). Ribbon
+// and hole coverage are box-filtered over the pixel analytically, so from afar the grid fades to its mean instead of
+// shimmering or beating into moire; the relief, the shade under crossing ribbons and the fibres fade out sooner.
+const HOLE_DAY = 0.35; // the liner seen through a hole by day, shaded by the ribbons round it
+const RIBBON_T = 0.6; // light a ribbon lets through against a hole; crossings let through half of that again
+// the colour of what a ribbon lets through, linear; crossings (two layers) filter it twice. Fixed, not the ribbon's
+// day colour: both photos' ribbons glow the same orange whatever their tint by day (Kamelya cream, Lila greenish)
+const RIBBON_GLOW = [1, 0.7, 0.38] as const;
+const glowLum = (k: number) => 0.2126 * RIBBON_GLOW[0] ** k + 0.7152 * RIBBON_GLOW[1] ** k + 0.0722 * RIBBON_GLOW[2] ** k;
+const WEAVE = /* glsl */ `
+  uniform vec2 uWvRep;
+  uniform float uWvW, uWvGlowK;
+  varying vec2 vWvUv;
+  const vec3 kitWvGlow = vec3(${RIBBON_GLOW.map((v) => v.toFixed(3)).join(", ")});
+  // ribbons uWvW wide centred on whole numbers: the pulse train's integral, and its mean over a footprint fw
+  float wvI(float x) { float y = x + .5; return floor(y) * uWvW + clamp(fract(y) - .5 + uWvW * .5, 0., uWvW); }
+  float wvStrip(float x, float fw) { return (wvI(x + fw * .5) - wvI(x - fw * .5)) / fw; }
+  // height of the weave (0 in the holes, 1 on a ribbon going over another): flat ribbons with rounded edges, rising
+  // over the crossing ribbons of one parity and dipping under the others (plain weave)
+  float wvH(vec2 p) {
+    vec2 d = abs(fract(p + .5) - .5) / (uWvW * .5), id = floor(p + .5);
+    vec2 prof = 1. - smoothstep(.6, 1., d);
+    float hH = prof.y * (.6 + .4 * cos(3.14159265 * (p.x + id.y)));
+    float hV = prof.x * (.6 - .4 * cos(3.14159265 * (p.y + id.x)));
+    return max(hH, hV);
+  }
+`;
+
+export function woven(m: FabricMaterial, repeat: [number, number], open: number) {
+  const w = 1 - open;
+  const c = m.color;
+  const target = 0.2126 * c.r ** 1.5 + 0.7152 * c.g ** 1.5 + 0.0722 * c.b ** 1.5;
+  // the glow's mean, normalised to the plain fabric's (pow(diffuse, 1.5)) so the spec's transmission keeps its meaning
+  const mean = open * open * 0.97 + 2 * w * open * RIBBON_T * glowLum(1) + w * w * RIBBON_T * 0.5 * glowLum(2);
+  const u = { uWvRep: { value: new THREE.Vector2(...repeat) }, uWvW: { value: w }, uWvGlowK: { value: target / mean } };
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    prev.call(m, s, r);
+    Object.assign(s.uniforms, u);
+    s.vertexShader = "varying vec2 vWvUv;\n" + s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nvWvUv = uv;");
+    s.fragmentShader =
+      NOISE +
+      WEAVE +
+      s.fragmentShader
+        .replace(
+          "#include <color_fragment>",
+          /* glsl */ `
+          #include <color_fragment>
+          vec2 wvP = vWvUv * uWvRep, wvFw = max(fwidth(wvP), vec2(.01));
+          float wvX = wvStrip(wvP.x, wvFw.x), wvY = wvStrip(wvP.y, wvFw.y);
+          float wvHole = (1. - wvX) * (1. - wvY), wvCross = wvX * wvY;
+          // close detail, faded out before it gets finer than about three pixels
+          float wvNear = 1. - smoothstep(.12, .35, max(wvFw.x, wvFw.y));
+          vec2 wvId = floor(wvP + .5), wvD = abs(fract(wvP + .5) - .5) / (uWvW * .5);
+          float wvTop = step(cos(3.14159265 * (wvP.x + wvId.y)) - cos(3.14159265 * (wvP.y + wvId.x)), 0.);
+          wvTop = wvD.y > 1. ? 1. : wvD.x > 1. ? 0. : wvTop; // 1: the vertical ribbon is on top
+          float wvAcross = mix(wvP.y, wvP.x, wvTop), wvAlong = mix(wvP.x, wvP.y, wvTop), wvRib = mix(wvId.y, wvId.x, wvTop);
+          // ribbons differ a little in tone; fibres run along each; a ribbon dips into shade under its neighbour
+          float wvShade = (.94 + .12 * h3(vec3(wvRib, wvTop, 3.))) * (.86 + .28 * n3(vec3(wvAcross * 9., wvAlong * .8, wvRib)));
+          wvShade *= .84 + .16 * smoothstep(.15, .9, wvH(wvP));
+          wvShade = mix(.91, wvShade, wvNear);
+          diffuseColor.rgb *= mix(${HOLE_DAY.toFixed(2)}, wvShade, 1. - wvHole);
+          `
+        )
+        .replace(
+          "#include <normal_fragment_maps>",
+          /* glsl */ `
+          #include <normal_fragment_maps>
+          {
+            // the relief's slope along the uv, carried onto the surface by the uv's frame (as three's normal maps)
+            float e = .02, h0 = wvH(wvP);
+            vec2 g = vec2(wvH(wvP + vec2(e, 0.)) - h0, wvH(wvP + vec2(0., e)) - h0) / e;
+            vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition);
+            vec2 st0 = dFdx(wvP), st1 = dFdy(wvP);
+            vec3 q1p = cross(q1, normal), q0p = cross(normal, q0);
+            vec3 T = q1p * st0.x + q0p * st1.x, B = q1p * st0.y + q0p * st1.y;
+            float sT = inversesqrt(max(dot(T, T), 1e-20)), sB = inversesqrt(max(dot(B, B), 1e-20));
+            normal = normalize(normal - .12 * wvNear * (g.x * T * sT + g.y * B * sB));
+          }
+          `
+        )
+        // the holes take no sheen of their own: the sheen is the ribbons' fibres
+        .replace(
+          "#include <lights_physical_fragment>",
+          `#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor *= mix(${HOLE_DAY.toFixed(2)}, 1., 1. - wvHole);\n#endif`
+        )
+        // the glow: near white through the holes (the liner alone), warm through a ribbon, darker where two cross
+        .replace(
+          "pow(diffuse, vec3(1.5))",
+          `uWvGlowK * (wvHole * vec3(1., .97, .94) + (1. - wvHole - wvCross) * ${RIBBON_T} * kitWvGlow + wvCross * ${RIBBON_T * 0.5} * kitWvGlow * kitWvGlow)`
+        );
+  };
+  const key = m.customProgramCacheKey.call(m);
+  m.customProgramCacheKey = () => key + "-woven";
 }
 
 // Clear glass (KitSpec glass): thin, no refraction, blended over the frame as the scene's wine glasses are

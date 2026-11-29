@@ -10,7 +10,7 @@ const beliz: KitSpec = {
   body: {
     // oak: a vertical pith far behind the lamp gives straight streaks on the drum and the photo's arches of rings
     // across the front of the rounded shoulder
-    grain: { pith: [0.3, 12, -10], dir: [0.02, 1, 0], ring: 0.12, contrast: 0.5, pores: 1 },
+    grain: { pith: [0.3, 12, -10], dir: [0.02, 1, 0], ring: 0.12, contrast: 0.9, pores: 3, figure: { wood: "oak", streaks: 0.6, ringPores: 1 } },
     profile: [
       [0, 0.15], [3.2, 0.15, 1], [3.31, 0.18], [3.375, 0.25], [3.405, 0.35], [3.42, 0.5],
       [3.42, 0.9], [3.42, 1.4], [3.42, 1.9], [3.42, 2.4], [3.42, 2.9], [3.42, 3.4], [3.42, 3.9], [3.42, 4.4],

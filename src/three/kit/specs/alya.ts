@@ -22,7 +22,7 @@ const alya: KitSpec = {
   },
   hat: {
     // a side-grain blank of its own: level streaks round the side, straight parallel lines across the top
-    grain: { pith: [0, -10.6, -28], dir: [1, 0, 0.05], ring: 0.15, contrast: 0.55, pores: 1.6 },
+    grain: { pith: [0, -10.6, -28], dir: [1, 0, 0.05], ring: 0.15, contrast: 0.55, pores: 1.6, rays: "along" },
     profile: [
       // LED plate recessed inside the rim, the rim's rounded outer edge, the straight wall
       [1.03, 16.6], [4.25, 16.6, 1], [4.25, 16.3, 1], [4.52, 16.3], [4.6, 16.33], [4.64, 16.38], [4.65, 16.46],

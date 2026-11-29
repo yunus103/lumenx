@@ -46,6 +46,7 @@ const akasya: KitSpec = {
     { type: "usbc", y: 2.62, x: -2.5, side: "front", r: 0.56 },
     { type: "hole", y: 2.8, x: -3.65, side: "front", r: 0.1 },
   ],
+  woodTone: { ceviz: { early: "#7e3c14", late: "#401804", rough: 0.45, clearcoat: 0.35, coatRough: 0.2, contrast: 2 } },
   light: { kelvin: 2700, lumen: 550, y: 20.09, dimmer: [0.4, 0.7, 1], body: 0.012, bounce: 200 },
 };
 

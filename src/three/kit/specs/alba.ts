@@ -8,7 +8,7 @@ const alba: KitSpec = {
   body: {
     // beech, one block for body and hat: a vertical pith far behind the lamp gives straight streaks on the front of
     // the cone and the photo's wide flat arcs across the front of the dome
-    grain: { pith: [0.3, 12, -14], dir: [0.02, 1, 0], ring: 0.16, contrast: 0.45 },
+    grain: { pith: [0.3, 12, -14], dir: [0.02, 1, 0], ring: 0.16, contrast: 0.25, figure: { wood: "beech", flecks: 1.5 } },
     profile: [
       [0, 0.15], [4.7, 0.15, 1], [4.78, 0.18], [4.81, 0.26], [4.79, 0.4],
       // a straight cone, evenly spaced points

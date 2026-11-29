@@ -41,6 +41,7 @@ const maya: KitSpec = {
     { type: "usbc", y: 2.29, x: -1.48, side: "back", r: 0.61 },
     { type: "hole", y: 2.59, x: -2.98, side: "back", r: 0.07 },
   ],
+  woodTone: { ceviz: { early: "#c25a1e", late: "#72300e", rough: 0.4, clearcoat: 0.5, coatRough: 0.22, contrast: 0.9 } },
   light: { kelvin: 2700, lumen: 550, y: 15.96, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 

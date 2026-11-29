@@ -9,7 +9,7 @@ const pera: KitSpec = {
   body: {
     // beech, one block for body and hat: a vertical pith just in front of the hat's rim gives straight streaks on the
     // body and the photo's arch of rings at the front of the dome
-    grain: { pith: [0.3, 10, 6.0], dir: [0.02, 1, 0], ring: 0.24, contrast: 0.2 },
+    grain: { pith: [0.3, 10, 6.0], dir: [0.02, 1, 0], ring: 0.24, contrast: 0.2, figure: { wood: "beech" } },
     profile: [
       [0, 0.2], [3.33, 0.2, 1], [3.46, 0.24], [3.53, 0.34], [3.55, 0.5], [3.55, 0.9], [3.55, 1.4], [3.55, 2], [3.55, 2.6],
       [3.55, 3.2], [3.55, 3.8], [3.55, 4.4], [3.55, 5], [3.55, 5.6], [3.55, 6.2], [3.55, 6.8], [3.55, 7.4],

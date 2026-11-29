@@ -13,7 +13,7 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { kLinear, luminance } from "./color";
 import { coarse } from "./env";
-import { loadKitSpec } from "./kit/specs";
+import { kitSpec, loadKitSpec, type KitSpec } from "./kit/specs";
 import type { KitLamp } from "./kit/build";
 import type { Mode } from "./models";
 import { CLAMP, FINISH, FocusedRoomPass, KNEE, StillFrame } from "./passes";
@@ -101,6 +101,8 @@ export class Viewer {
   lamps: SceneLight[] = [];
   emitters: Emitter[] = [];
   kit: KitLamp | null = null;
+  // what the kit lamp is built from: the finish's variant spec or the lamp's own
+  lampSpec: KitSpec | null = null;
   bodyMat: THREE.MeshPhysicalMaterial | THREE.MeshLambertMaterial | null = null;
   neckMat: THREE.MeshPhysicalMaterial | null = null;
   steelMat: THREE.MeshStandardMaterial | null = null;
@@ -142,6 +144,7 @@ export class Viewer {
   private readonly io: IntersectionObserver;
   private capEnv: THREE.WebGLRenderTarget | null = null;
   private model: ViewerModel | null = null;
+  private variant: Variant = "detail";
   private target = new THREE.Vector3();
   private base: THREE.Vector3 | null = null;
   private moved = false;
@@ -526,7 +529,7 @@ export class Viewer {
       g.rotation.y = i * 2.4;
       this.root.add(g);
       this.roomParts.add(g);
-      const { lamp } = kitLamp(this, model.key, g, true);
+      const { lamp } = kitLamp(this, g, true);
       // receiveShadow stays: switching it would be another shader variant to compile
       lamp.group.traverse((o) => {
         o.castShadow = false;
@@ -623,12 +626,14 @@ export class Viewer {
     });
   }
 
-  private setup(model: ViewerModel, s: ViewerState, variant: Variant) {
+  private setup(model: ViewerModel, s: ViewerState, variant: Variant, keepCam = this.moved && this.model?.key === model.key) {
     this.buildId++;
     // rebuilding the same product (profile height) keeps the angle the visitor turned to
-    this.keepCam = this.moved && this.model?.key === model.key;
+    this.keepCam = keepCam;
     this.clear();
     this.model = model;
+    this.variant = variant;
+    this.lampSpec = model.family === "kit" ? kitSpec(model.key, s.finish) : null;
     this.shadowsStale = true;
     // kit lamps use the camera-like knee instead of the renderer's tone mapping (render targets aren't tone
     // mapped, so switching it only rebuilds the output pass, never the scene's materials)
@@ -647,6 +652,16 @@ export class Viewer {
   apply(s: ViewerState) {
     const model = this.model!;
     const kit = model.family === "kit";
+    // a finish that is another casting (KitSpec variants), or back: the scene is rebuilt around the other lamp, the
+    // camera stays. The reflectors get the probe's map before anything renders, so their programs compile once.
+    if (kit && kitSpec(model.key, s.finish) !== this.lampSpec) {
+      this.setup(model, s, this.variant, true);
+      this.keepCam = false;
+      if (this.capEnv)
+        this.reflectors().forEach((m) => {
+          m.envMap = this.capEnv!.texture;
+        });
+    }
     const isT = model.family !== "luminaire";
     const mode = kit && s.mode === "aksam" ? KIT_AKSAM : kit && s.mode === "gece" ? KIT_GECE : MODES[s.mode];
     // same lumen output at every colour temperature: normalise luminance to the 3000 K colour

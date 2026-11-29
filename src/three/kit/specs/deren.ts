@@ -8,7 +8,7 @@ import type { KitSpec } from ".";
 const deren: KitSpec = {
   body: {
     // oak: a vertical pith well behind the body gives straight streaks on the wall and long arcs on the dome
-    grain: { pith: [0.3, 4, -22], dir: [0, 1, 0], ring: 0.18, contrast: 0.3, pores: 1.6 },
+    grain: { pith: [0.3, 4, -22], dir: [0, 1, 0], ring: 0.18, contrast: 0.1, pores: 3, figure: { wood: "oak", streaks: 0.5 }, mottle: { strength: 0.9, size: 0.8 } },
     profile: [
       [0, 0.205], [3.24, 0.205, 1], [3.3, 0.236], [3.33, 0.308], [3.335, 0.411],
       // straight wall, evenly spaced, into a quarter-ellipse dome (centre 8.09, 33.4 x 32.6 mm), cut flat at the plate
@@ -25,8 +25,9 @@ const deren: KitSpec = {
     fixed: [{ from: 10.607, to: 15.785, finish: "gold", brush: 0.35 }],
   },
   hat: {
-    // a side-grain blank of its own: level streaks round the cone (the photo's cross-hatched oak rays), parallel on top
-    grain: { pith: [0, 18, -70], dir: [1, 0.01, 0.05], ring: 0.15, contrast: 0.35, pores: 1.0 },
+    // a side-grain blank of its own: near-level streaks dipping a little to the right, crossed by the photo's long
+    // crisp pale rays rising steeply to the right (turned 22 deg off square)
+    grain: { pith: [0, 18, -70], dir: [1, -0.12, 0.05], ring: 0.06, contrast: 0.25, pores: 2.5, figure: { wood: "oak", streaks: 1.2, flecks: 2, rays: { length: 3, angle: 22 } } },
     profile: [
       // LED plate recessed inside a thin rim, the rim rolling round into the widest point, the straight cone, a
       // softened top edge
@@ -45,8 +46,8 @@ const deren: KitSpec = {
     { type: "usbc", y: 1.81, x: -1.0, side: "front", r: 0.65 },
     { type: "hole", y: 2.3, x: -2.68, side: "front", r: 0.08 },
   ],
-  // the photos' stain (lacquered golden-brown oak), not the ceviz calibrated on Defne
-  woodTone: { ceviz: { early: "#bd7730", late: "#774014", rough: 0.5, clearcoat: 0.25, coatRough: 0.25, contrast: 1.4 } },
+  // the photos' stain (dark mottled golden-brown oak), not the ceviz calibrated on Defne
+  woodTone: { ceviz: { early: "#aa6a2e", late: "#5a2c0e", rough: 0.5, clearcoat: 0.25, coatRough: 0.25, contrast: 1.8 } },
   light: { kelvin: 2700, lumen: 550, y: 15.83, dimmer: [0.4, 0.7, 1], body: 0.012, bounce: 200 },
 };
 

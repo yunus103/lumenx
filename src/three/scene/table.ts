@@ -36,7 +36,7 @@ export function placeSetting(v: Viewer, M: SceneMaterials, x: number, z: number,
 
 // Lamp geometry + its own lights.
 export function tableLamp(v: Viewer, model: ViewerModel, parent: THREE.Object3D, M: SceneMaterials, dummy: boolean): LampInfo {
-  return model.family === "kit" ? kitLamp(v, model.key, parent, dummy) : proceduralLamp(v, model.key, parent, M, dummy);
+  return model.family === "kit" ? kitLamp(v, parent, dummy) : proceduralLamp(v, model.key, parent, M, dummy);
 }
 
 // Kit lamps can be turned all the way round: a closed room instead of a wall floating in the void (until the

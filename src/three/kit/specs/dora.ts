@@ -9,7 +9,7 @@ const dora: KitSpec = {
   body: {
     // a vertical pith far behind the lamp: straight streaks on the neck as in the night photo; the rings kept faint, since
     // they draw ovals on the beads that the day photo, fine level flecks all over, does not show
-    grain: { pith: [0.4, 8, -30], dir: [0.02, 1, 0], ring: 0.2, contrast: 0.2, pores: 2 },
+    grain: { pith: [0.4, 8, -30], dir: [0.02, 1, 0], ring: 0.2, contrast: 0.12, pores: 2, figure: { wood: "oak", streaks: 0.6, flecks: 1.6 }, mottle: { strength: 0.7, size: 1.2 } },
     profile: [
       // lower bead on the rubber foot
       [0, 0.25], [3.3, 0.25, 1], [3.55, 0.36], [3.73, 0.56], [3.87, 0.8], [3.99, 1.07], [4.09, 1.3], [4.16, 1.55], [4.21, 1.82],
@@ -32,7 +32,7 @@ const dora: KitSpec = {
   },
   hat: {
     // a side-grain blank of its own: level streaks round the cone, parallel lines across the top
-    grain: { pith: [0, -80, -5], dir: [1, 0.03, 0.08], ring: 0.3, contrast: 0.9, pores: 0.5 },
+    grain: { pith: [0, -80, -5], dir: [1, 0.03, 0.08], ring: 0.2, contrast: 0.9, pores: 1.5, figure: { wood: "oak", flecks: 1.4 } },
     profile: [
       // flat underside, the rim rolling up into the straight cone, a softened top edge
       [0.69, 16.82], [4.8, 16.82, 1], [5.0, 16.85], [5.14, 16.91], [5.24, 16.99], [5.3, 17.08], [5.33, 17.18],
@@ -48,8 +48,8 @@ const dora: KitSpec = {
     { type: "usbc", y: 1.35, x: 2.27, side: "front", r: 0.63 },
     { type: "hole", y: 1.27, x: 0.58, side: "front", r: 0.09 },
   ],
-  // the photos' stain (glossy red-brown stained oak), not the ceviz calibrated on Defne
-  woodTone: { ceviz: { early: "#c16a2e", late: "#793813", rough: 0.4, clearcoat: 0.5, coatRough: 0.22, contrast: 1.4 } },
+  // the photos' stain (glossy dark mottled red-brown oak), not the ceviz calibrated on Defne
+  woodTone: { ceviz: { early: "#b0622a", late: "#52240a", rough: 0.4, clearcoat: 0.5, coatRough: 0.22, contrast: 1.8 } },
   light: { kelvin: 2700, lumen: 550, y: 16.81, dimmer: [0.4, 0.7, 1], body: 0.012, bounce: 200 },
 };
 

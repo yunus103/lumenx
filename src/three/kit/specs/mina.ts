@@ -33,6 +33,7 @@ const mina: KitSpec = {
     led: { y: 20.35, rIn: 0.8, rOut: 3.96, wash: { metal: 0 } },
     fixed: [{ from: 20.1, to: 22.5, finish: "siyah" }],
   },
+  woodTone: { ceviz: { early: "#a8541a", late: "#521e06", rough: 0.5, clearcoat: 0.25, coatRough: 0.25, contrast: 2 } },
   light: { kelvin: 2700, lumen: 550, y: 20.35, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 
