@@ -104,6 +104,29 @@ export function Configurator({ product: p }: { product: Product }) {
     Object.fromEntries((p.options ?? []).filter((o) => o.values?.length).map((o) => [o.name, o.values![0]]))
   );
   const [qty, setQty] = useState(10);
+
+  // An option value that is also a finish name (Amore: Gövde "Ahşap" and the Ahşap finish) is one choice, so the
+  // two stay in step: picking either selects the other, and leaving it falls back to the other side's first entry.
+  const finishNames = new Set(finishes.map((f) => f.name));
+  const pickFinish = (f: (typeof finishes)[number]) => {
+    setFinishId(f._id);
+    setOptions((s) =>
+      Object.fromEntries(
+        (p.options ?? [])
+          .filter((o) => o.values?.length)
+          .map((o) => [o.name, o.values!.includes(f.name) ? f.name : finishNames.has(s[o.name]) ? o.values![0] : s[o.name]])
+      )
+    );
+  };
+  const pickOption = (values: string[], name: string, v: string) => {
+    setOptions((s) => ({ ...s, [name]: v }));
+    const linked = finishes.find((f) => f.name === v);
+    if (linked) setFinishId(linked._id);
+    else if (finish && values.includes(finish.name)) {
+      const other = finishes.find((f) => !values.includes(f.name));
+      if (other) setFinishId(other._id);
+    }
+  };
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
   const [zoom, setZoom] = useState<number | null>(null);
   const swipeX = useRef<number | null>(null);
@@ -181,7 +204,8 @@ export function Configurator({ product: p }: { product: Product }) {
   const detail = detailParts.join(", ");
 
   const summaryRows: [string, string][] = [
-    ...(finish ? [[word === "gövde" ? "Gövde" : "Kasa", finish.name + (finish.ral ? ` (RAL ${finish.ral})` : "")] as [string, string]] : []),
+    // "Ahşap rengi", not "Gövde": some products also have a "Gövde" option (Amore: Mermer / Metal / Ahşap)
+    ...(finish ? [[word === "gövde" ? "Ahşap rengi" : "Kasa", finish.name + (finish.ral ? ` (RAL ${finish.ral})` : "")] as [string, string]] : []),
     ...(shade ? [["Abajur", shade.name] as [string, string]] : []),
     ...(k ? [["Işık", `${kName(k)} (${k} K)`] as [string, string]] : []),
     ...(p.chargeOptions ? [["Batarya", power === "premium" ? "Premium 5 W" : "Ekonomik 3 W"] as [string, string]] : []),
@@ -376,7 +400,7 @@ export function Configurator({ product: p }: { product: Product }) {
                     aria-pressed={f._id === finishId}
                     style={{ background: swatchBg(f.hex ?? "#888888", finishKind(f) === "metal") }}
                     onClick={() => {
-                      setFinishId(f._id);
+                      pickFinish(f);
                       setGalleryIndex(null);
                     }}
                   />
@@ -484,7 +508,7 @@ export function Configurator({ product: p }: { product: Product }) {
                 </div>
                 <div className="chips">
                   {o.values!.map((v) => (
-                    <button key={v} type="button" aria-pressed={options[o.name] === v} onClick={() => setOptions((s) => ({ ...s, [o.name]: v }))}>
+                    <button key={v} type="button" aria-pressed={options[o.name] === v} onClick={() => pickOption(o.values!, o.name, v)}>
                       {v}
                     </button>
                   ))}
