@@ -1,8 +1,8 @@
 # Modelling queue
 
-Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 95 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
+Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 101 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
 
-Only table lamps are modelled (client, 2026-11-25). Light Design slugs can differ from the Sanity slug; the coordinator resolves them from `source.url`. Rows marked **price list** have no Light Design page: their only photo is the small one from the 2027 price list (`tools/data/ext-images/pricelist/<key>.png`, ~100–240 px wide) and there is no datasheet, so fit the proportions to that photo, take sizes from similar lamps, and say so in the HANDOFF notes (the client was asked for real photos). Newer lamps (and many price-list ones) have no datasheet: the 2027 catalogue (`arstar.com.tr/wp-content/uploads/2026/11/Lightdesign-sarjli-masa-lambasi-2027-katalog.pdf`) gives H, head Ø and base Ø, and many galleries have a labelled dimension photo. `extract.py` and `review.py` handle price-list products by slug.
+Only table lamps are modelled (client, 2026-11-25). Light Design slugs can differ from the Sanity slug; the coordinator resolves them from `source.url`. Rows marked **price list** have no Light Design page: their only photo is the small one from the 2027 price list (`tools/data/ext-images/pricelist/<key>.png`, ~100–240 px wide) and there is no datasheet, so fit the proportions to that photo, take sizes from similar lamps, and say so in the HANDOFF notes (the client was asked for real photos). Newer lamps (and many price-list ones) have no datasheet: the 2027 catalogue (`arstar.com.tr/wp-content/uploads/2026/11/Lightdesign-sarjli-masa-lambasi-2027-katalog.pdf`) gives H, head Ø and base Ø, and many galleries have a labelled dimension photo (the catalogue downloads fine with `curl` and a browser User-Agent, 58 MB; read it with PyMuPDF, `fitz`: page 13–15 index, p.25 marble, p.30–33 wood, p.34 salt; the coordinator should read the batch's pages and pass the figures to the modellers, since pdf.js in the browser tab is blocked for agents). `extract.py` and `review.py` handle price-list products by slug.
 
 ## Metal (the kit's home ground)
 - [x] bahar | bahar-sarjli-masa-lambasi | thin stem, wide flat disc hat, round base
@@ -39,12 +39,12 @@ Only table lamps are modelled (client, 2026-11-25). Light Design slugs can diffe
 ## Stone and marble (opal or stone domes)
 - [x] alis | alis-mermer-sarjli-masa-lambasi | sandy stone base, opal dome
 - [x] flora | flora-mermer-ahsap-sarjli-masa-lambasi | wood base, marble body
-- [ ] lera | lera-mermer-ahsap-sarjli-masa-lambasi | white marble dome on a wood base (`marble` kit part)
-- [ ] sera | sera-sarjli-masa-lambasi | **price list**; veined translucent dome (alabaster?) on a stone base
-- [ ] azalya | azalya-sarjli-tuz-lambasi | opal dome on a travertine-like base
-- [ ] lalin | lalin-sarjli-tuz-lambasi | plain white cylinder ("tuz", looks like stone)
-- [ ] nergis | nergis-sarjli-tuz-lambasi | white stone baluster form
-- [ ] melia | melia-sarjli-tuz-lambasi | white stone cylinder with a hollow top
+- [x] lera | lera-mermer-ahsap-sarjli-masa-lambasi | white marble dome on a wood base (`marble` kit part)
+- [x] sera | sera-sarjli-masa-lambasi | **price list**; veined translucent dome (alabaster?) on a stone base
+- [x] azalya | azalya-sarjli-tuz-lambasi | opal dome on a travertine-like base
+- [x] lalin | lalin-sarjli-tuz-lambasi | plain white cylinder ("tuz", looks like stone)
+- [x] nergis | nergis-sarjli-tuz-lambasi | white stone baluster form
+- [x] melia | melia-sarjli-tuz-lambasi | white stone cylinder with a hollow top
 
 ## Fabric and pleated shades (a pleated-shade kit part unlocks most of these)
 - [ ] avior | avior-sarjli-masa-lambasi | rebuild from zero (now the old `lamp` family); shades krem, kirmizi

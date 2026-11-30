@@ -202,6 +202,14 @@ const LINER_LIGHT = /* glsl */ `
     float under = max(-nW.y, 0.), seen = mix(1., smoothstep(0., .06, P.y), under);
     // the table is wood: what it bounces back is the lamp's colour filtered by its orange-brown
     reflectedLight.indirectDiffuse += uLampColor * vec3(1., .58, .32) * uLampI * uBounce * (.2 + .8 * under + .25 * (1. - abs(nW.y))) * seen * BRDF_Lambert(material.diffuseColor);
+#ifdef KIT_SPILL
+    // an opaque base under a glowing dome (KitSpec light.spill): the patches can't reach its outward wall, but the
+    // dome's lower edge and the room it lights do. Mostly desaturated (the night photos are white-balanced to the
+    // lamp), facing up most, strongest in the first couple of cm under the dome's foot.
+    vec3 spillC = mix(vec3(dot(uLampColor, vec3(.2126, .7152, .0722))), uLampColor, .35);
+    float below = max(uShade.z - P.y, 0.);
+    reflectedLight.indirectDiffuse += spillC * uLampI * uSpill * (.3 + .7 * exp(-below / .02)) * (.6 + .4 * nW.y) * BRDF_Lambert(material.diffuseColor);
+#endif
   }
 `;
 
@@ -257,7 +265,7 @@ export interface WashSpec {
   gain?: number;
 }
 
-export function linerLit<M extends THREE.Material>(m: M, shade: ShadeSpec, prof: THREE.Vector2[], top: number, wash?: WashSpec): LinerUniforms {
+export function linerLit<M extends THREE.Material>(m: M, shade: ShadeSpec, prof: THREE.Vector2[], top: number, wash?: WashSpec, spill = false): LinerUniforms {
   const u: LinerUniforms = {
     uBase: { value: new THREE.Vector3() },
     uLampColor: { value: new THREE.Color() },
@@ -274,6 +282,7 @@ export function linerLit<M extends THREE.Material>(m: M, shade: ShadeSpec, prof:
     u.uWashGain = { value: wash.gain ?? 1 };
     u.uWashN = { value: 16 };
   }
+  if (spill) u.uSpill = { value: 0 };
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     prev.call(m, s, r);
@@ -281,10 +290,14 @@ export function linerLit<M extends THREE.Material>(m: M, shade: ShadeSpec, prof:
     s.vertexShader =
       "varying vec3 vLinerW;\n" +
       s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvLinerW = (modelMatrix * vec4(transformed, 1.)).xyz;");
-    s.fragmentShader = (wash ? "#define KIT_WASH\n" : "") + LINER + s.fragmentShader.replace("#include <lights_fragment_begin>", NO_LOCAL + LINER_LIGHT);
+    s.fragmentShader =
+      (wash ? "#define KIT_WASH\n" : "") +
+      (spill ? "#define KIT_SPILL\nuniform float uSpill;\n" : "") +
+      LINER +
+      s.fragmentShader.replace("#include <lights_fragment_begin>", NO_LOCAL + LINER_LIGHT);
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + (wash ? "-liner-wash" : "-liner");
+  m.customProgramCacheKey = () => key + (wash ? "-liner-wash" : "-liner") + (spill ? "-spill" : "");
   return u;
 }
 
@@ -317,7 +330,10 @@ const RING = /* glsl */ `
     return mix(uFill, 1., v / float(uRingN));
   }
 `;
-export function ringShadowed(m: THREE.Material, prof: THREE.Vector2[], top: number, exit: { r: number; y: number }): RingUniforms {
+const CLOSED_ROUGH = 0.6;
+// `closed` (KitSpec light.closed): the ring is the glowing wall of a closed body, a broad source standing on the table,
+// so its highlight there is a soft sheen round the base, not three sharp copies of the points.
+export function ringShadowed(m: THREE.Material, prof: THREE.Vector2[], top: number, exit: { r: number; y: number }, closed = false): RingUniforms {
   const u: RingUniforms = {
     uBase: { value: new THREE.Vector3() },
     uExit: { value: new THREE.Vector2(exit.r, exit.y) },
@@ -326,6 +342,23 @@ export function ringShadowed(m: THREE.Material, prof: THREE.Vector2[], top: numb
     uTop: { value: top },
     uRingN: { value: RING_N },
   };
+  let lights = THREE.ShaderChunk.lights_fragment_begin.replace(
+    "getPointLightInfo( pointLight, geometryPosition, directLight );",
+    "getPointLightInfo( pointLight, geometryPosition, directLight );\n\t\tdirectLight.color *= kitVis;"
+  );
+  // the first RE_Direct is the point lights' loop
+  if (closed)
+    lights = lights.replace(
+      "RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );",
+      `{
+        PhysicalMaterial kitSoft = material;
+        kitSoft.roughness = max(material.roughness, ${CLOSED_ROUGH.toFixed(2)});
+        #ifdef USE_CLEARCOAT
+        kitSoft.clearcoatRoughness = max(material.clearcoatRoughness, ${CLOSED_ROUGH.toFixed(2)});
+        #endif
+        RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, kitSoft, reflectedLight );
+      }`
+    );
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     prev.call(m, s, r);
@@ -337,16 +370,10 @@ export function ringShadowed(m: THREE.Material, prof: THREE.Vector2[], top: numb
       RING +
       s.fragmentShader
         .replace("#include <lights_fragment_begin>", "float kitVis = ringVis(vRingW - uBase);\n#include <lights_fragment_begin>")
-        .replace(
-          "#include <lights_fragment_begin>",
-          THREE.ShaderChunk.lights_fragment_begin.replace(
-            "getPointLightInfo( pointLight, geometryPosition, directLight );",
-            "getPointLightInfo( pointLight, geometryPosition, directLight );\n\t\tdirectLight.color *= kitVis;"
-          )
-        );
+        .replace("#include <lights_fragment_begin>", lights);
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + "-ring";
+  m.customProgramCacheKey = () => key + (closed ? "-ring-closed" : "-ring");
   return u;
 }
 
@@ -801,13 +828,14 @@ export interface GlowUniforms {
   [k: string]: U<unknown>;
 }
 
-export function insideLit(m: THREE.MeshPhysicalMaterial, strength: number, fade: number): GlowUniforms {
+export function insideLit(m: THREE.MeshPhysicalMaterial, strength: number, fade: number, up?: number): GlowUniforms {
   const u: GlowUniforms = {
     uGlowL: { value: new THREE.Vector3() },
     uGlowI: { value: 0 },
     uGlowColor: { value: new THREE.Color() },
     uGlowS: { value: strength },
     uGlowFade: { value: fade },
+    uGlowUp: { value: up ?? 1 },
   };
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
@@ -816,14 +844,15 @@ export function insideLit(m: THREE.MeshPhysicalMaterial, strength: number, fade:
     s.vertexShader =
       "varying vec3 vGlowW;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvGlowW = (modelMatrix * vec4(transformed, 1.)).xyz;");
     s.fragmentShader =
-      "varying vec3 vGlowW;\nuniform vec3 uGlowL, uGlowColor;\nuniform float uGlowI, uGlowS, uGlowFade;\n" +
+      "varying vec3 vGlowW;\nuniform vec3 uGlowL, uGlowColor;\nuniform float uGlowI, uGlowS, uGlowFade, uGlowUp;\n" +
       s.fragmentShader.replace(
         "#include <emissivemap_fragment>",
-        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlowColor * pow(diffuseColor.rgb, vec3(1.5)) * uGlowI * uGlowS * exp(-max(uGlowL.y - vGlowW.y, 0.) * 100. / uGlowFade) * RECIPROCAL_PI;"
+        "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlowColor * pow(diffuseColor.rgb, vec3(1.5)) * uGlowI * uGlowS * exp(-max(uGlowL.y - vGlowW.y, 0.) * 100. / uGlowFade) * RECIPROCAL_PI" +
+          (up ? " * exp(-max(vGlowW.y - uGlowL.y, 0.) * 100. / uGlowUp);" : ";")
       );
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + "-inside-lit";
+  m.customProgramCacheKey = () => key + "-inside-lit" + (up ? "-up" : "");
   return u;
 }
 

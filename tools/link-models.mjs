@@ -116,6 +116,12 @@ const LINKS = [
   { slug: "amore-sarjli-masa-lambasi", modelKey: "amore", shades: [] },
   { slug: "alis-mermer-sarjli-masa-lambasi", modelKey: "alis", shades: [] },
   { slug: "flora-mermer-ahsap-sarjli-masa-lambasi", modelKey: "flora", shades: [] },
+  { slug: "lera-mermer-ahsap-sarjli-masa-lambasi", modelKey: "lera", shades: [] },
+  { slug: "sera-sarjli-masa-lambasi", modelKey: "sera", shades: [] },
+  { slug: "azalya-sarjli-tuz-lambasi", modelKey: "azalya", shades: [] },
+  { slug: "lalin-sarjli-tuz-lambasi", modelKey: "lalin", shades: [] },
+  { slug: "nergis-sarjli-tuz-lambasi", modelKey: "nergis", shades: [] },
+  { slug: "melia-sarjli-tuz-lambasi", modelKey: "melia", shades: [] },
 ];
 
 const tx = client.transaction();

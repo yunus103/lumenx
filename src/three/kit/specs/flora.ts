@@ -30,7 +30,7 @@ const flora: KitSpec = {
   },
   // the photo's stain: a deeper, more orange beech than the shared pale honey kayin
   woodTone: { kayin: { early: "#cc8238", late: "#7e4214", rough: 0.5, clearcoat: 0.15 } },
-  light: { kelvin: 2700, lumen: 350, y: 9.5, dimmer: [0.4, 0.7, 1], body: 0.015, bounce: 200 },
+  light: { kelvin: 2700, lumen: 350, y: 9.5, dimmer: [0.4, 0.7, 1], body: 0.015, bounce: 90, spill: 260 },
 };
 
 export default flora;

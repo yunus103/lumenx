@@ -33,7 +33,7 @@ const alis: KitSpec = {
     alabaster: { scale: 2, strength: 0.6 },
   },
   details: [{ type: "button", y: 2.4, x: 2.8, side: "front", r: 0.4 }],
-  light: { kelvin: 2700, lumen: 400, y: 9.5, dimmer: [0.4, 0.7, 1], body: 0.06, bounce: 200 },
+  light: { kelvin: 2700, lumen: 400, y: 9.5, dimmer: [0.4, 0.7, 1], body: 0.06, bounce: 120, spill: 240 },
 };
 
 export default alis;

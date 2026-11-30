@@ -286,8 +286,9 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     (hat
       ? { y: hat.led.y - 0.1, h: 0.1, rBottom: hat.led.rOut, rTop: 0, thickness: 0, tape: 0, transmission: 0, liner: 0 }
       : opalSource(spec.opal!));
+  const spill = !!spec.light.spill;
   const byLiner = <M extends THREE.Material>(m: M, wash?: WashSpec) => {
-    lit.push(linerLit(m, source, prof, top, wash));
+    lit.push(linerLit(m, source, prof, top, wash, spill));
     return m;
   };
   const wood = b.grain ? woodMaterial(INITIAL_WOOD, b.grain) : null;
@@ -333,7 +334,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       const m = new THREE.MeshPhysicalMaterial({ color: f.hex, metalness: f.metal, roughness: far ? Math.max(r, 0.55) : r });
       m.userData.envI = 1;
       if (lit) m.emissiveMap = fadeOut();
-      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash), limit: brightnessLimited(m), top: lit ? INSIDE_LIMIT : BODY_LIMIT };
+      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill), limit: brightnessLimited(m), top: lit ? INSIDE_LIMIT : BODY_LIMIT };
       if (brush) surfaceTreated(m).uBrushOn.value = +(f.metal > 0.5 && r >= 0.2);
       fixed.set(key, z);
     }
@@ -353,9 +354,9 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
         const v = st.veins;
         if (v) marbled(m, v.color, v.scale, v.width / 10, v.style, undefined, v.specks).uMarble.value = 1;
         stoned(m, st.speckle ?? 0, st.pores ?? 0);
-        if (st.glow) glowing.push(insideLit(m, st.glow.strength, st.glow.fade));
+        if (st.glow) glowing.push(insideLit(m, st.glow.strength, st.glow.fade, st.glow.up));
       }
-      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash), limit: brightnessLimited(m), top: BODY_LIMIT };
+      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill), limit: brightnessLimited(m), top: BODY_LIMIT };
       fixed.set(key, z);
     }
     return z.m;
@@ -601,7 +602,15 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   const cd = L.lumen / (4 * Math.PI);
   // below a hat, far enough from it to clear the shadow camera's near plane: the hat stops the light going upward
   // an own opal part (no shade, no hat) lets its light out as a shade does, through the bottom of `source`
-  const exit = hat && !s ? { y: (hat.led.y - 0.5) * CM, r: hat.led.rOut * 0.86 * CM } : { y: (source.y - 0.05) * CM, r: source.rBottom * 0.86 * CM };
+  // a source shut inside an opaque glowing body (KitSpec light.closed): the ring stands just outside the body's wall,
+  // at half its height at least (lower, each point burns its own hot spot into the table), so the table takes a soft
+  // glow round the base and nothing leaks out from under it
+  const closedY = Math.max(L.y * CM, top / 2);
+  const exit = L.closed
+    ? { y: closedY, r: radiusAt(prof, closedY) + 0.4 * CM }
+    : hat && !s
+      ? { y: (hat.led.y - 0.5) * CM, r: hat.led.rOut * 0.86 * CM }
+      : { y: (source.y - 0.05) * CM, r: source.rBottom * 0.86 * CM };
   const rings: RingUniforms[] = [];
   // the tallest part (Beliz's finial tops the body's profile, above its opal; Karo's hat stands 4.3 cm above its shade)
   const ys = (p?: ProfilePoint[]) => p?.map((q) => q[1]) ?? [];
@@ -632,7 +641,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     height: heightCm * CM,
     // a surface under the lamp (the table) takes the body's shadow from the whole exit ring
     receive(m) {
-      rings.push(ringShadowed(m, prof, top, exit));
+      rings.push(ringShadowed(m, prof, top, exit, !!L.closed));
     },
     setFinish(f) {
       if (!wood) {
@@ -685,6 +694,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       const liner = (u: LinerUniforms, k: number) => {
         u.uLampI.value = intensity * k;
         u.uBounce.value = L.bounce;
+        if (u.uSpill) u.uSpill.value = L.spill;
         u.uLampColor.value.copy(c);
         u.uBase.value.copy(worldPos).sub(lampPos);
       };

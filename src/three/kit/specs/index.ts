@@ -122,7 +122,8 @@ export interface Veins {
 // travertine), `pores` (0-1) how many dark pinholes 0.3-1 mm across are scattered over it (0.5 a travertine),
 // `veins` a vein print over it (see Veins). `glow`: a translucent body lit from inside (resin, onyx): at night it
 // glows in its own colour, veins dark over it, brightest at the light's height and fading downwards over `fade` cm;
-// `strength` sets how bright (Amore 5, fade 5). Far copies draw the stone plain, without the glow.
+// `strength` sets how bright (Amore 5, fade 5); `up` (opt-in) also fades it upwards over that many cm, for a body lit
+// from a source low inside it (a salt lamp: brightest at the base). Far copies draw the stone plain, without the glow.
 export interface StoneFinish {
   from: number;
   to: number;
@@ -132,7 +133,7 @@ export interface StoneFinish {
     speckle?: number;
     pores?: number;
     veins?: Veins;
-    glow?: { strength: number; fade: number };
+    glow?: { strength: number; fade: number; up?: number };
   };
 }
 
@@ -221,7 +222,12 @@ export interface KitSpec {
   opal?: OpalShell;
   glass?: GlassPart;
   details?: Detail[];
-  light: { kelvin: number; lumen: number; y: number; dimmer: number[]; body: number; bounce: number };
+  // `spill` (opt-in): an opaque base under a lit opal dome (stone or wood drum) also takes the dome's spill and the
+  // room's light at night, pale rather than the table's orange bounce, strongest just under the dome; the number
+  // scales it (Alis, Flora). `closed` (opt-in): the source is shut inside an opaque glowing body (a salt lamp's
+  // `stone.glow`): the pool lights stand just outside the body at the light's height instead of inside it, so the
+  // table takes a soft glow round the base and no light leaks out from under it (Nergis, Lalin).
+  light: { kelvin: number; lumen: number; y: number; dimmer: number[]; body: number; bounce: number; spill?: number; closed?: boolean };
   // Opt-in: finishes (slugs from finishes.ts) that are another casting, built from their own whole spec instead of
   // this one (Amore's all-beech `ahsap` body). Picking one rebuilds the lamp; its own `variants` are ignored.
   variants?: Record<string, KitSpec>;
