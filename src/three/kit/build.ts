@@ -9,8 +9,10 @@ import {
   brightnessLimited,
   insideLit,
   CM,
+  LINEN_MEAN,
   LINEN_TILE,
   fabricMaterial,
+  gimpSet,
   glassMaterial,
   knurlMaterial,
   linenSet,
@@ -60,6 +62,8 @@ function fadeOut() {
 }
 // how strongly clear glass shows the lamp's light caught in its walls (glassMaterial)
 const GLASS_GLOW = 0.003;
+// how much darker a pleat face's glow reads seen edge-on (FabricOptions facing; plain walls 0.3)
+const PLEAT_FACING = 0.6;
 
 // Smooth Catmull-Rom through the measured points; corners at the ends stay where they are.
 function smoothProfile(pts: [number, number][], n = 220) {
@@ -86,9 +90,8 @@ function wallPoints(rB: number, rT: number, y0: number, y1: number, off: number,
 }
 
 // Binding tape folded over a rim: a U around the wall edge, slightly proud of both faces.
-function tapePoints(rAt: (y: number) => number, yEdge: number, len: number, t: number, top: boolean) {
+function tapePoints(rAt: (y: number) => number, yEdge: number, len: number, t: number, top: boolean, pad = t / 2 + 0.08) {
   const s = top ? -1 : 1;
-  const pad = t / 2 + 0.08;
   const pts = [v2(rAt(yEdge + s * len) - pad + 0.01, yEdge + s * len)];
   for (let i = 0; i <= 10; i++) {
     const a = (Math.PI * i) / 10;
@@ -96,6 +99,182 @@ function tapePoints(rAt: (y: number) => number, yEdge: number, len: number, t: n
   }
   pts.push(v2(rAt(yEdge + s * len) + pad - 0.01, yEdge + s * len));
   return top ? pts.reverse() : pts;
+}
+
+// Pleated wall (ShadeSpec pleats): 2 × count columns round the axis, ridges (on the wall line) and valleys (the depth
+// further in) in turn; `rowsAt(a)` gives each column's wall points (r, y in metres) from the bottom rim up, the same
+// count for every column (a hem moves a column's bottom point). Faces are flat across, with each row's normal taken
+// across its own face, so the folds stay sharp. `off` shifts the wall radially (the liner a thickness inside),
+// `inward` turns the faces in. Uneven pleats (`jitter`) come from a fixed hash, the same every build.
+function pleatedWall(
+  rowsAt: (a: number) => THREE.Vector2[],
+  p: NonNullable<ShadeSpec["pleats"]>,
+  off: number,
+  inward: boolean,
+  y0: number,
+  h: number
+) {
+  const n = p.count;
+  const j = p.jitter ?? 0;
+  const hash = (k: number, seed: number) => {
+    const x = Math.sin(k * 12.9898 + seed * 78.233) * 43758.5453;
+    return 2 * (x - Math.floor(x)) - 1;
+  };
+  const ridge = (k: number) => ((k + 0.3 * j * hash(k % n, 1)) / n) * 2 * Math.PI;
+  const cols: { a: number; valley: number }[] = [];
+  for (let k = 0; k < n; k++) {
+    const a0 = ridge(k);
+    const a1 = k === n - 1 ? ridge(0) + 2 * Math.PI : ridge(k + 1);
+    cols.push({ a: a0, valley: 0 });
+    cols.push({ a: a0 + (a1 - a0) * (0.5 + 0.15 * j * hash(k, 2)), valley: 1 + 0.45 * j * hash(k, 3) });
+  }
+  const base = rowsAt(0);
+  const r0 = base[0].x;
+  const yA = base[0].y;
+  const yB = base[base.length - 1].y;
+  const depth = (r: number, y: number) =>
+    p.depthTop === undefined ? (p.depth * CM * r) / r0 : (p.depth + (p.depthTop - p.depth) * ((y - yA) / (yB - yA))) * CM;
+  const grid = cols.map(({ a, valley }) =>
+    rowsAt(a).map((q) => {
+      const r = q.x - valley * depth(q.x, q.y) + off;
+      return new THREE.Vector3(r * Math.sin(a), q.y, r * Math.cos(a));
+    })
+  );
+  const R = base.length;
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const uv: number[] = [];
+  // `shadow` (ShadeSpec pleats): the faces darken towards the valleys, as vertex colours (the day's light only)
+  const shadow = inward ? 0 : (p.shadow ?? 0);
+  const col: number[] = [];
+  for (let c = 0; c < cols.length; c++) {
+    const A = grid[c];
+    const B = grid[(c + 1) % cols.length];
+    const uA = cols[c].a / (2 * Math.PI);
+    const uB = c + 1 < cols.length ? cols[c + 1].a / (2 * Math.PI) : 1 + cols[0].a / (2 * Math.PI);
+    const mid = (cols[c].a + (c + 1 < cols.length ? cols[c + 1].a : cols[0].a + 2 * Math.PI)) / 2;
+    const out = new THREE.Vector3(Math.sin(mid), 0, Math.cos(mid));
+    const normals = A.map((_, i) => {
+      const lo = Math.max(i - 1, 0);
+      const hi = Math.min(i + 1, R - 1);
+      const along = A[hi].clone().sub(A[lo]).add(B[hi]).sub(B[lo]);
+      const nrm = along.cross(B[i].clone().sub(A[i])).normalize();
+      if ((nrm.dot(out) < 0) !== inward) nrm.negate();
+      return nrm;
+    });
+    const kA = 1 - shadow * Math.min(1, cols[c].valley);
+    const kB = 1 - shadow * Math.min(1, cols[(c + 1) % cols.length].valley);
+    const vert = (P: THREE.Vector3, nrm: THREE.Vector3, u: number) => {
+      if (shadow) col.push(...Array<number>(3).fill(u === uA ? kA : kB));
+      pos.push(P.x, P.y, P.z);
+      nor.push(nrm.x, nrm.y, nrm.z);
+      uv.push(u, (P.y - y0 * CM) / (h * CM));
+    };
+    for (let i = 0; i < R - 1; i++) {
+      // front faces wind counter-clockwise seen from the side the normal points to
+      const flip = B[i].clone().sub(A[i]).cross(B[i + 1].clone().sub(A[i])).dot(normals[i]) < 0;
+      const quad: [THREE.Vector3, THREE.Vector3, number, number][] = [
+        [A[i], normals[i], uA, i],
+        [B[i], normals[i], uB, i],
+        [B[i + 1], normals[i + 1], uB, i + 1],
+        [A[i + 1], normals[i + 1], uA, i + 1],
+      ];
+      const order = flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
+      for (const o of order) vert(quad[o][0], quad[o][1], quad[o][2]);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  if (shadow) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+
+// A braided cord (ShadeSpec cord): three strands wound round the closed curve `path` (metres), `r` its overall radius.
+function cordGeometry(path: THREE.Vector3[], r: number) {
+  const centre = new THREE.CatmullRomCurve3(path, true);
+  const len = centre.getLength();
+  const twist = 7 * r; // one turn of the strands every 7 radii
+  const steps = Math.ceil((len / twist) * 10);
+  const e = 0.45 * r;
+  const frames = centre.computeFrenetFrames(steps, true);
+  return mergeGeometries(
+    [0, 1, 2].map((s) => {
+      const pts = Array.from({ length: steps }, (_, i) => {
+        const t = i / steps;
+        const phi = (2 * Math.PI * t * len) / twist + (2 * Math.PI * s) / 3;
+        return centre
+          .getPointAt(t)
+          .addScaledVector(frames.normals[i], e * Math.cos(phi))
+          .addScaledVector(frames.binormals[i], e * Math.sin(phi));
+      });
+      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), steps * 2, 0.58 * r, 5, true);
+    })
+  );
+}
+
+// A flat gimp braid (ShadeSpec cord style "gimp"), in cm: a band `w` wide lying on the wall along the closed edge
+// `yAt(a)`, a tenth of it past the edge and the rest on the fabric (`dir` +1 up the wall, -1 down), offset at right
+// angles to the edge within the wall so a scallop's slopes keep its width. Its face bulges `t` out from `out` cm
+// beyond the wall line. uv: u along (`perTile` cm per texture tile, a whole number of tiles), v across.
+function gimpGeometry(yAt: (a: number) => number, wallR: (y: number) => number, out: number, w: number, t: number, dir: number, perTile: number) {
+  const N = 480;
+  const J = 8;
+  const at = (a: number, y: number) => new THREE.Vector3(wallR(y) * Math.sin(a), y, wallR(y) * Math.cos(a));
+  const edge = Array.from({ length: N }, (_, i) => at((i / N) * 2 * Math.PI, yAt((i / N) * 2 * Math.PI)));
+  let len = 0;
+  for (let i = 0; i < N; i++) len += edge[i].distanceTo(edge[(i + 1) % N]);
+  const tiles = Math.max(1, Math.round(len / perTile));
+  const pos: number[] = [];
+  const uv: number[] = [];
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * 2 * Math.PI;
+    const e = edge[i % N];
+    const tan = edge[(i + 1) % N].clone().sub(edge[(i + N - 1) % N]).normalize();
+    const up = at(a, e.y + 0.01).sub(e).normalize();
+    const across = up.addScaledVector(tan, -up.dot(tan)).normalize();
+    for (let j = 0; j <= J; j++) {
+      const v = j / J;
+      const p = e.clone().addScaledVector(across, dir * (v - 0.1) * w);
+      const pa = Math.atan2(p.x, p.z);
+      const r = wallR(p.y) + out + t * Math.pow(Math.sin(Math.PI * v), 0.5);
+      pos.push(r * Math.sin(pa) * CM, p.y * CM, r * Math.cos(pa) * CM);
+      uv.push((i / N) * tiles, dir > 0 ? v : 1 - v);
+    }
+  }
+  const idx: number[] = [];
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < J; j++) {
+      const p = i * (J + 1) + j;
+      const q = p + J + 1;
+      if (dir > 0) idx.push(p, q, p + 1, q, q + 1, p + 1);
+      else idx.push(p, p + 1, q, q, p + 1, q + 1);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  // the seam's two copies of the first column share one normal
+  const nor = g.attributes.normal;
+  const n = new THREE.Vector3();
+  for (let j = 0; j <= J; j++) {
+    const k = N * (J + 1) + j;
+    n.fromBufferAttribute(nor, j).add(new THREE.Vector3().fromBufferAttribute(nor, k)).normalize();
+    nor.setXYZ(j, n.x, n.y, n.z);
+    nor.setXYZ(k, n.x, n.y, n.z);
+  }
+  return g;
+}
+
+// How far down (0-1 of `drop`) a scalloped hem (ShadeSpec hem) hangs at angle a: |sin| arcs, with `round` the points
+// between them rounded off
+function hemLobe(hem: NonNullable<ShadeSpec["hem"]>, a: number) {
+  const s = Math.abs(Math.sin((a * hem.scallops) / 2));
+  if (!hem.round) return s;
+  const k = hem.round;
+  return (Math.hypot(s, k) - k) / (Math.hypot(1, k) - k);
 }
 
 const lathe = (pts: THREE.Vector2[], seg = 160) => new THREE.LatheGeometry(pts, seg);
@@ -254,6 +433,8 @@ export interface KitLamp {
   height: number;
   receive(m: THREE.Material): void;
   setFinish(f: Finish3D): void;
+  // the selected Sanity shade option's colour (ShadeSpec optionColor), null for none; a no-op on other lamps
+  setShade(hex: string | null): void;
   setExposure(exposure: number): void;
   setLight(intensity: number, worldPos: THREE.Vector3, c?: THREE.Color): void;
 }
@@ -422,7 +603,19 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     gripMesh.customDistanceMaterial = noRing;
     probeHide.push(gripMesh);
   }
-  if (!far) {
+  if (!far && b.foot.balls) {
+    // metal ball feet instead of the rubber foot: `n` balls on the floor, the first at the back, their centres
+    // `inset` cm in from the base's edge just above the foot's height
+    const { n, r, inset, finish } = b.foot.balls;
+    const at = radiusAt(prof, (b.foot.h + 0.2) * CM) / CM - inset;
+    const ball = new THREE.SphereGeometry(r * CM, 32, 16);
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI + (2 * Math.PI * i) / n;
+      const m = add(ball, finish ? fixedMat(finish) : surface);
+      m.position.set(at * Math.sin(a) * CM, r * CM, at * Math.cos(a) * CM);
+      m.customDistanceMaterial = noRing;
+    }
+  } else if (!far) {
     const rubber = new THREE.MeshStandardMaterial({ color: "#141312", roughness: 0.85 });
     const plain = b.foot.rBottom === undefined && !b.foot.round;
     const foot = add(plain ? new THREE.CylinderGeometry(b.foot.r * CM, b.foot.r * CM * 0.97, b.foot.h * CM, 64) : footGeometry(b.foot), rubber);
@@ -476,21 +669,33 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
 
   /* shade */
   const fabrics: ReturnType<typeof fabricMaterial>[] = [];
+  let shadeColor: (hex: string | null) => void = () => {};
   const s = spec.shade;
   if (s) {
     const y0 = s.y;
     const y1 = s.y + s.h;
     const circ = Math.PI * (s.rBottom + s.rTop);
+    // pleated walls: far copies keep the plain cone (a few pixels of pleats only shimmer)
+    const pleats = far ? undefined : s.pleats;
+    const smooth = s.fabric === "smooth";
+    const facing = pleats ? PLEAT_FACING : undefined;
     const outer = s.opal
       ? opalMaterial(s.transmission)
       : s.weave
         ? fabricMaterial({ color: s.weave.color, transmission: s.transmission })
-        : fabricMaterial({ color: "#eee4cc", transmission: s.transmission, ...linenSet([Math.round(circ / LINEN_TILE), s.h / LINEN_TILE]) });
+        : fabricMaterial({ color: s.color ?? "#eee4cc", transmission: s.transmission, facing, ...(smooth ? { smooth } : linenSet([Math.round(circ / LINEN_TILE), s.h / LINEN_TILE])) });
+    if (pleats?.shadow) outer.vertexColors = true;
     if (s.weave && !s.opal) {
       const slant = Math.hypot(s.h, s.rBottom - s.rTop);
       woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open);
     }
-    const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: "#efe6d2", transmission: s.liner, inward: true });
+    const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: s.color ?? "#efe6d2", transmission: s.liner, inward: true, facing, smooth });
+    if (s.optionColor && !s.opal)
+      shadeColor = (hex) =>
+        [outer, inner].forEach((m, i) => {
+          m.color.set(hex ?? s.color ?? (i ? "#efe6d2" : "#eee4cc"));
+          if (smooth) m.sheenColor.copy(m.color.multiplyScalar(LINEN_MEAN));
+        });
     if (s.opal && s.alabaster) for (const m of [outer, inner]) alabastered(m, s.alabaster.scale, s.alabaster.strength);
     // the tape is folded over the rim: three layers of fabric, so lit from inside it reads as a band a little darker
     // and warmer than the wall (~0.7x in the photos), not grey. Same weave scale as the wall, across the U.
@@ -502,35 +707,106 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     outer.shadowSide = THREE.FrontSide;
     const t2 = s.thickness / 2;
     const rAt = (y: number) => s.rBottom + ((s.rTop - s.rBottom) * (y - y0)) / s.h;
-    if (s.profile) {
+    if (s.profile && pleats) {
+      // pleated over the profile, wall and liner as on the cone (a few dozen rows: the faces are flat across)
+      const rows = profileRuns(s.profile, 48).flat().filter((q, i, a) => i === 0 || q.distanceTo(a[i - 1]) > 1e-6);
+      add(pleatedWall(() => rows, pleats, t2 * CM, false, y0, s.h), outer);
+      add(pleatedWall(() => rows, pleats, -t2 * CM, true, y0, s.h), inner, false);
+    } else if (s.profile) {
       // one turned surface: the outer material on its front faces, the liner on its back faces (their normals point
       // out, so the liner takes its glow as an outer face does)
       const shell = shaped(profileRuns(s.profile, far ? 32 : 160), round);
       add(shell, outer);
       inner.side = THREE.BackSide;
       add(shell, inner, false);
+    } else if (pleats) {
+      // ridges on the wall line, as the plain wall's faces are; the hem lowers each column's bottom point along it
+      const hem = s.hem;
+      const yb = (a: number) => (hem ? y0 - hem.drop * hemLobe(hem, a) : y0);
+      const rows = (a: number) => [v2(rAt(yb(a)), yb(a)), v2(s.rTop, y1)];
+      add(pleatedWall(rows, pleats, t2 * CM, false, y0, s.h), outer);
+      add(pleatedWall(rows, pleats, -t2 * CM, true, y0, s.h), inner, false);
     } else {
       add(lathe(wallPoints(s.rBottom, s.rTop, y0, y1, t2, false), round), outer);
       add(lathe(wallPoints(s.rBottom, s.rTop, y0, y1, -t2, true), round), inner, false);
     }
+    // the rims' trims follow the wall: the cone, or a fabric profile's own ends (ShadeSpec profileTapes)
+    const rimmed = !!s.profile && !!s.profileTapes && !s.opal;
+    const profPts = rimmed ? profileRuns(s.profile!, 160).flat() : [];
+    const wallR = rimmed ? (y: number) => radiusAt(profPts, y * CM) / CM : rAt;
+    const ya = rimmed ? s.profile![0][1] : y0;
+    const yz = rimmed ? s.profile![s.profile!.length - 1][1] : y1;
     // an opal wall is moulded: no tape, just its rims (a profiled one has them in its profile)
-    if (s.profile) {
+    if (s.profile && !rimmed) {
       // nothing to add
     } else if (s.opal) {
       add(lathe([v2(s.rBottom - t2, y0), v2(s.rBottom + t2, y0)], round), outer, false);
       add(lathe([v2(s.rTop + t2, y1), v2(s.rTop - t2, y1)], round), outer, false);
     } else {
-      const tape = fabricMaterial({ color: "#e6d6b6", transmission: s.transmission * 0.6, ...linenSet([Math.round(circ / LINEN_TILE), tapeLen / LINEN_TILE]) });
+      const tape = fabricMaterial({ color: s.tapeColor ?? "#e6d6b6", transmission: s.transmission * 0.6, ...(smooth ? { smooth } : linenSet([Math.round(circ / LINEN_TILE), tapeLen / LINEN_TILE])) });
       fabrics.push(tape);
-      add(lathe(tapePoints(rAt, y0, s.tape, s.thickness, false).filter((_, i, a) => !far || i % 3 === 0 || i === a.length - 1), round), tape, false);
-      add(lathe(tapePoints(rAt, y1, s.tape, s.thickness, true).filter((_, i, a) => !far || i % 3 === 0 || i === a.length - 1), round), tape, false);
+      // over pleats the tape wraps ridges and valleys: centred between them, wider by half the depth each side
+      const pad = s.tapeRoll ?? s.thickness / 2 + 0.08;
+      const dAt = (y: number) => (!pleats ? 0 : pleats.depthTop === undefined ? (pleats.depth * wallR(y)) / wallR(ya) : y > ya ? pleats.depthTop : pleats.depth);
+      const tapeAt = (yEdge: number, top: boolean) => {
+        const d = dAt(yEdge);
+        const pts = tapePoints((y) => wallR(y) - d / 2, yEdge, s.tape, s.thickness, top, pad + d / 2);
+        add(lathe(pts.filter((_, i, a) => !far || i % 3 === 0 || i === a.length - 1), round), tape, false);
+      };
+      // `tape: 0` on a pleated wall: bare rims; a cord or a hem takes the tape's place on its rim
+      const taped = !(pleats && s.tape === 0);
+      if (taped && !s.cord && !(pleats && s.hem && !s.profile)) tapeAt(ya, false);
+      if (taped && !s.cord?.top) tapeAt(yz, true);
+    }
+    if (s.cord && !s.opal && (!s.profile || rimmed) && !far) {
+      const c = s.cord;
+      const gimp = c.style === "gimp";
+      const cw = c.width ?? 1;
+      const cordMat = fabricMaterial({ color: c.color, transmission: s.transmission * 0.3, ...(gimp ? gimpSet(1) : {}) });
+      fabrics.push(cordMat);
+      const hem = pleats && !s.profile ? s.hem : undefined;
+      const hemAt = (a: number) => (hem ? y0 - hem.drop * hemLobe(hem, a) : ya);
+      const loop = (yAt: (a: number) => number) =>
+        Array.from({ length: 240 }, (_, i) => {
+          const a = (i / 240) * 2 * Math.PI;
+          const y = yAt(a);
+          const r = wallR(y) + t2 + c.r * 0.6;
+          return new THREE.Vector3(r * Math.sin(a) * CM, y * CM, r * Math.cos(a) * CM);
+        });
+      // a gimp's herringbone tile spans four strands, each about a third of the band's width along it
+      const out = t2 + (pleats ? 0 : 0.01);
+      if (gimp) add(gimpGeometry(hemAt, wallR, out, cw, c.r, 1, cw * 1.3), cordMat, false);
+      else add(cordGeometry(loop((a) => hemAt(a) + c.r * 0.3), c.r * CM), cordMat, false);
+      if (c.top && gimp) add(gimpGeometry(() => yz, wallR, out, cw, c.r, -1, cw * 1.3), cordMat, false);
+      else if (c.top) add(cordGeometry(loop(() => yz - c.r * 0.3), c.r * CM), cordMat, false);
+    }
+    if (s.ring && !s.opal && (!s.profile || rimmed)) {
+      // a metal band round the top rim, outside the tape, following the wall's slope
+      const { h: rh, t: rt, lip = 0, recess } = s.ring;
+      // a lip's inner edge runs down to a sunk cap, closing the gap over the pleats' top edge
+      const drop = Math.max(rt, s.cap && recess ? recess : 0);
+      const pad = s.tape === 0 && pleats ? t2 : (s.tapeRoll ?? s.thickness / 2 + 0.08);
+      const ri = (y: number) => wallR(y) + pad;
+      const yb = yz + pad - rh;
+      const yt = yz + pad;
+      const band = lathe([
+        v2(ri(yb), yb), v2(ri(yb) + rt * 0.6, yb), v2(ri(yb) + rt, yb + rt * 0.4),
+        v2(ri(yt) + rt, yt - rt * 0.4), v2(ri(yt) + rt * 0.6, yt), v2(ri(yt) - pad - lip, yt),
+        // a lip turned inward: its inner edge and underside
+        ...(lip ? [v2(ri(yt) - pad - lip, yt - drop), v2(ri(yt) - pad, yt - drop)] : []),
+      ], round);
+      add(s.ring.finish ? band : brushed(band, b.brush), s.ring.finish ? fixedMat(s.ring.finish) : surface);
     }
     if (s.cap) {
       const capT = s.thickness;
-      const capGeo = lathe([v2(0, y1 - capT / 2), v2(s.rTop - 0.05, y1 - capT / 2), v2(s.rTop - 0.05, y1 + capT / 2), v2(0, y1 + capT / 2)], far ? 24 : 120);
+      // a ring's `recess` sinks the cap below the band's top edge (the band's top as the ring block sets it)
+      const recess = s.ring?.recess && !s.opal ? s.ring.recess : 0;
+      const cy = recess ? y1 + (s.tape === 0 && pleats ? t2 : (s.tapeRoll ?? s.thickness / 2 + 0.08)) - recess - capT / 2 : y1;
+      const capR = recess ? rAt(cy) - 0.05 : s.rTop - 0.05;
+      const capGeo = lathe([v2(0, cy - capT / 2), v2(capR, cy - capT / 2), v2(capR, cy + capT / 2), v2(0, cy + capT / 2)], far ? 24 : 120);
       const cap = s.opal
         ? opalMaterial(s.transmission * 1.6)
-        : fabricMaterial({ color: s.capColor ?? "#eee4cc", transmission: s.transmission * 1.6, ...linenSet([(2 * s.rTop) / LINEN_TILE, (2 * s.rTop) / LINEN_TILE]) });
+        : fabricMaterial({ color: s.capColor ?? "#eee4cc", transmission: s.transmission * 1.6, ...(smooth ? { smooth } : linenSet([(2 * s.rTop) / LINEN_TILE, (2 * s.rTop) / LINEN_TILE])) });
       fabrics.push(cap);
       add(capGeo, cap, false);
       // Planar UVs for the disc so the weave doesn't pinch towards the centre
@@ -675,6 +951,9 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
         m.clearcoat = w.clearcoat;
         m.clearcoatRoughness = tone?.coatRough ?? base.coatRough;
       }
+    },
+    setShade(hex) {
+      shadeColor(hex);
     },
     setExposure(exposure) {
       if (bodyLimit) bodyLimit.value = BODY_LIMIT / exposure;

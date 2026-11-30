@@ -594,6 +594,7 @@ export class Viewer {
     R.fx.sconce_glass.color.copy(warm).multiplyScalar(fx.glass);
     this.bgKits.forEach(({ lamp, pos }) => {
       lamp.setFinish(s.finish);
+      lamp.setShade(s.shade ? (s.shade.kit ?? s.shade.hex) : null);
       lamp.setLight(KIT_OUTPUT * f, pos, lc);
     });
     // the same lamps' light in the room: the baked 2700 K colour at 2700 K, shifted as the UI's colour shifts
@@ -720,6 +721,7 @@ export class Viewer {
     });
     if (this.kit) {
       this.kit.setFinish(s.finish);
+      this.kit.setShade(s.shade ? (s.shade.kit ?? s.shade.hex) : null);
       this.kit.setExposure(mode.exp);
       this.kit.setLight(KIT_OUTPUT * f, this.kit.lampPos, lc);
     }

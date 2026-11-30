@@ -20,6 +20,8 @@ export interface Shade3D {
   hex: string;
   // how strongly the fabric's own colour tints the light it lets through (a red shade glows red)
   glow: number;
+  // the kit fabric's colour for this shade (ShadeSpec optionColor), when `hex` (the swatch) renders off on it
+  kit?: string;
 }
 
 const FINISHES: Record<string, Finish3D> = {
@@ -47,8 +49,8 @@ const FINISHES: Record<string, Finish3D> = {
 };
 
 const SHADES: Record<string, Shade3D> = {
-  krem: { hex: "#D8D3B3", glow: 1.1 },
-  kirmizi: { hex: "#B0111F", glow: 1.6 },
+  krem: { hex: "#D8D3B3", glow: 1.1, kit: "#CEC89B" },
+  kirmizi: { hex: "#B0111F", glow: 1.6, kit: "#7A0412" },
   keten: { hex: "#E6DCC6", glow: 1.1 },
 };
 

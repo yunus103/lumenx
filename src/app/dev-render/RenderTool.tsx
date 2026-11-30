@@ -20,6 +20,8 @@ interface Shot {
   samples?: number;
   quality?: number;
   model?: string;
+  // the Sanity shade option's slug (finishes.ts SHADES), for lamps whose shade follows it (ShadeSpec optionColor)
+  shade?: string;
 }
 
 // Each frame averages renders shifted by less than a pixel, in linear light: antialiasing no real-time frame can
@@ -46,7 +48,7 @@ export function RenderTool() {
     let viewer: Viewer | null = null;
     let opened = "";
 
-    const shot = async ({ out, size: [w, h], pos, target, fov, k = 2700, on = true, lvl = 2, mode = "gece", finish = "ceviz", samples = 24, quality = 0.86, model = "defne" }: Shot) => {
+    const shot = async ({ out, size: [w, h], pos, target, fov, k = 2700, on = true, lvl = 2, mode = "gece", finish = "ceviz", samples = 24, quality = 0.86, model = "defne", shade = "keten" }: Shot) => {
       const m = await import("@/three/Viewer");
       const { loadRoom } = await import("@/three/scene/room");
       await m.loadTextures();
@@ -56,7 +58,7 @@ export function RenderTool() {
       host.current!.style.height = `${h}px`;
       const state: ViewerState = {
         finish: finish3D({ slug: { current: finish } }),
-        shade: shade3D({ slug: { current: "keten" } }),
+        shade: shade3D({ slug: { current: shade } }),
         k,
         on,
         lvl,

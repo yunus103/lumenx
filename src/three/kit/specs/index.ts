@@ -193,8 +193,10 @@ export interface KitSpec {
     grain?: Grain;
     profile: ProfilePoint[];
     // Opt-in `rBottom`: the wall's radius at the floor (a taper; r * 0.97 when left out); `round`: the bottom edge
-    // rounded over with this radius (cm), tangent to the floor and the wall
-    foot: { r: number; h: number; rBottom?: number; round?: number };
+    // rounded over with this radius (cm), tangent to the floor and the wall. Opt-in `balls`: `n` metal balls `r` cm on
+    // the floor instead of the rubber foot (the base's underside at `h`, so r >= h / 2), the first at the back, centres
+    // `inset` cm in from the base's edge, in the body's finish or a fixed `finish` slug (Levan)
+    foot: { r: number; h: number; rBottom?: number; round?: number; balls?: { n: number; r: number; inset: number; finish?: string } };
     // Opt-in: a diamond-knurled grip, drawn as a normal map on the profile's runs between two of its corners (`from`,
     // `to`: heights in cm, each a corner point). `pitch` is the distance between neighbouring grooves of one helix,
     // across them (cm); `angle` the helices' angle to the axis (degrees, ±). `cross`: how deep the second helix's

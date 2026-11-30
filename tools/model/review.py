@@ -3,6 +3,7 @@
     python tools/model/review.py <modelKey> shots --slug <product-slug> [--finish <slug>] [--photo <imageId>]
     python tools/model/review.py <modelKey> sheet --slug <product-slug> [--finish <slug>] [--photo <imageId>] [--upload]
         camera options for both: [--under] (the photo shows the hat's/shade's underside) or [--cam-height <cm>]
+        [--shade <slug>]: the Sanity shade option (krem, kirmizi, keten) for a lamp whose shade follows it (optionColor)
 
 1. `shots` prints the window.shot calls. Run them in the console of a freshly loaded /dev-render page (dev server
    running); they save to public/renders/_test/. The front views are framed like the photo, so photo and renders line
@@ -143,16 +144,30 @@ def parts(spec: dict) -> list[np.ndarray]:
             out.append(turned(p["profile"]))
     if (s := spec.get("shade")) and "profile" in s:
         out.append(turned(s["profile"]))
+        if s.get("profileTapes") and not s.get("opal"):  # the tape round each end, the ring round the top
+            pad = s.get("tapeRoll", s["thickness"] / 2 + 0.08)
+            (rb, yb), (rt, yt) = s["profile"][0][:2], s["profile"][-1][:2]
+            if not (s.get("pleats") and s["tape"] == 0):
+                out.append(np.array([[0, yb - pad], [rb + pad, yb - pad], [rb + pad, yb + pad], [0, yb + pad]]))
+                out.append(np.array([[0, yt - pad], [rt + pad, yt - pad], [rt + pad, yt + pad], [0, yt + pad]]))
+            if ring := s.get("ring"):
+                out.append(np.array([[0, yt + pad - ring["h"]], [rt + pad + ring["t"], yt + pad - ring["h"]], [rt + pad + ring["t"], yt + pad], [0, yt + pad]]))
         if tb := spec.get("topButton"):
             out.append(top_button(tb, max(p[1] for p in s["profile"])))
     elif s:
         y0, y1, t2 = s["y"], s["y"] + s["h"], s["thickness"] / 2
-        pad, tape = (t2, 0) if s.get("opal") else (t2 + 0.08, s["tape"])  # the tape folded over each rim
-        r_at = lambda y: s["rBottom"] + (s["rTop"] - s["rBottom"]) * (y - y0) / s["h"]  # noqa: E731
+        pad, tape = (t2, 0) if s.get("opal") else (s.get("tapeRoll", t2 + 0.08), s["tape"])  # the tape folded over each rim
+        if s.get("pleats") and s["tape"] == 0:  # bare pleated rims
+            pad = t2
+        r_at = lambda y: s["rBottom"] + (s["rTop"] - s["rBottom"]) * (y - s["y"]) / s["h"]  # noqa: E731
+        y0 -= s.get("hem", {}).get("drop", 0)  # a scalloped hem's lowest points (the side view sees them)
         out.append(np.array([
             [0, y1 + t2], [r_at(y1) + pad, y1 + pad], [r_at(y1 - tape) + pad, y1 - tape], [r_at(y1 - tape) + t2, y1 - tape],
             [r_at(y0 + tape) + t2, y0 + tape], [r_at(y0 + tape) + pad, y0 + tape], [r_at(y0) + pad, y0 - pad], [0, y0 - pad],
         ]))
+        if ring := s.get("ring"):  # the metal band round the top rim
+            ro = r_at(y1) + pad + ring["t"]
+            out.append(np.array([[0, y1 + pad - ring["h"]], [ro, y1 + pad - ring["h"]], [ro, y1 + pad], [0, y1 + pad]]))
         if tb := spec.get("topButton"):
             out.append(top_button(tb, y1 + t2))
     return out
@@ -447,6 +462,7 @@ def main() -> None:
     ap.add_argument("--finish", help="finish slug (src/three/finishes.ts)")
     ap.add_argument("--photo", help="image id or prefix")
     ap.add_argument("--cam-height", type=float, help="the photo camera's height in cm, when the fit gets it wrong (one camera)")
+    ap.add_argument("--shade", help="the Sanity shade option's slug for the renders (krem, kirmizi, keten), for lamps whose shade follows it")
     ap.add_argument("--under", action="store_true", help="the photo shows the hat's or shade's underside: camera below it")
     ap.add_argument("--upload", action="store_true", help="sheet: upload the night card image as the product's nightImage")
     args = ap.parse_args()
@@ -482,10 +498,11 @@ def main() -> None:
         cams = cameras(outlines, height, eye, sil.top / img.shape[0], sil.bottom / img.shape[0])
         print(f"// {product['slug']}  photo {image['fileName']}  finish {finish}  height {height:.2f} cm  eye {eye:.1f} cm")
         print("// freshly loaded /dev-render tab, then in its console:")
-        print(shot_call(args.key, finish, names["day"], "gunduz", False, cams["front"], FRONT["fov"], PANEL))
-        print(shot_call(args.key, finish, names["night"], "gece", True, cams["front"], FRONT["fov"], PANEL))
-        print(shot_call(args.key, finish, names["quarter"], "aksam", True, cams["quarter"], THREE_Q["fov"], PANEL))
-        print(shot_call(args.key, finish, card_name, "gece", True, cams["card"], FRONT["fov"], CARD, quality=0.9))
+        sh = {"shade": args.shade} if args.shade else {}
+        print(shot_call(args.key, finish, names["day"], "gunduz", False, cams["front"], FRONT["fov"], PANEL, **sh))
+        print(shot_call(args.key, finish, names["night"], "gece", True, cams["front"], FRONT["fov"], PANEL, **sh))
+        print(shot_call(args.key, finish, names["quarter"], "aksam", True, cams["quarter"], THREE_Q["fov"], PANEL, **sh))
+        print(shot_call(args.key, finish, card_name, "gece", True, cams["card"], FRONT["fov"], CARD, quality=0.9, **sh))
         if math.hypot(*cams["front"][0]) > 2.2:
             print("// note: the camera is over 2 m away; check it isn't behind something in the room, else raise FRONT['fov']")
         return

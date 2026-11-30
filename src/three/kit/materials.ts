@@ -34,6 +34,8 @@ export function loadKitTextures() {
 // printed by the demo's tools/make-linen.py
 export const LINEN_TILE = 8.7;
 const LINEN_DENSITY = 0.528;
+// the linen diffuse map's mean (linear): a smooth fabric's colour is scaled by it to read as bright as the linen
+export const LINEN_MEAN = 0.778;
 
 export interface LinenSet {
   map: THREE.Texture;
@@ -48,6 +50,56 @@ export function linenSet(repeat: [number, number]): LinenSet {
     return t;
   });
   return { map, normalMap, roughnessMap };
+}
+
+// A flat herringbone (gimp) braid's tile (ShadeSpec cord style "gimp"): u along the braid, four strand pitches; v
+// across it. Two rows of slanted oval strands meet at the middle in chevrons; the grooves between them are darker.
+let gimpBase: { map: THREE.DataTexture; normalMap: THREE.DataTexture } | null = null;
+export function gimpSet(repeat: number) {
+  if (!gimpBase) {
+    const W = 256;
+    const H = 128;
+    const ht = new Float32Array(W * H);
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const v = (y + 0.5) / H;
+        const w = v < 0.5 ? v * 2 : (v - 0.5) * 2;
+        const f = (((x + 0.5) / W) * 4 + (v < 0.5 ? 1 - w : w) * 1.3) % 1;
+        ht[y * W + x] = Math.pow(Math.sin(Math.PI * f), 0.7) * Math.pow(Math.sin(Math.PI * w), 0.4);
+      }
+    const col = new Uint8Array(W * H * 4);
+    const nor = new Uint8Array(W * H * 4);
+    const at = (x: number, y: number) => ht[Math.min(H - 1, Math.max(0, y)) * W + ((x + W) % W)];
+    for (let y = 0; y < H; y++)
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        const c = Math.round(255 * (0.5 + 0.5 * at(x, y)));
+        col.set([c, c, c, 255], i);
+        const dx = (at(x + 1, y) - at(x - 1, y)) * 2.5;
+        const dy = (at(x, y + 1) - at(x, y - 1)) * 2.5;
+        const l = Math.hypot(dx, dy, 1);
+        nor.set([Math.round(127.5 * (1 - dx / l)), Math.round(127.5 * (1 - dy / l)), Math.round(127.5 * (1 + 1 / l)), 255], i);
+      }
+    const tex = (d: Uint8Array<ArrayBuffer>, srgb: boolean) => {
+      const t = new THREE.DataTexture(d, W, H);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.magFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.generateMipmaps = true;
+      t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.needsUpdate = true;
+      return t;
+    };
+    gimpBase = { map: tex(col, true), normalMap: tex(nor, false) };
+  }
+  const [map, normalMap] = [gimpBase.map, gimpBase.normalMap].map((b) => {
+    const t = b.clone();
+    t.repeat.set(repeat, 1);
+    t.needsUpdate = true;
+    return t;
+  });
+  return { map, normalMap };
 }
 
 /* ---------- uniform holders ---------- */
@@ -250,6 +302,45 @@ export interface ShadeSpec {
   // Opt-in, with `opal`: alabaster instead of plain opal (Carina): soft clouds `scale` cm across, faint grey-beige by
   // day, and at night denser, paler patches and darker streaks in the glow; `strength` (0-1) scales both
   alabaster?: { scale: number; strength: number };
+  // Opt-in: an accordion-pleated wall (Siena, Alderamin, Avena): `count` sharp vertical pleats, the ridges on the cone
+  // (or the `profile`, which then needs no `opal`) and the valleys `depth` cm further in at the bottom rim, the depth
+  // shrinking with the radius up the wall (`depthTop` sets the top rim's instead, linear between). Flat faces with
+  // sharp folds, inside and out; at night each face glows by how squarely it faces the eye, so the pleats show as
+  // light and dark bands. `jitter` (0-1) makes the pleats uneven in width and depth (soft gathered fabric, Siena).
+  // `tape: 0` leaves both rims bare (a paper pleat's free zigzag edge).
+  // `shadow` (0-1): by day each face darkens towards its valley, to that share at the valley (the folds shading each
+  // other), for pleats that read strongly light/dark in the photos (paper accordions); the night glow is unchanged.
+  pleats?: { count: number; depth: number; depthTop?: number; jitter?: number; shadow?: number };
+  // Opt-in: the wall's (and liner's) fabric colour by day, a hex (Defne's linen #eee4cc when left out)
+  color?: string;
+  // Opt-in: the selected Sanity shade option's colour (finishes.ts SHADES) replaces `color`, for lamps sold with a
+  // choice of shades (Alderamin's krem/kirmizi); with none selected `color` stays
+  optionColor?: boolean;
+  // Opt-in: the binding tape's colour (#e6d6b6 when left out) and `tapeRoll`, the half-thickness (cm) of the tape's
+  // U round the rim: larger, it stands proud of the wall as a rolled piping (Siena)
+  tapeColor?: string;
+  tapeRoll?: number;
+  // Opt-in: a thin metal band round the top rim, outside the tape, `h` cm tall and `t` cm thick, in the body's finish
+  // or a fixed `finish` slug (Ülger's rim follows the body)
+  // `lip` (cm): the band's top turned flat inward over the rim, that wide; `recess` (cm): the `cap` sunk that far below
+  // the band's top edge (Ülger's white disc inside its band)
+  ring?: { h: number; t: number; finish?: string; lip?: number; recess?: number };
+  // Opt-in: a scalloped bottom hem, `scallops` arcs round the rim hanging `drop` cm below `y` at their middles (the
+  // points between them at `y`), cone shades only (Levan)
+  // `round` (0-1): the points between the arcs rounded off instead of sharp cusps (Levan ~0.3)
+  hem?: { scallops: number; drop: number; round?: number };
+  // Opt-in: a braided cord of three twisted strands, `r` cm thick overall, along the bottom edge (the hem's curve when
+  // there is one) and with `top` round the top rim too; replaces the tape on those rims (Levan)
+  // `style: "gimp"`: a flat herringbone braid instead, a band `width` cm wide lying on the wall over the edge, `r` cm
+  // thick at its middle (Levan, Dalia, Lilia)
+  cord?: { r: number; color: string; top?: boolean; style?: "gimp"; width?: number };
+  // Opt-in: `"smooth"` fine fabric with no visible weave (chiffon, satin: Siena, Ülger, Levan) on the wall, liner,
+  // tape and cap, a little silkier than linen; the colours keep the linen's mean brightness
+  fabric?: "smooth";
+  // Opt-in, on a fabric `profile` (no `opal`): the tape (`tape`, `tapeColor`, `tapeRoll`), `ring` and `cord` on the
+  // profile's first and last points, as on a cone's rims (a bowed pleated drum: Siena). Profile the open wall from its
+  // bottom rim up to its top rim; `hem` stays cone-only
+  profileTapes?: boolean;
   transmission: number;
   liner: number;
 }
@@ -1108,6 +1199,11 @@ export interface FabricOptions extends Partial<LinenSet> {
   sheen?: string;
   side?: THREE.Side;
   inward?: boolean;
+  // how much darker the glow reads seen edge-on (0.3 when left out); pleated walls raise it so the faces turned away
+  // from the eye band dark between the ones facing it
+  facing?: number;
+  // smooth fine fabric (ShadeSpec fabric): no maps, silkier sheen
+  smooth?: boolean;
 }
 
 export interface FabricMaterial extends THREE.MeshPhysicalMaterial {
@@ -1130,6 +1226,17 @@ export function fabricMaterial(o: FabricOptions): FabricMaterial {
     normalScale: new THREE.Vector2(0.35, 0.35),
     side: o.side || THREE.FrontSide,
   }) as FabricMaterial;
+  if (o.smooth) {
+    m.color.multiplyScalar(LINEN_MEAN);
+    m.roughness = 0.72;
+    // less sheen than linen's fuzz, in the fabric's own colour: near-white grazing light turned dark shades (a red
+    // paper) pink
+    m.sheen = 0.4;
+    m.sheenColor.copy(m.color);
+    // matte paper and fine cloth reflect little of the room: full F0 greyed the red paper's faces
+    m.specularIntensity = 0.35;
+    m.sheenRoughness = 0.45;
+  }
   const u: FabricUniforms = {
     uLamp: { value: new THREE.Vector3() },
     uLampI: { value: 0 },
@@ -1167,13 +1274,13 @@ export function fabricMaterial(o: FabricOptions): FabricMaterial {
           #endif
           // the fabric filters what it lets through, more strongly than what it reflects (light scatters through
           // several fibres), so the glow is a warmer version of its colour; seen edge-on it reads darker
-          float facing = .7 + .3 * saturate(dot(normal, normalize(vViewPosition)));
+          ${o.facing === undefined ? "float facing = .7 + .3 * saturate(dot(normal, normalize(vViewPosition)));" : `float facing = ${(1 - o.facing).toFixed(3)} + ${o.facing.toFixed(3)} * saturate(dot(normal, normalize(vViewPosition)));`}
           totalEmissiveRadiance += uLampColor * pow(diffuse, vec3(1.5)) * uLampI * (.35 + .65 * c) / d2 * uT * weave * facing * RECIPROCAL_PI;
         }
       `
       );
   };
-  m.customProgramCacheKey = () => "fabric" + (o.map ? 1 : 0);
+  m.customProgramCacheKey = () => "fabric" + (o.map ? 1 : 0) + (o.facing === undefined ? "" : `-f${o.facing}`);
   return m;
 }
 
