@@ -52,7 +52,13 @@ const SHADES: Record<string, Shade3D> = {
   krem: { hex: "#D8D3B3", glow: 1.1, kit: "#CEC89B" },
   kirmizi: { hex: "#B0111F", glow: 1.6, kit: "#7A0412" },
   keten: { hex: "#E6DCC6", glow: 1.1 },
+  // pembe and mor: calibrated on Alpha's photos (2026-12-01); the "mor" photo shows a deep burgundy, not the purple swatch
+  pembe: { hex: "#E3A6B4", glow: 1.3, kit: "#D47E8C" },
+  mor: { hex: "#6B3F7A", glow: 1.6, kit: "#5A0F24" },
 };
+
+// A known shade's slug from the colour the viewer hands a kit lamp (its `kit`, else its swatch `hex`)
+export const shadeSlug = (hex: string) => Object.keys(SHADES).find((k) => (SHADES[k].kit ?? SHADES[k].hex) === hex);
 
 const shadeHex = (hex: string, t: number) =>
   "#" +

@@ -103,8 +103,7 @@ export class Viewer {
   kit: KitLamp | null = null;
   // what the kit lamp is built from: the finish's variant spec or the lamp's own
   lampSpec: KitSpec | null = null;
-  bodyMat: THREE.MeshPhysicalMaterial | THREE.MeshLambertMaterial | null = null;
-  neckMat: THREE.MeshPhysicalMaterial | null = null;
+  bodyMat: THREE.MeshLambertMaterial | null = null;
   steelMat: THREE.MeshStandardMaterial | null = null;
   glassMat: THREE.MeshStandardMaterial | null = null;
   wineMat: THREE.MeshStandardMaterial | null = null;
@@ -412,7 +411,6 @@ export class Viewer {
     this.emitters = [];
     this.kit = null;
     this.bodyMat = null;
-    this.neckMat = null;
     this.steelMat = null;
     this.glassMat = null;
     this.wineMat = null;
@@ -645,7 +643,7 @@ export class Viewer {
     this.bloom.strength = kit ? 0.16 : 0.32;
     this.r.toneMapping = kit ? THREE.NoToneMapping : this.tone;
     if (model.family === "luminaire") buildLuminaireScene(this, model, s);
-    else buildTableScene(this, model, variant);
+    else buildTableScene(this, variant);
   }
 
   /* ----- state ----- */
@@ -682,23 +680,8 @@ export class Viewer {
     this.sun.shadow.radius = kit ? 4 : 1;
     // castShadow stays on at night (intensity 0): toggling it recompiles every material, a multi-second freeze
 
-    if (this.bodyMat) {
-      if (isT && this.bodyMat instanceof THREE.MeshPhysicalMaterial) {
-        const fi = s.finish;
-        this.bodyMat.color.set(fi.hex);
-        this.bodyMat.metalness = fi.metal;
-        this.bodyMat.roughness = fi.rough;
-        this.bodyMat.clearcoat = fi.metal > 0.5 ? 0 : 0.25;
-        this.bodyMat.clearcoatRoughness = 0.4;
-        if (this.neckMat) {
-          this.neckMat.color.set(fi.hex);
-          this.neckMat.metalness = fi.metal;
-          this.neckMat.roughness = Math.min(0.6, fi.rough + 0.25);
-        }
-      } else {
-        this.bodyMat.color.set(s.ralHex ?? "#0a0a0a");
-      }
-    }
+    // luminaire body: its RAL colour
+    this.bodyMat?.color.set(s.ralHex ?? "#0a0a0a");
 
     const shade = s.shade;
     const tint = shade ? new THREE.Color(shade.hex) : new THREE.Color(1, 1, 1);
@@ -752,9 +735,8 @@ export class Viewer {
 
   // table scenes: what reflects the probe capture
   private reflectors(): Reflector[] {
-    const body = this.bodyMat instanceof THREE.MeshStandardMaterial ? this.bodyMat : null;
     const copies = this.bgKits.flatMap(({ lamp }) => lamp.reflect);
-    return [body, this.neckMat, this.steelMat, this.glassMat, ...(this.kit?.reflect || []), ...copies].filter((m): m is Reflector => !!m);
+    return [this.steelMat, this.glassMat, ...(this.kit?.reflect || []), ...copies].filter((m): m is Reflector => !!m);
   }
 
   // A product photographer's strip lights: tall bright panels around the lamp that exist only in the probe capture.

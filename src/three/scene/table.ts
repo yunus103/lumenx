@@ -1,11 +1,11 @@
-// Table lamp scene: a laid restaurant table under the lamp. Kit lamps stand in the baked restaurant (a closed
-// placeholder room until it has loaded); the other lamps stand in front of a plaster wall.
+// Table lamp scene: a laid restaurant table under the lamp, in the baked restaurant (a closed placeholder room until
+// it has loaded).
 import * as THREE from "three";
 import { linenSet, tableWood } from "../kit/materials";
-import type { Variant, ViewerModel } from "../types";
+import type { Variant } from "../types";
 import type { Viewer } from "../Viewer";
 import { forkGeometry, knifeGeometry } from "./cutlery";
-import { kitLamp, proceduralLamp, type LampInfo } from "./lamps";
+import { kitLamp } from "./lamps";
 import { sceneMaterials, type SceneMaterials } from "./materials";
 import { pointLight } from "../geometry";
 import { roomData } from "./room";
@@ -34,11 +34,6 @@ export function placeSetting(v: Viewer, M: SceneMaterials, x: number, z: number,
   v.mesh(w.wine, M.wine, { parent: wine, cast: false }).renderOrder = -1;
 }
 
-// Lamp geometry + its own lights.
-export function tableLamp(v: Viewer, model: ViewerModel, parent: THREE.Object3D, M: SceneMaterials, dummy: boolean): LampInfo {
-  return model.family === "kit" ? kitLamp(v, parent, dummy) : proceduralLamp(v, model.key, parent, M, dummy);
-}
-
 // Kit lamps can be turned all the way round: a closed room instead of a wall floating in the void (until the
 // baked restaurant has loaded). The orbit range keeps the camera inside it. Returns its meshes.
 function placeholderRoom(v: Viewer, M: SceneMaterials, z0: number) {
@@ -58,9 +53,8 @@ function placeholderRoom(v: Viewer, M: SceneMaterials, z0: number) {
   return [wall(2 * x, Math.PI, 0, z1), wall(d, Math.PI / 2, -x, (z0 + z1) / 2), wall(d, -Math.PI / 2, x, (z0 + z1) / 2), ceil];
 }
 
-export function buildTableScene(v: Viewer, model: ViewerModel, variant: Variant) {
+export function buildTableScene(v: Viewer, variant: Variant) {
   const M = sceneMaterials(v);
-  const kit = model.family === "kit";
   // cutlery is polished steel: it shows the lit table and shade, not the (near black) night environment
   v.steelMat = M.steel;
   v.glassMat = M.glass;
@@ -68,7 +62,7 @@ export function buildTableScene(v: Viewer, model: ViewerModel, variant: Variant)
   const hero = variant === "hero";
   // kit lamps light the table from a few centimetres up and are seen close: a solid walnut veneer (no repeating
   // planks) under a satin lacquer, which keeps their reflection soft instead of a blown-out dot
-  const kitTop = kit && !hero;
+  const kitTop = !hero;
   const topMat = kitTop ? tableWood() : M.woodMat([1.6, 1.2]);
   if (kitTop) {
     v.mats.push(topMat);
@@ -98,7 +92,7 @@ export function buildTableScene(v: Viewer, model: ViewerModel, variant: Variant)
       g.position.set(x + 0.1, 0, z);
       v.root.add(g);
       const n0 = v.shadeMats.length;
-      const info = tableLamp(v, model, g, M, true);
+      const info = kitLamp(v, g, true);
       v.bgShades.push(...v.shadeMats.splice(n0));
       v.addLight(pointLight(5, x + 0.1, info.bulbY, z), 1.4, "bg");
     }
@@ -129,13 +123,13 @@ export function buildTableScene(v: Viewer, model: ViewerModel, variant: Variant)
       placeSetting(v, M, 0.38, 0, Math.PI / 2);
     }
   }
-  const info = tableLamp(v, model, v.root, M, false);
+  const info = kitLamp(v, v.root, false);
   if (kitTop) v.kit!.receive(topMat);
   v.probe.set(0, 0.07, 0.09);
   v.probeHide = [];
   v.root.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
-    if (o.material === v.bodyMat || o.material === v.neckMat || v.emitters.some((e) => e.m === o.material)) v.probeHide.push(o);
+    if (v.emitters.some((e) => e.m === o.material)) v.probeHide.push(o);
   });
   if (v.kit) v.probeHide.push(...v.kit.probeHide);
 
@@ -143,14 +137,13 @@ export function buildTableScene(v: Viewer, model: ViewerModel, variant: Variant)
   v.fitAspect = 1.25;
   if (variant === "card") v.setCamera([0.0, info.h * 0.62, 1.05], [0, info.h * 0.5, 0], 26);
   else if (hero) v.setCamera([0.62, 0.42, 1.0], [-0.06, 0.17, 0], 34);
-  // a longer lens than the other lamps: seen from close, a wide one makes the shade look oversized
-  else if (kit) v.setCamera([0.46, 0.25, 0.78], [0, info.h * 0.47, 0], 25);
-  else v.setCamera([0.48, 0.34, 0.82], [0, info.h * 0.52, 0], 32);
+  // a long lens: seen from close, a wide one makes the shade look oversized
+  else v.setCamera([0.46, 0.25, 0.78], [0, info.h * 0.47, 0], 25);
   // kit lamps are modelled down to the stitching, so they can be inspected from close up
   if (v.ctl)
     Object.assign(v.ctl, {
-      minDistance: kit ? 0.14 : 0.4,
-      maxDistance: v.room_ ? 2 : kit ? 1.25 : 2.4,
+      minDistance: 0.14,
+      maxDistance: v.room_ ? 2 : 1.25,
       maxPolarAngle: 1.52,
       minPolarAngle: 0.2,
     });

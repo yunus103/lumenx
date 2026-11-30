@@ -1,9 +1,8 @@
 // Which 3D model a product's `modelKey` opens. Pure data, safe to import anywhere.
 //  kit:       turned lamps built from a measured spec (kit/specs/), shown in the baked restaurant
-//  lamp:      first-generation procedural table lamps (scene/lamps.ts)
 //  luminaire: LED armatures over a dining table (scene/luminaire.ts)
 
-export type ModelFamily = "kit" | "lamp" | "luminaire";
+export type ModelFamily = "kit" | "luminaire";
 
 export const MODELS: Record<string, ModelFamily> = {
   defne: "kit",
@@ -111,6 +110,12 @@ export const MODELS: Record<string, ModelFamily> = {
   avena: "kit",
   ulger: "kit",
   levan: "kit",
+  arven: "kit",
+  ladin: "kit",
+  alpha: "kit",
+  dalia: "kit",
+  lilia: "kit",
+  bagonvil: "kit",
   avior: "kit",
   alderamin: "kit",
   kare: "luminaire",

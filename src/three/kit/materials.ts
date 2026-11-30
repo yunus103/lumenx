@@ -2,7 +2,7 @@
 // lit liner and shade the table from its whole exit ring. Shader text is the demo's, unchanged.
 import * as THREE from "three";
 import { ASSETS, coarse } from "../env";
-import type { ProfilePoint } from "./specs";
+import type { Print, ProfilePoint } from "./specs";
 
 export const CM = 0.01;
 
@@ -310,12 +310,23 @@ export interface ShadeSpec {
   // `tape: 0` leaves both rims bare (a paper pleat's free zigzag edge).
   // `shadow` (0-1): by day each face darkens towards its valley, to that share at the valley (the folds shading each
   // other), for pleats that read strongly light/dark in the photos (paper accordions); the night glow is unchanged.
-  pleats?: { count: number; depth: number; depthTop?: number; jitter?: number; shadow?: number };
+  // `ribs`: a dark line along every ridge (`at: "valleys"`: every valley), a wire rib inside the fabric (Bagonvil's
+  // lantern): `width` cm wide, `day` (0-1) how much it darkens the fabric by day, `night` (0-1) how much of the glow
+  // it blocks (dark lines against the lit fabric)
+  pleats?: {
+    count: number;
+    depth: number;
+    depthTop?: number;
+    jitter?: number;
+    shadow?: number;
+    ribs?: { width: number; day: number; night: number; at?: "ridges" | "valleys" };
+  };
   // Opt-in: the wall's (and liner's) fabric colour by day, a hex (Defne's linen #eee4cc when left out)
   color?: string;
   // Opt-in: the selected Sanity shade option's colour (finishes.ts SHADES) replaces `color`, for lamps sold with a
-  // choice of shades (Alderamin's krem/kirmizi); with none selected `color` stays
-  optionColor?: boolean;
+  // choice of shades (Alderamin's krem/kirmizi); with none selected `color` stays. A map (shade slug -> hex) sets this
+  // lamp's own fabric colour for those options, where its photos differ from the SHADES calibration (Alpha)
+  optionColor?: boolean | Partial<Record<string, string>>;
   // Opt-in: the binding tape's colour (#e6d6b6 when left out) and `tapeRoll`, the half-thickness (cm) of the tape's
   // U round the rim: larger, it stands proud of the wall as a rolled piping (Siena)
   tapeColor?: string;
@@ -326,14 +337,17 @@ export interface ShadeSpec {
   // the band's top edge (Ülger's white disc inside its band)
   ring?: { h: number; t: number; finish?: string; lip?: number; recess?: number };
   // Opt-in: a scalloped bottom hem, `scallops` arcs round the rim hanging `drop` cm below `y` at their middles (the
-  // points between them at `y`), cone shades only (Levan)
+  // points between them at `y`), cone shades, plain or pleated (Levan, Dalia)
   // `round` (0-1): the points between the arcs rounded off instead of sharp cusps (Levan ~0.3)
   hem?: { scallops: number; drop: number; round?: number };
   // Opt-in: a braided cord of three twisted strands, `r` cm thick overall, along the bottom edge (the hem's curve when
   // there is one) and with `top` round the top rim too; replaces the tape on those rims (Levan)
   // `style: "gimp"`: a flat herringbone braid instead, a band `width` cm wide lying on the wall over the edge, `r` cm
-  // thick at its middle (Levan, Dalia, Lilia)
-  cord?: { r: number; color: string; top?: boolean; style?: "gimp"; width?: number };
+  // thick at its middle (Levan, Lilia). `style: "binding"`: a plump smooth band folded over the edge, `width` cm
+  // showing on each face, the fold `r` cm thick (Dalia's velvet). `bottom: false` leaves the bottom rim to the tape
+  // (a cord on the top rim only: Bagonvil). `fabric: "velvet"`: the cord dyed through, its sheen in its own colour
+  // (the default linen's near-white sheen turns dark cords grey or mauve by day)
+  cord?: { r: number; color: string; top?: boolean; bottom?: boolean; style?: "gimp" | "binding"; width?: number; fabric?: "velvet" };
   // Opt-in: `"smooth"` fine fabric with no visible weave (chiffon, satin: Siena, Ülger, Levan) on the wall, liner,
   // tape and cap, a little silkier than linen; the colours keep the linen's mean brightness
   fabric?: "smooth";
@@ -909,6 +923,53 @@ export function stoned(m: THREE.MeshPhysicalMaterial, speckle: number, pores: nu
   m.customProgramCacheKey = () => key + "-stone";
 }
 
+// A print painted on a glazed stone zone (Print): 1 inside the colour, 0 on the ground, its edge antialiased over a
+// pixel. Round the axis in repeats of the angle (one repeat W cm wide at this radius); `d` is the distance (cm) from
+// the edge, negative inside, cut square at the band's ends.
+const PRINT = /* glsl */ `
+  uniform vec3 uPrintColor;
+  uniform float uPrintN, uPrintA, uPrintK;
+  uniform vec2 uPrintY;
+  varying vec3 vPrintP;
+  float kitPrint(vec3 P) {
+    float px = max(max(length(dFdx(P)), length(dFdy(P))), 1e-5);
+    float W = 6.2831853 * length(P.xz) / uPrintN;
+    float du = fract((atan(P.x, P.z) - uPrintA) / 6.2831853 * uPrintN + .5) - .5;
+    #ifdef PRINT_HARLEQUIN
+      float H = (uPrintY.y - uPrintY.x) / uPrintK;
+      float dv = fract((P.y - uPrintY.x) / H) - .5;
+      float d = (2. * abs(du) + 2. * abs(dv) - 1.) / sqrt(4. / (W * W) + 4. / (H * H));
+    #else
+      float d = (abs(du) - .5 * uPrintK) * W;
+    #endif
+    d = max(d, max(uPrintY.x - P.y, P.y - uPrintY.y));
+    return 1. - smoothstep(-.5 * px, .5 * px, d);
+  }
+`;
+
+export function printed(m: THREE.MeshPhysicalMaterial, p: Print) {
+  const u = {
+    uPrintColor: { value: new THREE.Color(p.color) },
+    uPrintN: { value: p.count },
+    uPrintA: { value: ((p.angle ?? 0) * Math.PI) / 180 },
+    uPrintK: { value: p.pattern === "harlequin" ? p.rows : p.share },
+    uPrintY: { value: new THREE.Vector2(p.from, p.to) },
+  };
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    prev.call(m, s, r);
+    Object.assign(s.uniforms, u);
+    s.vertexShader =
+      "varying vec3 vPrintP;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvPrintP = transformed * 100.;");
+    s.fragmentShader =
+      (p.pattern === "harlequin" ? "#define PRINT_HARLEQUIN\n" : "") +
+      PRINT +
+      s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, uPrintColor, kitPrint(vPrintP));");
+  };
+  const key = m.customProgramCacheKey.call(m);
+  m.customProgramCacheKey = () => key + "-print-" + p.pattern;
+}
+
 // A translucent part lit from inside (StoneFinish glow): it glows in its own colour (filtered as the fabric's glow is,
 // veins and pores included), brightest at the light's height and fading downwards over `fade` cm. The viewer drives
 // the uniforms as a fabric's (setLight).
@@ -1282,6 +1343,29 @@ export function fabricMaterial(o: FabricOptions): FabricMaterial {
   };
   m.customProgramCacheKey = () => "fabric" + (o.map ? 1 : 0) + (o.facing === undefined ? "" : `-f${o.facing}`);
   return m;
+}
+
+// Dark rib lines (ShadeSpec pleats ribs) on a pleated wall whose geometry carries `kitRib`, each point's distance (cm)
+// across its face from the rib's fold: a line `width` cm wide darkening the fabric by `day` and blocking `night` of its glow
+export function ribbed(m: FabricMaterial, ribs: { width: number; day: number; night: number }) {
+  const u = { uRibW: { value: ribs.width }, uRibDay: { value: ribs.day }, uRibNight: { value: ribs.night } };
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    prev.call(m, s, r);
+    Object.assign(s.uniforms, u);
+    s.vertexShader =
+      "attribute float kitRib;\nvarying float vRib;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvRib = kitRib;");
+    s.fragmentShader =
+      "uniform float uRibW, uRibDay, uRibNight;\nvarying float vRib;\n" +
+      s.fragmentShader
+        .replace(
+          "#include <color_fragment>",
+          "#include <color_fragment>\nfloat kitRibA = max(fwidth(vRib), 1e-4);\nfloat kitRibL = 1. - smoothstep(uRibW * .5 - kitRibA * .5, uRibW * .5 + kitRibA * .5, vRib);\ndiffuseColor.rgb *= 1. - uRibDay * kitRibL;"
+        )
+        .replace("#include <lights_physical_fragment>", "totalEmissiveRadiance *= 1. - uRibNight * kitRibL;\n#include <lights_physical_fragment>");
+  };
+  const key = m.customProgramCacheKey.call(m);
+  m.customProgramCacheKey = () => key + "-ribs";
 }
 
 // Opal (milky acrylic or glass): the fabric's glow from the lamp inside, without the weave, on a smooth, fairly glossy

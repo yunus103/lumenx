@@ -15,6 +15,8 @@ const SHADES = [
   { slug: "krem", name: "Krem", hex: "#D8D3B3" },
   { slug: "kirmizi", name: "Kırmızı", hex: "#B0111F" },
   { slug: "keten", name: "Keten", hex: "#E6DCC6" },
+  { slug: "pembe", name: "Pembe", hex: "#E3A6B4" },
+  { slug: "mor", name: "Mor", hex: "#6B3F7A" },
 ];
 
 // slug → model and shades. Light Design lists Alderamin's Krem/Kırmızı as body colours; they are its shades.
@@ -126,6 +128,12 @@ const LINKS = [
   { slug: "avena-kumas-sarjli-masa-lambasi", modelKey: "avena", shades: [] },
   { slug: "ulger-sarjli-masa-lambasi", modelKey: "ulger", shades: [] },
   { slug: "levan-kumas-sarjli-masa-lambasi", modelKey: "levan", shades: [] },
+  { slug: "arven-ahsap-sarjli-masa-lambasi", modelKey: "arven", shades: [] },
+  { slug: "ladin-ahsap-kumas-sarjli-masa-lambasi", modelKey: "ladin", shades: [] },
+  { slug: "alpha-sarjli-masa-lambasi", modelKey: "alpha", shades: ["kirmizi", "pembe", "krem", "mor"], dropFinishes: ["finish-kirmizi", "finish-pembe", "finish-krem", "finish-mor"] },
+  { slug: "dalia-porselen-sarjli-masa-lambasi", modelKey: "dalia", shades: [] },
+  { slug: "lilia-kumas-porselen-sarjli-masa-lambasi", modelKey: "lilia", shades: [] },
+  { slug: "bagonvil-kumas-sarjli-masa-lambasi", modelKey: "bagonvil", shades: [] },
 ];
 
 const tx = client.transaction();

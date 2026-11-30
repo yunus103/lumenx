@@ -134,8 +134,19 @@ export interface StoneFinish {
     pores?: number;
     veins?: Veins;
     glow?: { strength: number; fade: number; up?: number };
+    print?: Print;
   };
 }
+
+// Opt-in, on a stone zone: a painted print on the glaze, sharp-edged, in `color` over the stone's own (the ground),
+// between heights `from` and `to` (cm, cut square there), `count` repeats round the axis following the taper, the
+// first centred `angle` degrees round from the front (towards +x). "harlequin": diamonds tip to tip, `rows` of them
+// stacked tip to tip between `from` and `to` (the ground fills the diamonds between: Lilia). "stripes": vertical
+// stripes `share` (0-1) of each repeat wide (Dalia). Far copies draw the stone plain.
+export type Print = { color: string; count: number; from: number; to: number; angle?: number } & (
+  | { pattern: "harlequin"; rows: number }
+  | { pattern: "stripes"; share: number }
+);
 
 // Opt-in, per spec: a wood finish drawn in this lamp's photo stain instead of the calibrated one (Defne's), whenever
 // the buyer picks it: `early`/`late` the spring and latewood colours, `rough`/`clearcoat`/`coatRough` the gloss (a

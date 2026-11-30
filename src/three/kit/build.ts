@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { lampColor } from "../color";
-import { finish3D, woodFromHex, type Finish3D, type WoodFinish } from "../finishes";
+import { finish3D, shadeSlug, woodFromHex, type Finish3D, type WoodFinish } from "../finishes";
 import {
   alabastered,
   brightnessLimited,
@@ -19,7 +19,9 @@ import {
   linerLit,
   marbled,
   opalMaterial,
+  printed,
   radiusAt,
+  ribbed,
   stoned,
   ringShadowed,
   surfaceTreated,
@@ -147,6 +149,9 @@ function pleatedWall(
   // `shadow` (ShadeSpec pleats): the faces darken towards the valleys, as vertex colours (the day's light only)
   const shadow = inward ? 0 : (p.shadow ?? 0);
   const col: number[] = [];
+  // `ribs` (ShadeSpec pleats): each point's distance (cm) across its face from the fold the ribs lie on
+  const rib: number[] = [];
+  const onRib = (valley: number) => (valley > 0) === (p.ribs?.at === "valleys");
   for (let c = 0; c < cols.length; c++) {
     const A = grid[c];
     const B = grid[(c + 1) % cols.length];
@@ -164,8 +169,9 @@ function pleatedWall(
     });
     const kA = 1 - shadow * Math.min(1, cols[c].valley);
     const kB = 1 - shadow * Math.min(1, cols[(c + 1) % cols.length].valley);
-    const vert = (P: THREE.Vector3, nrm: THREE.Vector3, u: number) => {
+    const vert = (P: THREE.Vector3, nrm: THREE.Vector3, u: number, i: number) => {
       if (shadow) col.push(...Array<number>(3).fill(u === uA ? kA : kB));
+      if (p.ribs) rib.push(onRib(u === uA ? cols[c].valley : cols[(c + 1) % cols.length].valley) ? 0 : A[i].distanceTo(B[i]) / CM);
       pos.push(P.x, P.y, P.z);
       nor.push(nrm.x, nrm.y, nrm.z);
       uv.push(u, (P.y - y0 * CM) / (h * CM));
@@ -180,7 +186,7 @@ function pleatedWall(
         [A[i + 1], normals[i + 1], uA, i + 1],
       ];
       const order = flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
-      for (const o of order) vert(quad[o][0], quad[o][1], quad[o][2]);
+      for (const o of order) vert(quad[o][0], quad[o][1], quad[o][2], quad[o][3]);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -188,6 +194,42 @@ function pleatedWall(
   g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   if (shadow) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  if (p.ribs) g.setAttribute("kitRib", new THREE.Float32BufferAttribute(rib, 1));
+  return g;
+}
+
+// A plain cone wall with a scalloped hem (ShadeSpec hem, no pleats): `n` columns round the axis, each running up the
+// cone line from its hem point `yb(a)` to the top rim, smooth normals across. `off` and `inward` as wallPoints'. uv
+// as the lathe's: u round, v up from `y0` over `h`.
+function hemmedCone(rAt: (y: number) => number, yb: (a: number) => number, y0: number, h: number, off: number, inward: boolean, n = 480) {
+  const y1 = y0 + h;
+  const slope = (rAt(y1) - rAt(y0)) / h;
+  const k = 1 / Math.hypot(1, slope);
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const uv: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (i / n) * 2 * Math.PI;
+    const [sn, cs] = [Math.sin(a), Math.cos(a)];
+    const nr = (inward ? -1 : 1) * k;
+    for (const y of [yb(a), y1]) {
+      const r = rAt(y) + off;
+      pos.push(r * sn * CM, y * CM, r * cs * CM);
+      nor.push(nr * sn, (inward ? k : -k) * slope, nr * cs);
+      uv.push(i / n, (y - y0) / h);
+    }
+  }
+  const idx: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const p = 2 * i;
+    if (inward) idx.push(p, p + 1, p + 2, p + 2, p + 1, p + 3);
+    else idx.push(p, p + 2, p + 1, p + 1, p + 2, p + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
   return g;
 }
 
@@ -214,13 +256,13 @@ function cordGeometry(path: THREE.Vector3[], r: number) {
   );
 }
 
-// A flat gimp braid (ShadeSpec cord style "gimp"), in cm: a band `w` wide lying on the wall along the closed edge
-// `yAt(a)`, a tenth of it past the edge and the rest on the fabric (`dir` +1 up the wall, -1 down), offset at right
-// angles to the edge within the wall so a scallop's slopes keep its width. Its face bulges `t` out from `out` cm
-// beyond the wall line. uv: u along (`perTile` cm per texture tile, a whole number of tiles), v across.
-function gimpGeometry(yAt: (a: number) => number, wallR: (y: number) => number, out: number, w: number, t: number, dir: number, perTile: number) {
+// A band along the closed edge `yAt(a)` of the wall, in cm: its cross-section `section` ([s, n] pairs) runs `s` cm from
+// the edge into the wall (`dir` +1 up the wall, -1 down; negative past the edge), offset at right angles to the edge
+// within the wall so a scallop's slopes keep its width, and `n` cm out from `out` cm beyond the wall line. Faces out
+// when `s` grows along the section. uv: u along (`perTile` cm per texture tile, a whole number of tiles), v across.
+function bandGeometry(yAt: (a: number) => number, wallR: (y: number) => number, out: number, section: [number, number][], dir: number, perTile: number) {
   const N = 480;
-  const J = 8;
+  const J = section.length - 1;
   const at = (a: number, y: number) => new THREE.Vector3(wallR(y) * Math.sin(a), y, wallR(y) * Math.cos(a));
   const edge = Array.from({ length: N }, (_, i) => at((i / N) * 2 * Math.PI, yAt((i / N) * 2 * Math.PI)));
   let len = 0;
@@ -236,9 +278,9 @@ function gimpGeometry(yAt: (a: number) => number, wallR: (y: number) => number, 
     const across = up.addScaledVector(tan, -up.dot(tan)).normalize();
     for (let j = 0; j <= J; j++) {
       const v = j / J;
-      const p = e.clone().addScaledVector(across, dir * (v - 0.1) * w);
+      const p = e.clone().addScaledVector(across, dir * section[j][0]);
       const pa = Math.atan2(p.x, p.z);
-      const r = wallR(p.y) + out + t * Math.pow(Math.sin(Math.PI * v), 0.5);
+      const r = wallR(p.y) + out + section[j][1];
       pos.push(r * Math.sin(pa) * CM, p.y * CM, r * Math.cos(pa) * CM);
       uv.push((i / N) * tiles, dir > 0 ? v : 1 - v);
     }
@@ -266,6 +308,29 @@ function gimpGeometry(yAt: (a: number) => number, wallR: (y: number) => number, 
     nor.setXYZ(k, n.x, n.y, n.z);
   }
   return g;
+}
+
+// A flat gimp braid (ShadeSpec cord style "gimp"): a band `w` wide, a tenth of it past the edge and the rest on the
+// fabric, its face bulging `t` out at the middle
+const gimpSection = (w: number, t: number) =>
+  Array.from({ length: 9 }, (_, j): [number, number] => [(j / 8 - 0.1) * w, t * Math.pow(Math.sin(Math.PI * (j / 8)), 0.5)]);
+
+// A binding folded over the edge (ShadeSpec cord style "binding"): from its stitched end inside up to a plump round
+// fold `t` thick past the edge and down the outside, `w` showing on each face, tucked into the fabric at both ends.
+// `out` is the wall's half-thickness the inside leg mirrors.
+function bindingSection(w: number, t: number, out: number): [number, number][] {
+  const L = w - t;
+  const leg = (q: number) => t * (1 - 0.4 * Math.pow(q, 3));
+  const inside: [number, number][] = [[L + 0.3 * t, -2 * out]];
+  for (let i = 8; i >= 0; i--) inside.push([(L * i) / 8, -2 * out - leg(i / 8)]);
+  const fold: [number, number][] = [];
+  for (let i = 1; i < 12; i++) {
+    const th = Math.PI * (1 - i / 12);
+    fold.push([-t * Math.sin(th), t * Math.cos(th) - out * (1 - Math.cos(th))]);
+  }
+  const outside: [number, number][] = [];
+  for (let i = 0; i <= 8; i++) outside.push([(L * i) / 8, leg(i / 8)]);
+  return [...inside, ...fold, ...outside, [L + 0.3 * t, 0]];
 }
 
 // How far down (0-1 of `drop`) a scalloped hem (ShadeSpec hem) hangs at angle a: |sin| arcs, with `round` the points
@@ -535,6 +600,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
         const v = st.veins;
         if (v) marbled(m, v.color, v.scale, v.width / 10, v.style, undefined, v.specks).uMarble.value = 1;
         stoned(m, st.speckle ?? 0, st.pores ?? 0);
+        if (st.print) printed(m, st.print);
         if (st.glow) glowing.push(insideLit(m, st.glow.strength, st.glow.fade, st.glow.up));
       }
       z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill), limit: brightnessLimited(m), top: BODY_LIMIT };
@@ -679,21 +745,27 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     const pleats = far ? undefined : s.pleats;
     const smooth = s.fabric === "smooth";
     const facing = pleats ? PLEAT_FACING : undefined;
+    // a scalloped hem (cone walls, plain or pleated); far copies keep the straight rim
+    const hem = far || s.profile ? undefined : s.hem;
     const outer = s.opal
       ? opalMaterial(s.transmission)
       : s.weave
         ? fabricMaterial({ color: s.weave.color, transmission: s.transmission })
         : fabricMaterial({ color: s.color ?? "#eee4cc", transmission: s.transmission, facing, ...(smooth ? { smooth } : linenSet([Math.round(circ / LINEN_TILE), s.h / LINEN_TILE])) });
     if (pleats?.shadow) outer.vertexColors = true;
+    if (pleats?.ribs) ribbed(outer, pleats.ribs);
     if (s.weave && !s.opal) {
       const slant = Math.hypot(s.h, s.rBottom - s.rTop);
       woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open);
     }
     const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: s.color ?? "#efe6d2", transmission: s.liner, inward: true, facing, smooth });
+    if (pleats?.ribs) ribbed(inner, pleats.ribs);
+    const own = typeof s.optionColor === "object" ? s.optionColor : {};
     if (s.optionColor && !s.opal)
       shadeColor = (hex) =>
         [outer, inner].forEach((m, i) => {
-          m.color.set(hex ?? s.color ?? (i ? "#efe6d2" : "#eee4cc"));
+          const slug = hex === null ? undefined : shadeSlug(hex);
+          m.color.set((slug && own[slug]) ?? hex ?? s.color ?? (i ? "#efe6d2" : "#eee4cc"));
           if (smooth) m.sheenColor.copy(m.color.multiplyScalar(LINEN_MEAN));
         });
     if (s.opal && s.alabaster) for (const m of [outer, inner]) alabastered(m, s.alabaster.scale, s.alabaster.strength);
@@ -721,11 +793,14 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       add(shell, inner, false);
     } else if (pleats) {
       // ridges on the wall line, as the plain wall's faces are; the hem lowers each column's bottom point along it
-      const hem = s.hem;
       const yb = (a: number) => (hem ? y0 - hem.drop * hemLobe(hem, a) : y0);
       const rows = (a: number) => [v2(rAt(yb(a)), yb(a)), v2(s.rTop, y1)];
       add(pleatedWall(rows, pleats, t2 * CM, false, y0, s.h), outer);
       add(pleatedWall(rows, pleats, -t2 * CM, true, y0, s.h), inner, false);
+    } else if (hem) {
+      const yb = (a: number) => y0 - hem.drop * hemLobe(hem, a);
+      add(hemmedCone(rAt, yb, y0, s.h, t2, false), outer);
+      add(hemmedCone(rAt, yb, y0, s.h, -t2, true), inner, false);
     } else {
       add(lathe(wallPoints(s.rBottom, s.rTop, y0, y1, t2, false), round), outer);
       add(lathe(wallPoints(s.rBottom, s.rTop, y0, y1, -t2, true), round), inner, false);
@@ -733,7 +808,9 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     // the rims' trims follow the wall: the cone, or a fabric profile's own ends (ShadeSpec profileTapes)
     const rimmed = !!s.profile && !!s.profileTapes && !s.opal;
     const profPts = rimmed ? profileRuns(s.profile!, 160).flat() : [];
-    const wallR = rimmed ? (y: number) => radiusAt(profPts, y * CM) / CM : rAt;
+    // past the profile's end rims (a band's edge overhang) its end radius, not radiusAt's 0
+    const [yLo, yHi] = rimmed ? [Math.min(...profPts.map((q) => q.y)), Math.max(...profPts.map((q) => q.y))] : [0, 0];
+    const wallR = rimmed ? (y: number) => radiusAt(profPts, Math.min(yHi, Math.max(yLo, y * CM))) / CM : rAt;
     const ya = rimmed ? s.profile![0][1] : y0;
     const yz = rimmed ? s.profile![s.profile!.length - 1][1] : y1;
     // an opal wall is moulded: no tape, just its rims (a profiled one has them in its profile)
@@ -755,16 +832,26 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       };
       // `tape: 0` on a pleated wall: bare rims; a cord or a hem takes the tape's place on its rim
       const taped = !(pleats && s.tape === 0);
-      if (taped && !s.cord && !(pleats && s.hem && !s.profile)) tapeAt(ya, false);
+      if (taped && (!s.cord || s.cord.bottom === false) && !hem) tapeAt(ya, false);
       if (taped && !s.cord?.top) tapeAt(yz, true);
     }
     if (s.cord && !s.opal && (!s.profile || rimmed) && !far) {
       const c = s.cord;
       const gimp = c.style === "gimp";
+      const band = gimp || c.style === "binding";
       const cw = c.width ?? 1;
-      const cordMat = fabricMaterial({ color: c.color, transmission: s.transmission * 0.3, ...(gimp ? gimpSet(1) : {}) });
+      const velvet = c.fabric === "velvet";
+      const cordMat = fabricMaterial({ color: c.color, transmission: s.transmission * 0.3, ...(gimp ? gimpSet(1) : {}), ...(velvet ? { smooth: true } : {}) });
+      if (velvet) {
+        // velvet's pile: a soft sheen at grazing angles in its own colour and almost no white gloss, which greyed the
+        // dark colours by day
+        cordMat.sheen = 1;
+        cordMat.sheenRoughness = 0.5;
+        cordMat.sheenColor.copy(cordMat.color);
+        cordMat.roughness = 0.9;
+        cordMat.specularIntensity = 0.1;
+      }
       fabrics.push(cordMat);
-      const hem = pleats && !s.profile ? s.hem : undefined;
       const hemAt = (a: number) => (hem ? y0 - hem.drop * hemLobe(hem, a) : ya);
       const loop = (yAt: (a: number) => number) =>
         Array.from({ length: 240 }, (_, i) => {
@@ -775,9 +862,12 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
         });
       // a gimp's herringbone tile spans four strands, each about a third of the band's width along it
       const out = t2 + (pleats ? 0 : 0.01);
-      if (gimp) add(gimpGeometry(hemAt, wallR, out, cw, c.r, 1, cw * 1.3), cordMat, false);
+      const section = gimp ? gimpSection(cw, c.r) : bindingSection(cw, c.r, out);
+      if (c.bottom === false) {
+        // the bottom rim keeps its tape
+      } else if (band) add(bandGeometry(hemAt, wallR, out, section, 1, cw * 1.3), cordMat, false);
       else add(cordGeometry(loop((a) => hemAt(a) + c.r * 0.3), c.r * CM), cordMat, false);
-      if (c.top && gimp) add(gimpGeometry(() => yz, wallR, out, cw, c.r, -1, cw * 1.3), cordMat, false);
+      if (c.top && band) add(bandGeometry(() => yz, wallR, out, section, -1, cw * 1.3), cordMat, false);
       else if (c.top) add(cordGeometry(loop(() => yz - c.r * 0.3), c.r * CM), cordMat, false);
     }
     if (s.ring && !s.opal && (!s.profile || rimmed)) {
