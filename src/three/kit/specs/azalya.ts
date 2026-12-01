@@ -13,7 +13,7 @@ const azalya: KitSpec = {
       [5.294, 5.04], [5.227, 5.127], [5.14, 5.194], [5.039, 5.236], [4.93, 5.25, 1], [0, 5.25],
     ],
     foot: { r: 4.95, h: 0.35 },
-    fixed: [{ from: 0.35, to: 5.25, stone: { color: "#e3d6bc", speckle: 1, pores: 0.8 } }],
+    fixed: [{ from: 0.35, to: 5.25, stone: { color: "#e3d6bc", speckle: 0.5, pores: 0.8, pits: { size: 3, aspect: 1.8, amount: 0.6 }, blotches: { scale: 1.5, strength: 0.15, stretch: 5 } } }],
   },
   // the dome: a straight wall and a near-elliptic top, its foot hidden in the stone
   opal: {

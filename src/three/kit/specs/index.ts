@@ -2,7 +2,7 @@
 // Proportions are measured on the product photos' silhouettes, absolute size comes from the datasheet's height; see
 // build.ts for how each part is turned.
 // Modelling a new turned lamp = add its file here, register it in ../../models.ts, fill the product's modelKey.
-import type { Grain, ShadeSpec } from "../materials";
+import type { Grain, ShadeSpec, StoneExtras } from "../materials";
 import { finish3D, type Finish3D } from "../../finishes";
 
 // r, y; a third value marks a hard edge, where the smooth curve stops and a new one starts
@@ -128,6 +128,11 @@ export interface Veins {
 // glows in its own colour, veins dark over it, brightest at the light's height and fading downwards over `fade` cm;
 // `strength` sets how bright (Amore 5, fade 5); `up` (opt-in) also fades it upwards over that many cm, for a body lit
 // from a source low inside it (a salt lamp: brightest at the base). Far copies draw the stone plain, without the glow.
+// Opt-in `pits`: travertine's larger pits, `size` mm long, `aspect` times as long as wide (1 when left out), stretched
+// along `dir` (object space, [0, 1, 0] vertical when left out), `amount` (0-1, 0.5) how many, `dark` (0-1, 1) how
+// dark inside; on top of the pinhole `pores`. `blotches`: broad soft darker clouds `scale` cm across, `strength` (0-1)
+// how much darker at their core (0.15 is subtle), `stretch` times as tall as wide (1 when left out; travertine's
+// vertical bedding streaks: Azalya 4).
 export interface StoneFinish {
   from: number;
   to: number;
@@ -136,6 +141,8 @@ export interface StoneFinish {
     rough?: number;
     speckle?: number;
     pores?: number;
+    pits?: StoneExtras["pits"];
+    blotches?: StoneExtras["blotches"];
     veins?: Veins;
     glow?: { strength: number; fade: number; up?: number };
     print?: Print;

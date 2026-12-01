@@ -8,7 +8,7 @@ import type { KitSpec } from ".";
 const deren: KitSpec = {
   body: {
     // oak: a vertical pith well behind the body gives straight streaks on the wall and long arcs on the dome
-    grain: { pith: [0.3, 4, -22], dir: [0, 1, 0], ring: 0.18, contrast: 0.1, pores: 3, figure: { wood: "oak", streaks: 0.5 }, mottle: { strength: 0.9, size: 0.8 } },
+    grain: { pith: [0.3, 4, -22], dir: [0, 1, 0], ring: 0.18, contrast: 0.1, pores: 3, figure: { wood: "oak", streaks: 0.5 }, mottle: { strength: 0.7, size: 0.35, edge: 0.5 } },
     profile: [
       [0, 0.205], [3.24, 0.205, 1], [3.3, 0.236], [3.33, 0.308], [3.335, 0.411],
       // straight wall, evenly spaced, into a quarter-ellipse dome (centre 8.09, 33.4 x 32.6 mm), cut flat at the plate
@@ -27,7 +27,7 @@ const deren: KitSpec = {
   hat: {
     // a side-grain blank of its own: near-level streaks dipping a little to the right, crossed by the photo's long
     // crisp pale rays rising steeply to the right (turned 22 deg off square)
-    grain: { pith: [0, 18, -70], dir: [1, -0.12, 0.05], ring: 0.06, contrast: 0.25, pores: 2.5, figure: { wood: "oak", streaks: 1.2, flecks: 2, rays: { length: 3, angle: 22 } } },
+    grain: { pith: [0, 18, -70], dir: [1, -0.12, 0.05], ring: 0.12, contrast: 0.7, pores: 3.5, figure: { wood: "oak", streaks: 1.6, flecks: 2, rays: { length: 3, angle: 22 } } },
     profile: [
       // LED plate recessed inside a thin rim, the rim rolling round into the widest point, the straight cone, a
       // softened top edge

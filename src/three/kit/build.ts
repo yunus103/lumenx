@@ -664,7 +664,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       if (!far) {
         const v = st.veins;
         if (v) marbled(m, v.color, v.scale, v.width / 10, v.style, undefined, v.specks).uMarble.value = 1;
-        stoned(m, st.speckle ?? 0, st.pores ?? 0);
+        stoned(m, st.speckle ?? 0, st.pores ?? 0, st);
         if (st.print) printed(m, st.print);
         if (st.glow) glowing.push(insideLit(m, st.glow.strength, st.glow.fade, st.glow.up));
       }
@@ -823,7 +823,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     if (pleats?.ribs) ribbed(outer, pleats.ribs);
     if (s.weave && !s.opal) {
       const slant = Math.hypot(s.h, s.rBottom - s.rTop);
-      woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open);
+      woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open, s.weave.irregular);
     }
     const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: s.color ?? "#efe6d2", transmission: s.liner, inward: true, facing, smooth });
     if (pleats?.ribs) ribbed(inner, pleats.ribs);

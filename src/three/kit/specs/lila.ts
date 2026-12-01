@@ -3,8 +3,8 @@ import type { KitSpec } from ".";
 // Height 190 mm from the 2027 catalogue (p.30), proportions from the studio photo. Its Ø85 head is about the shade's
 // top (Ø78 in the photo at 190 mm), its Ø50 base no part of the body (the bulb is Ø73). Two turned pieces: a bowl and
 // the bulb-and-neck set into it, a dark groove between them. Brass touch key above the groove and USB-C on it, at the
-// back. The shade is an open-topped cone (no cap) of the same size as Defne's; its coarse basket weave is drawn as
-// the kit's linen. Both variants share the photos, whose stain matches the other ceviz lamps (Alya, Dora).
+// back. The shade is an open-topped cone (no cap) of the same size as Defne's; its coarse, uneven paper basket weave is
+// `shade.weave` with `irregular`. Both variants share the photos, whose stain matches the other ceviz lamps (Alya, Dora).
 const lila: KitSpec = {
   body: {
     // a pith running front to back near the bulb's front-left: the photo's bullseye there, arcs on the bowl
@@ -25,7 +25,7 @@ const lila: KitSpec = {
   },
   shade: {
     y: 9.05, h: 9.8, rBottom: 5.08, rTop: 3.92, thickness: 0.12, tape: 0.45, transmission: 0.016, liner: 0.03,
-    weave: { pitch: 0.36, open: 0.4, color: "#d8cca6" },
+    weave: { pitch: 0.3, open: 0.36, color: "#d8cca6", irregular: { jitter: 0.5, wave: 0.5, fray: 0.7 } },
   },
   details: [
     { type: "button", y: 4.5, x: 0, side: "back", r: 0.3 },

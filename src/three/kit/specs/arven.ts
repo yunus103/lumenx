@@ -10,7 +10,7 @@ import type { KitSpec } from ".";
 const arven: KitSpec = {
   body: {
     // beech: a vertical pith far behind the lamp gives straight streaks round the drum and the cone, as Alba
-    grain: { pith: [0.3, 8, -14], dir: [0.02, 1, 0], ring: 0.16, contrast: 0.25, figure: { wood: "beech", flecks: 1.5 } },
+    grain: { pith: [0.3, 8, -14], dir: [0.02, 1, 0], ring: 0.16, contrast: 0.25, figure: { wood: "beech", flecks: 1.5 }, seam: { angle: 114, offset: 1.85, width: 0.05, dark: 0.5 } },
     profile: [
       // the black band on its rubber pad
       [0, 0.1], [5.16, 0.1, 1], [5.2, 0.14], [5.2, 0.45], [5.2, 0.8], [5.2, 1.1, 1],

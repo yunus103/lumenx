@@ -26,7 +26,7 @@ const flora: KitSpec = {
     ],
     transmission: 0.012,
     alabaster: { scale: 1.5, strength: 0.55 },
-    veins: { color: "#e6e1d8", scale: 14, width: 0.9, glow: "#ffc48a", specks: 0.6 },
+    veins: { color: "#ebe8e1", scale: 26, width: 0.8, glow: "#ffc890", specks: 0.35 },
   },
   // the photo's stain: a deeper, more orange beech than the shared pale honey kayin
   woodTone: { kayin: { early: "#cc8238", late: "#7e4214", rough: 0.5, clearcoat: 0.15 } },

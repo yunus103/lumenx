@@ -331,7 +331,10 @@ export interface ShadeSpec {
   // grid `pitch` cm apart, open square holes `open` (0-1) of the pitch wide between them. By day the holes show the
   // shaded liner, darker; at night each hole glows near white and the ribbons warm, darker where they cross. The
   // shade's `transmission` still sets the mean glow. The tape and cap stay linen.
-  weave?: { pitch: number; open: number; color: string };
+  // Opt-in `irregular`: a hand-made weave of uneven paper or raffia ribbons (Lila) instead of the perfect grid, each
+  // 0-1: `jitter` each ribbon's own width and place (spacing), `wave` how much each meanders and swells along its
+  // length, `fray` ragged edges and stronger fibre streaks along it.
+  weave?: { pitch: number; open: number; color: string; irregular?: { jitter?: number; wave?: number; fray?: number } };
   // Opt-in: smooth white opal (milky acrylic) instead of linen: no weave, no tape, glossy; the same glow
   opal?: boolean;
   // Opt-in, with `opal`: the wall turned from this profile (r, y in cm; a bell closed at the top) instead of the cone,
@@ -950,12 +953,53 @@ const STONE = /* glsl */ `
     // ragged, not round
     float pd = length(P - c) * (1. + .35 * gn(P / .015 + i));
     float pore = step(kgh(i + 13.9), uPores) * (1. - smoothstep(r - px * .5, r + px * .5, pd)) * (1. - smoothstep(r, r * 3., px));
+    #ifdef KIT_STONE_BLOTCH
+      // broad soft darker clouds (StoneFinish blotches), their edges fading over about a third of their size,
+      // drawn out vertically by the stretch (the stone's bedding)
+      vec3 B = P / vec3(uBlotch.x, uBlotch.x * uBlotch.z, uBlotch.x);
+      float bl = gn(B) + .5 * gn(B / .4 + 17.) + .25 * gn(B / .15 + 5.) * (1. - smoothstep(.1, .3, px / uBlotch.x));
+      t *= 1. - uBlotch.y * smoothstep(-.05, .45, bl);
+    #endif
+    #ifdef KIT_STONE_PITS
+      // travertine's elongated pits (StoneFinish pits): round holes in a space squeezed along uPitDir by the aspect,
+      // so on the surface they stretch that way; one or none per cell, sized and ragged each its own way. Few cells'
+      // pits reach the surface, so three offset lattices
+      vec3 Q = P - (1. - 1. / uPits.y) * dot(P, uPitDir) * uPitDir;
+      float cs = uPits.x * 3.5;
+      for (int k = 0; k < 3; k++) {
+        vec3 o = vec3(.37, .61, .19) * float(k), Qk = Q / cs + o;
+        vec3 j = floor(Qk), cc = j + .3 + .4 * vec3(kgh(j + 1.3), kgh(j + 21.7), kgh(j + 43.1));
+        j += float(k) * 57.;
+        float s2 = kgh(j + 5.9), pr = uPits.x * mix(.25, 1., s2 * s2 * s2);
+        float pq = length(Qk - cc) * cs * (1. + .5 * gn(Q / (uPits.x * .7) + j) + .25 * gn(Q / (uPits.x * .25) + j + 3.));
+        float pit = step(kgh(j + 13.9), uPits.z) * (1. - smoothstep(pr - px * .5, pr + px * .5, pq)) * (1. - smoothstep(pr, pr * 3., px));
+        // a cavity lit from above: its upper part in the lip's shadow, the lower wall catching some light
+        float lip = mix(.6, 1., smoothstep(-.7, .5, (Qk.y - cc.y) * cs / pr));
+        kitPit = max(kitPit, pit * uPits.w * lip);
+      }
+      pore = max(pore, kitPit);
+    #endif
     return t * (1. - .7 * pore);
   }
 `;
 
-export function stoned(m: THREE.MeshPhysicalMaterial, speckle: number, pores: number) {
-  const u = { uSpeckle: { value: speckle }, uPores: { value: pores } };
+// Opt-in extras on a stone zone (StoneFinish pits, blotches), compiled in only when asked
+export interface StoneExtras {
+  pits?: { size: number; aspect?: number; dir?: [number, number, number]; amount?: number; dark?: number };
+  blotches?: { scale: number; strength: number; stretch?: number };
+}
+
+export function stoned(m: THREE.MeshPhysicalMaterial, speckle: number, pores: number, extra: StoneExtras = {}) {
+  const { pits, blotches } = extra;
+  const aspect = pits?.aspect ?? 1;
+  const u = {
+    uSpeckle: { value: speckle },
+    uPores: { value: pores },
+    // the pit's radius across (cm) in the squeezed space, the aspect, how many cells hold one, how dark
+    uPits: { value: new THREE.Vector4(pits ? pits.size / 20 / aspect : 0, aspect, pits?.amount ?? 0.5, pits?.dark ?? 1) },
+    uPitDir: { value: new THREE.Vector3(...(pits?.dir ?? [0, 1, 0])).normalize() },
+    uBlotch: { value: new THREE.Vector3(blotches?.scale ?? 1, blotches?.strength ?? 0, blotches?.stretch ?? 1) },
+  };
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     prev.call(m, s, r);
@@ -964,10 +1008,19 @@ export function stoned(m: THREE.MeshPhysicalMaterial, speckle: number, pores: nu
       "varying vec3 vStoneP;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvStoneP = transformed * 100.;");
     // ahead of a vein print's line (marbled), which draws over the stone
     s.fragmentShader =
-      GNOISE + STONE + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= stoneTone(vStoneP);");
+      (pits ? "#define KIT_STONE_PITS\nuniform vec4 uPits;\nuniform vec3 uPitDir;\nfloat kitPit = 0.;\n" : "") +
+      (blotches ? "#define KIT_STONE_BLOTCH\nuniform vec3 uBlotch;\n" : "") +
+      GNOISE +
+      STONE +
+      s.fragmentShader.replace(
+        "#include <color_fragment>",
+        "#include <color_fragment>\ndiffuseColor.rgb *= stoneTone(vStoneP);" +
+          // the pits' shadowed walls read warm brown, not grey
+          (pits ? "\ndiffuseColor.rgb *= mix(vec3(1.), vec3(1.25, 1., .7), kitPit);" : "")
+      );
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + "-stone";
+  m.customProgramCacheKey = () => key + "-stone" + (pits ? "-pits" : "") + (blotches ? "-blotch" : "");
 }
 
 // A print painted on a glazed stone zone (Print): 1 inside the colour, 0 on the ground, its edge antialiased over a
@@ -1140,8 +1193,14 @@ export interface Grain {
   // side-grain blank (pith far off, as `hat.grain`) draws them as ticks across the grain.
   rays?: "along";
   // Opt-in: broad lighter and darker patches where the stain took unevenly, `size` cm across (three times that
-  // along the grain), `strength` the tone swing between them (0.3: about +-15 %).
-  mottle?: { strength: number; size: number };
+  // along the grain), `strength` the tone swing between them (0.3: about +-15 %). Opt-in `edge` (0-1): how crisp the
+  // patches' edges are (0, left out: soft clouds; 1: sharp-edged patches), with a finer octave breaking them up.
+  mottle?: { strength: number; size: number; edge?: number };
+  // Opt-in: the glue line of a blank glued from boards, a dark line `width` cm wide (0.05) where the flat glue plane
+  // cuts the turning, `dark` (0-1, 0.5) how dark. The plane stands parallel to the axis, its normal `angle` degrees
+  // round from the front towards +x, `offset` cm from the axis (0: through it): seen from the front a plane off the
+  // axis shows one line, at the azimuth where r * cos(azimuth - angle) = offset, moving round as the radius shrinks.
+  seam?: { angle: number; offset?: number; width?: number; dark?: number };
 }
 
 export interface WoodMaterial extends THREE.MeshPhysicalMaterial {
@@ -1176,12 +1235,26 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
       ),
     },
     uRingPores: { value: grain.figure?.ringPores ?? 0 },
+    uMottleEdge: { value: grain.mottle?.edge ?? 0 },
+    uSeam: {
+      value: new THREE.Vector4(
+        THREE.MathUtils.degToRad(grain.seam?.angle ?? 0),
+        grain.seam?.offset ?? 0,
+        grain.seam?.width ?? 0.05,
+        grain.seam?.dark ?? 0.5
+      ),
+    },
   };
+  // opt-in parts compiled in only when asked, so the other woods' shader stays as it was
+  const edge = !!grain.mottle?.edge;
+  const seam = !!grain.seam;
   m.userData.uniforms = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = "varying vec3 vLocal;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position * 100.;");
     s.fragmentShader =
+      (edge ? "#define KIT_MOTTLE_EDGE\nuniform float uMottleEdge;\n" : "") +
+      (seam ? "#define KIT_WOOD_SEAM\nuniform vec4 uSeam;\n" : "") +
       "varying vec3 vLocal;\nuniform vec3 uEarly, uLate, uPith, uGrain;\nuniform float uRing, uRings, uPores, uRelief, uFigure, uStreaks, uFlecks, uRaysAlong;\nuniform vec2 uMottle;\nuniform vec4 uRayLine;\nuniform float uRingPores;\n" +
       NOISE +
       s.fragmentShader
@@ -1263,9 +1336,28 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
           }
           // opt-in stain mottle: the paler patches read more golden, the darker ones richer
           if (uMottle.x > 0.) {
-            float mt = smoothstep(.25, .7, fbm(along / (3. * uMottle.y) * uGrain + radial / uMottle.y + 31.)) - .5;
+            #ifdef KIT_MOTTLE_EDGE
+              // crisp-edged patches: a finer octave breaks their outline up, the edge kept at least a pixel wide
+              vec3 mq = along / (3. * uMottle.y) * uGrain + radial / uMottle.y + 31.;
+              float mf = fbm(mq) + .12 * uMottleEdge * (n3(mq * 4.3 + 5.) - .5);
+              float mw = mix(.225, .025, uMottleEdge) + fwidth(mf);
+              float mt = smoothstep(.475 - mw, .475 + mw, mf) - .5;
+            #else
+              float mt = smoothstep(.25, .7, fbm(along / (3. * uMottle.y) * uGrain + radial / uMottle.y + 31.)) - .5;
+            #endif
             c *= 1. + mt * uMottle.x * vec3(.9, 1., 1.15);
           }
+          #ifdef KIT_WOOD_SEAM
+          {
+            // the glue line: where the glue plane cuts the surface, box-filtered over the pixel; it fades where the
+            // plane runs nearly along the surface (it would smear into a broad band)
+            vec2 sn = vec2(sin(uSeam.x), cos(uSeam.x));
+            float sd = abs(dot(p.xz, sn) - uSeam.y), sw = max(fwidth(sd), 1e-4);
+            float sl = (1. - smoothstep(uSeam.z * .5 - sw * .5, uSeam.z * .5 + sw * .5, sd)) * min(uSeam.z / sw, 1.);
+            sl *= 1. - smoothstep(.85, .97, abs(dot(normalize(p.xz + 1e-5), sn)));
+            c = mix(c, uLate * .45, uSeam.w * sl);
+          }
+          #endif
           diffuseColor.rgb = mix(c, uLate * .6, (pore * .32 + ray * .4) * uPores) * tone;
           // rays are dense and polish glossier than the open spring wood
           float woodRough = late * .04 + (pore * .2 - ray * .1) * uPores + (oil - .5) * .16;
@@ -1295,7 +1387,7 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
         `
         );
   };
-  m.customProgramCacheKey = () => "wood";
+  m.customProgramCacheKey = () => "wood" + (edge ? "-edge" : "") + (seam ? "-seam" : "");
   return m;
 }
 
@@ -1452,21 +1544,53 @@ const WEAVE = /* glsl */ `
     float hV = prof.x * (.6 - .4 * cos(3.14159265 * (p.y + id.x)));
     return max(hH, hV);
   }
+#ifdef KIT_WEAVE_IRR
+  // Irregular ribbons (ShadeSpec weave irregular: jitter, wave, fray). Ribbon i of one direction sits near i, shifted
+  // by its own amount and meandering along its length (a, the other coordinate), its width varying per ribbon and
+  // along it, its two edges ragged. Coverage of the pixel's footprint (fw across, fa along) by the three nearest
+  // ribbons, exact while the footprint is under a pitch, then the mean. q: x warped so the nearest ribbon is the
+  // regular grid's (centred on its integer, uWvW wide; clamped half a pitch either side), for the relief and the
+  // over/under pattern.
+  uniform vec3 uWvIrr;
+  float wvIrr(float x, float a, float fw, float fa, float axis, out float q) {
+    float i0 = floor(x + .5), cov = 0., best = 1e9, bi = i0, bc = i0, bw = uWvW;
+    float ragged = uWvIrr.z * .09 * (1. - smoothstep(.04, .14, fa));
+    for (int k = -1; k <= 1; k++) {
+      float i = i0 + float(k);
+      float hx = h3(vec3(i + .37, axis + 1.3, 7.1)), hy = h3(vec3(i + .71, axis + 2.9, 3.3));
+      float c = i + uWvIrr.x * .32 * (hx - .5) + uWvIrr.y * .3 * (n3(vec3(i * 3.7, a * .3, axis * 5.)) - .5);
+      float w = uWvW * (1. + uWvIrr.x * .9 * (hy - .5)) * (1. + uWvIrr.y * .7 * (n3(vec3(i * 5.1 + 9., a * .8, axis * 5. + 2.)) - .5));
+      float lo = c - w * .5 + ragged * (n3(vec3(i * 2.3, a * 6., axis + 3.)) - .5);
+      float hi = c + w * .5 + ragged * (n3(vec3(i * 2.3 + 5., a * 6., axis + 4.)) - .5);
+      cov += max(0., min(x + fw * .5, hi) - max(x - fw * .5, lo)) / fw;
+      float dn = abs(x - c) / (w * .5);
+      if (dn < best) { best = dn; bi = i; bc = c; bw = w; }
+    }
+    q = bi + clamp((x - bc) * uWvW / bw, -.5, .5);
+    return mix(min(cov, 1.), uWvW, smoothstep(.35, .7, fw));
+  }
+#endif
 `;
 
-export function woven(m: FabricMaterial, repeat: [number, number], open: number) {
+export function woven(m: FabricMaterial, repeat: [number, number], open: number, irregular?: { jitter?: number; wave?: number; fray?: number }) {
   const w = 1 - open;
   const c = m.color;
   const target = 0.2126 * c.r ** 1.5 + 0.7152 * c.g ** 1.5 + 0.0722 * c.b ** 1.5;
   // the glow's mean, normalised to the plain fabric's (pow(diffuse, 1.5)) so the spec's transmission keeps its meaning
   const mean = open * open * 0.97 + 2 * w * open * RIBBON_T * glowLum(1) + w * w * RIBBON_T * 0.5 * glowLum(2);
-  const u = { uWvRep: { value: new THREE.Vector2(...repeat) }, uWvW: { value: w }, uWvGlowK: { value: target / mean } };
+  const u = {
+    uWvRep: { value: new THREE.Vector2(...repeat) },
+    uWvW: { value: w },
+    uWvGlowK: { value: target / mean },
+    uWvIrr: { value: new THREE.Vector3(irregular?.jitter ?? 0, irregular?.wave ?? 0, irregular?.fray ?? 0) },
+  };
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     prev.call(m, s, r);
     Object.assign(s.uniforms, u);
     s.vertexShader = "varying vec2 vWvUv;\n" + s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nvWvUv = uv;");
     s.fragmentShader =
+      (irregular ? "#define KIT_WEAVE_IRR\n" : "") +
       NOISE +
       WEAVE +
       s.fragmentShader
@@ -1475,7 +1599,13 @@ export function woven(m: FabricMaterial, repeat: [number, number], open: number)
           /* glsl */ `
           #include <color_fragment>
           vec2 wvP = vWvUv * uWvRep, wvFw = max(fwidth(wvP), vec2(.01));
-          float wvX = wvStrip(wvP.x, wvFw.x), wvY = wvStrip(wvP.y, wvFw.y);
+          #ifdef KIT_WEAVE_IRR
+            vec2 wvQ;
+            float wvX = wvIrr(wvP.x, wvP.y, wvFw.x, wvFw.y, 0., wvQ.x), wvY = wvIrr(wvP.y, wvP.x, wvFw.y, wvFw.x, 1., wvQ.y);
+            wvP = wvQ;
+          #else
+            float wvX = wvStrip(wvP.x, wvFw.x), wvY = wvStrip(wvP.y, wvFw.y);
+          #endif
           float wvHole = (1. - wvX) * (1. - wvY), wvCross = wvX * wvY;
           // close detail, faded out before it gets finer than about three pixels
           float wvNear = 1. - smoothstep(.12, .35, max(wvFw.x, wvFw.y));
@@ -1486,6 +1616,10 @@ export function woven(m: FabricMaterial, repeat: [number, number], open: number)
           // ribbons differ a little in tone; fibres run along each; a ribbon dips into shade under its neighbour
           float wvShade = (.94 + .12 * h3(vec3(wvRib, wvTop, 3.))) * (.86 + .28 * n3(vec3(wvAcross * 9., wvAlong * .8, wvRib)));
           wvShade *= .84 + .16 * smoothstep(.15, .9, wvH(wvP));
+          #ifdef KIT_WEAVE_IRR
+            // frayed paper: fine fibre streaks along the ribbon, lighter and darker
+            wvShade *= 1. + uWvIrr.z * .5 * (n3(vec3(wvAcross * 24., wvAlong * 2., wvRib + 4.)) - .5);
+          #endif
           wvShade = mix(.91, wvShade, wvNear);
           diffuseColor.rgb *= mix(${HOLE_DAY.toFixed(2)}, wvShade, 1. - wvHole);
           `
@@ -1519,7 +1653,7 @@ export function woven(m: FabricMaterial, repeat: [number, number], open: number)
         );
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + "-woven";
+  m.customProgramCacheKey = () => key + "-woven" + (irregular ? "-irr" : "");
 }
 
 // Clear glass (KitSpec glass): thin, no refraction, blended over the frame as the scene's wine glasses are

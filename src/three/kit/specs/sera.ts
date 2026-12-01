@@ -14,7 +14,7 @@ const sera: KitSpec = {
       [5.62, 4.45], [5.6, 4.54], [5.54, 4.59], [5.45, 4.6, 1], [0, 4.6],
     ],
     foot: { r: 5.3, h: 0.2 },
-    fixed: [{ from: 0.2, to: 4.6, stone: { color: "#bfb9a6", speckle: 1, pores: 0.8 } }],
+    fixed: [{ from: 0.2, to: 4.6, stone: { color: "#bfb9a6", speckle: 0.6, pores: 0.8, pits: { size: 2, aspect: 2, amount: 0.35 }, blotches: { scale: 2.5, strength: 0.35, stretch: 2.5 } } }],
   },
   opal: {
     // its foot hidden in the stone
