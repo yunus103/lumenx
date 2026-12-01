@@ -134,6 +134,12 @@ const LINKS = [
   { slug: "dalia-porselen-sarjli-masa-lambasi", modelKey: "dalia", shades: [] },
   { slug: "lilia-kumas-porselen-sarjli-masa-lambasi", modelKey: "lilia", shades: [] },
   { slug: "bagonvil-kumas-sarjli-masa-lambasi", modelKey: "bagonvil", shades: [] },
+  { slug: "zelal-kumas-sarjli-masa-lambasi", modelKey: "zelal", shades: [] },
+  { slug: "zambak-porselen-sarjli-masa-lambasi", modelKey: "zambak", shades: [] },
+  { slug: "manolya-porselen-sarjli-masa-lambasi", modelKey: "manolya", shades: [] },
+  { slug: "nehir-ahsap-porselen-sarjli-masa-lambasi", modelKey: "nehir", shades: [] },
+  { slug: "hazer-ahsap-porselen-sarjli-masa-lambasi", modelKey: "hazer", shades: [] },
+  { slug: "regulus-cam-sarjli-masa-lambasi", modelKey: "regulus-cam", shades: [] },
 ];
 
 const tx = client.transaction();

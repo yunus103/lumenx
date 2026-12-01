@@ -162,6 +162,8 @@ export class Viewer {
   private readonly ro: ResizeObserver;
   private readonly io: IntersectionObserver;
   private capEnv: THREE.WebGLRenderTarget | null = null;
+  // the same capture without the reflection cards, for a kit lamp's ribbed glass (KitLamp clearEnv)
+  private clearEnv: THREE.WebGLRenderTarget | null = null;
   private model: ViewerModel | null = null;
   private variant: Variant = "detail";
   private target = new THREE.Vector3();
@@ -411,6 +413,7 @@ export class Viewer {
     this.pm.dispose();
     this.shadeProbe.dispose();
     this.capEnv?.dispose();
+    this.clearEnv?.dispose();
     this.r.dispose();
     this.r.forceContextLoss();
     this.r.domElement.remove();
@@ -844,6 +847,12 @@ export class Viewer {
     this.cubeCam.position.copy(this.probe);
     // every kit lamp but a wood one under a glowing shade (Defne): metal bodies under a shade went dark olive
     const cards = this.kit && (!this.kit.glows || !this.kit.wood) ? this.reflectionCards(mode, finish) : null;
+    // one cube render more, only at a capture and only for a lamp with ribbed glass
+    const clear = table && !!this.kit?.clearEnv.length;
+    if (clear) {
+      this.cubeCam.update(this.r, sc);
+      this.clearEnv = this.pm.fromCubemap(this.cubeRT.texture, this.clearEnv ?? undefined);
+    }
     if (cards) sc.add(cards);
     this.cubeCam.update(this.r, sc);
     if (cards) sc.remove(cards);
@@ -855,12 +864,13 @@ export class Viewer {
       o.material = m;
     });
     this.capEnv = this.pm.fromCubemap(this.cubeRT.texture, this.capEnv ?? undefined);
-    if (table)
+    if (table) {
       this.reflectors().forEach((m) => {
         m.envMap = this.capEnv!.texture;
         m.envMapIntensity = (m.userData.envI as number | undefined) ?? 0.45;
       });
-    else {
+      if (clear) this.kit!.clearEnv.forEach((m) => (m.envMap = this.clearEnv!.texture));
+    } else {
       sc.environment = this.capEnv.texture;
       sc.environmentIntensity = 1;
     }

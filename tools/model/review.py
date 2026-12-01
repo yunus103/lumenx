@@ -101,6 +101,10 @@ def faceted(outline: np.ndarray, f: dict | None) -> np.ndarray:
     centres = np.radians(f.get("angle", 0)) + 2 * half * np.arange(f["n"])
     corners = np.concatenate([centres - half, centres + half]) - np.radians(FRONT["azimuth"])
     seen = corner * (np.sin(corners).max() + (-np.sin(corners)).max()) / 2
+    if f.get("round"):
+        # rounded edges: the polygon inset by the radius, grown back by it
+        a = corner * math.cos(half)
+        seen = seen * (a - f["round"]) / a + f["round"]
     lo, hi = f.get("from", -np.inf) - 1e-4, f.get("to", np.inf) + 1e-4
     out = outline.copy()
     inside = (out[:, 1] >= lo) & (out[:, 1] <= hi)
@@ -466,7 +470,11 @@ def main() -> None:
     ap.add_argument("--shade", help="the Sanity shade option's slug for the renders (krem, kirmizi, keten), for lamps whose shade follows it")
     ap.add_argument("--under", action="store_true", help="the photo shows the hat's or shade's underside: camera below it")
     ap.add_argument("--upload", action="store_true", help="sheet: upload the night card image as the product's nightImage")
+    ap.add_argument("--gap", type=int, help="as extract.py --gap, for the photo's silhouette")
     args = ap.parse_args()
+    if args.gap:
+        import extract
+        extract.GAP = args.gap
 
     spec = load_spec(args.key)
     product = find_product(args.slug)

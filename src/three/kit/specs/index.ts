@@ -16,7 +16,8 @@ export type ProfilePoint = [r: number, y: number, corner?: 1];
 // The foot and the LED disc stay round: keep them inside the flats. Details on the faceted part sit on the circle.
 // `blend` (cm): instead, the polygon fades into the circle over that much height beyond `from` and `to` (smoothly,
 // on any run, flat steps included), so a round shoulder grows out of a faceted drum's top edge with no ledge (Avior,
-// Alderamin): start the round run on the drum's top corner.
+// Alderamin): start the round run on the drum's top corner. `round` (opt-in): the vertical edges rounded, the radius
+// this share of the profile's r at each height (so it shrinks up a taper with the faces; the flats keep their width).
 export interface Facets {
   n: number;
   across: "corners" | "flats";
@@ -24,6 +25,7 @@ export interface Facets {
   to?: number;
   angle?: number;
   blend?: number;
+  round?: number;
 }
 
 // Opt-in: a smooth white opal band (milky acrylic) under the hat, from `y` up `h` at radius `r`, closed underneath
@@ -49,6 +51,34 @@ export interface OpalShell {
   alabaster?: { scale: number; strength: number; tint?: string };
   // Opt-in: veins in the shell (a veined marble or alabaster dome: Flora), see Veins; `glow` tints them at night
   veins?: Veins;
+  // Opt-in: moulded bumps or flutes on the shell (Hazer), see Relief
+  relief?: Relief;
+  // Opt-in: glazed porcelain without the relief: glossy (roughness 0.15 unless `rough`), reflecting the lit scene
+  glaze?: boolean;
+}
+
+// Opt-in: a moulded relief on a profile opal shell (OpalShell, ShadeSpec `profile` with `opal`), built into the mesh:
+// the profile is the crests' outline, the hollows `depth` cm further in along the normal, so the silhouette scallops.
+// It runs along the surface between heights `from` and `to` (cm), easing in and out over `fade` cm along the surface
+// inside them (0, a hard edge, when left out; `[bottom, top]` for each end). `count` repeats round the axis, the first crest `angle` degrees from
+// the front towards +x.
+// "bumps": a lattice of round domes, `rows` of them between `from` and `to`, alternate rows offset half a repeat
+// (`stagger: false` stacks them), each `size` of a repeat round and of a row along (0.9; `[across, along]` for
+// each; 1 touches, more overlaps into creases), so they widen with the radius. "flutes": vertical flutes, broad
+// round crests between narrower soft hollows.
+// At night the hollows glow brighter, the wall thinner there: by up to `night` (0.4 when left out) more.
+export interface Relief {
+  pattern: "bumps" | "flutes";
+  from: number;
+  to: number;
+  count: number;
+  depth: number;
+  rows?: number;
+  stagger?: boolean;
+  size?: number | [across: number, along: number];
+  fade?: number | [bottom: number, top: number];
+  angle?: number;
+  night?: number;
 }
 
 // Opt-in: the profile's runs between two of its corners (`from`, `to`: heights in cm, like `knurl`) keep one finish
@@ -76,6 +106,16 @@ export interface GlassPart {
   thickness: number;
   // Opt-in: frosted milky glass or plastic, each face this opaque (0-1) (Wolf's call button)
   frost?: number;
+  // Opt-in, one of the two: ribbed glass drawn as lenses, each rib refracting what is behind it (the room, inverted
+  // and squeezed; the gaps and the parts behind straight through), at night lit along its edges and core.
+  // `rods`: `count` separate solid round rods of radius `r` cm, their outer edges on the profile's straight line from
+  // its first to its last point (`thickness` unused), the ends flat (Regulus Cam). `glow` scales the night light they
+  // carry from the LED above, `ends` the bright points where it leaves the rods' ends (both 1 when left out).
+  rods?: { count: number; r: number; glow?: number; ends?: number };
+  // `flutes`: the tube's outer face cut into `count` vertical ribs, ridges on the profile and valleys `depth` cm
+  // inside (less than `thickness`, the wall at the ridges); `shape` "round" convex reeds (default), "pleat" sharp
+  // V folds. Its ends are cut flat.
+  flutes?: { count: number; depth: number; shape?: "round" | "pleat"; glow?: number };
 }
 
 // Opt-in, per spec: the body and hat drawn as antique brass whenever the buyer picks `finish` (a slug from finishes.ts,
@@ -149,7 +189,42 @@ export interface StoneFinish {
     veins?: Veins;
     glow?: { strength: number; fade: number; up?: number };
     print?: Print;
+    decal?: Decal;
   };
+}
+
+// Opt-in, on a stone zone or an opal shade (ShadeSpec decal): figurative painted decoration, flat-colour artwork
+// (DecalArt) drawn on a canvas at build and laid on the glaze round the axis: `count` repeats, the first centred
+// `angle` degrees round from the front (towards +x), each `width` cm wide along the surface (arc length at that
+// height's radius; with `flat`, straight across a flat face, one centred on each of `count` faces: match the facets'
+// n and angle), its bottom and top edges at heights `from` and `to` (cm). Opaque by day; at night each layer lets
+// through its `glow` colour of the light. Far copies draw the part plain.
+export interface Decal {
+  art: DecalArt;
+  count: number;
+  angle?: number;
+  width: number;
+  from: number;
+  to: number;
+  flat?: boolean;
+}
+
+// Decal artwork in its own units, `w` × `h` (y down, as SVG), the layers drawn in order. Each is an SVG path `d`,
+// filled (even-odd) in `fill` and/or stroked `line` units wide in `stroke` (round caps and joins); `edge` draws an
+// outline `width` units wide inside the fill's edge. `glow` (hex, black when left out): the share of the light the
+// paint lets through at night against the bare glaze, per channel (thin cobalt reads lavender-grey, outlines dark).
+export interface DecalLayer {
+  d: string;
+  fill?: string;
+  stroke?: string;
+  line?: number;
+  glow?: string;
+  edge?: { color: string; width: number; glow?: string };
+}
+export interface DecalArt {
+  w: number;
+  h: number;
+  layers: DecalLayer[];
 }
 
 // Opt-in, on a stone zone: a painted print on the glaze, sharp-edged, in `color` over the stone's own (the ground),

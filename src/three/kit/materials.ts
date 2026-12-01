@@ -2,7 +2,7 @@
 // lit liner and shade the table from its whole exit ring. Shader text is the demo's, unchanged.
 import * as THREE from "three";
 import { ASSETS, coarse } from "../env";
-import type { Print, ProfilePoint } from "./specs";
+import type { Decal, DecalArt, Print, ProfilePoint, Relief } from "./specs";
 
 export const CM = 0.01;
 
@@ -349,6 +349,13 @@ export interface ShadeSpec {
   // `tint`: in sparse upright streaks the dense patches glow this colour instead of paler (rust clouds: Sera), faint
   // by day.
   alabaster?: { scale: number; strength: number; tint?: string };
+  // Opt-in, with `opal`: figurative painted decoration on the outer wall (see Decal in specs)
+  decal?: Decal;
+  // Opt-in, with `opal` and `profile`: glazed porcelain, glossy and reflecting the lit scene as a Relief shell does,
+  // without the relief
+  glaze?: boolean;
+  // Opt-in, with `opal` and `profile`: moulded bumps or flutes on the wall (Nehir), see Relief in specs
+  relief?: Relief;
   // Opt-in: an accordion-pleated wall (Siena, Alderamin, Avena): `count` sharp vertical pleats, the ridges on the cone
   // (or the `profile`, which then needs no `opal`) and the valleys `depth` cm further in at the bottom rim, the depth
   // shrinking with the radius up the wall (`depthTop` sets the top rim's instead, linear between). Flat faces with
@@ -401,8 +408,10 @@ export interface ShadeSpec {
   // showing on each face, the fold `r` cm thick (Dalia's velvet). `bottom: false` leaves the bottom rim to the tape
   // (a cord on the top rim only: Bagonvil). `fabric: "velvet"`: the cord dyed through, its sheen in its own colour
   // (the default linen's near-white sheen turns dark cords grey or mauve by day). `style: "scroll"`: a looped scroll
-  // gimp, the gimp's band drawn as two rows of chunky round loops rolling along it (Lilia)
-  cord?: { r: number; color: string; top?: boolean; bottom?: boolean; style?: "gimp" | "scroll" | "binding"; width?: number; fabric?: "velvet" };
+  // gimp, the gimp's band drawn as two rows of chunky round loops rolling along it (Lilia). `glow`: the cord's night
+  // transmission as a share of the wall's (0.3 when left out); a thick velvet cord near the light lets little through
+  // (Zelal 0.03: its scroll gimp glowed as a flat bright red band)
+  cord?: { r: number; color: string; top?: boolean; bottom?: boolean; style?: "gimp" | "scroll" | "binding"; width?: number; fabric?: "velvet"; glow?: number };
   // Opt-in: `"smooth"` fine fabric with no visible weave (chiffon, satin: Siena, Ülger, Levan) on the wall, liner,
   // tape and cap, a little silkier than linen; the colours keep the linen's mean brightness
   fabric?: "smooth";
@@ -410,6 +419,13 @@ export interface ShadeSpec {
   // profile's first and last points, as on a cone's rims (a bowed pleated drum: Siena). Profile the open wall from its
   // bottom rim up to its top rim; `hem` stays cone-only
   profileTapes?: boolean;
+  // Opt-in: light that gets through the wall and liner undyed (thin spots, between the fibres), added to the dyed glow.
+  // It comes the direct way (inverse square, cosine), not evened out by the bounces inside, and mostly straight on, so
+  // it peaks where the wall is nearest the light and where the light stands behind it from the eye; a saturated shade's
+  // dyed channel clips first, so the glow bleaches there towards the light's colour, a pale hot spot over deep panels
+  // (Zelal). `amount` its strength, `color` its tint (white when left out: a
+  // crimson dye passes some blue, so a pink tint keeps the panels pink, not orange). By day the colour is unchanged
+  glowLeak?: { amount: number; color?: string };
   transmission: number;
   liner: number;
 }
@@ -1112,6 +1128,100 @@ export function printed(m: THREE.MeshPhysicalMaterial, p: Print) {
   m.customProgramCacheKey = () => key + "-print-" + p.pattern;
 }
 
+// Decal artwork (DecalArt) on a canvas, `size` px along its longer side: the paint by day (transparent ground, the
+// texture premultiplied so the filtering keeps the edges clean), or with `night` what it lets through of the glow on
+// an opaque white ground (white = bare glaze).
+function decalCanvas(art: DecalArt, size: number, night: boolean) {
+  const k = size / Math.max(art.w, art.h);
+  const c = Object.assign(document.createElement("canvas"), { width: Math.round(art.w * k), height: Math.round(art.h * k) });
+  const g = c.getContext("2d")!;
+  if (night) {
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, c.width, c.height);
+  }
+  g.scale(k, k);
+  g.lineCap = g.lineJoin = "round";
+  for (const l of art.layers) {
+    const p = new Path2D(l.d);
+    if (l.fill) {
+      g.fillStyle = night ? (l.glow ?? "#000") : l.fill;
+      g.fill(p, "evenodd");
+    }
+    if (l.stroke) {
+      g.strokeStyle = night ? (l.glow ?? "#000") : l.stroke;
+      g.lineWidth = l.line ?? 1;
+      g.stroke(p);
+    }
+    if (l.edge) {
+      // centred on the path but clipped to the fill: the outline lies inside the shape's edge
+      g.save();
+      g.clip(p, "evenodd");
+      g.strokeStyle = night ? (l.edge.glow ?? "#000") : l.edge.color;
+      g.lineWidth = 2 * l.edge.width;
+      g.stroke(p);
+      g.restore();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.premultiplyAlpha = !night;
+  t.anisotropy = 8;
+  return t;
+}
+
+// A decal (Decal) painted on the glaze: each repeat's texture coordinates from the azimuth (arc length, or straight
+// across the repeat's flat face) and the height. Composited after the emission is computed, so a glow that takes the
+// surface colour (StoneFinish glow) sees the bare glaze; the emission is then filtered by the night map.
+const DECAL = /* glsl */ `
+  uniform sampler2D uDecalDay, uDecalNight;
+  uniform vec4 uDecal;
+  uniform vec2 uDecalY;
+  varying vec3 vDecalP;
+  vec3 kitDecalLin(vec3 c) {
+    return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c));
+  }
+  vec2 kitDecalUv(vec3 P) {
+    float rep = 6.2831853 / uDecal.x;
+    float az = atan(P.x, P.z) - uDecal.y;
+    float k = floor(az / rep + .5);
+    float th = uDecal.y + k * rep;
+    float u = uDecal.w > .5 ? P.x * cos(th) - P.z * sin(th) : length(P.xz) * (az - k * rep);
+    return vec2(u / uDecal.z + .5, (P.y - uDecalY.x) / (uDecalY.y - uDecalY.x));
+  }
+`;
+
+export function decaled(m: THREE.MeshPhysicalMaterial, d: Decal) {
+  const u = {
+    uDecalDay: { value: decalCanvas(d.art, 2048, false) },
+    uDecalNight: { value: decalCanvas(d.art, 1024, true) },
+    uDecal: { value: new THREE.Vector4(d.count, ((d.angle ?? 0) * Math.PI) / 180, d.width, d.flat ? 1 : 0) },
+    uDecalY: { value: new THREE.Vector2(d.from, d.to) },
+  };
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    prev.call(m, s, r);
+    Object.assign(s.uniforms, u);
+    s.vertexShader =
+      "varying vec3 vDecalP;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvDecalP = transformed * 100.;");
+    s.fragmentShader =
+      DECAL +
+      s.fragmentShader.replace(
+        "#include <lights_physical_fragment>",
+        /* glsl */ `{
+          vec2 duv = kitDecalUv(vDecalP);
+          // outside the image (and across the seams between repeats, where the coordinates jump) nothing is sampled
+          float din = step(0., duv.x) * step(duv.x, 1.) * step(0., duv.y) * step(duv.y, 1.);
+          vec4 dd = texture2D(uDecalDay, duv) * din;
+          vec3 dn = mix(vec3(1.), kitDecalLin(texture2D(uDecalNight, duv).rgb), din);
+          diffuseColor.rgb = diffuseColor.rgb * (1. - dd.a) + (dd.a > 0. ? kitDecalLin(dd.rgb / dd.a) * dd.a : vec3(0.));
+          totalEmissiveRadiance *= dn;
+        }
+        #include <lights_physical_fragment>`
+      );
+  };
+  const key = m.customProgramCacheKey.call(m);
+  m.customProgramCacheKey = () => key + "-decal";
+}
+
 // A translucent part lit from inside (StoneFinish glow): it glows in its own colour (filtered as the fabric's glow is,
 // veins and pores included), brightest at the light's height and fading downwards over `fade` cm. The viewer drives
 // the uniforms as a fabric's (setLight).
@@ -1462,6 +1572,8 @@ export interface FabricOptions extends Partial<LinenSet> {
   facing?: number;
   // smooth fine fabric (ShadeSpec fabric): no maps, silkier sheen
   smooth?: boolean;
+  // light that gets through undyed (ShadeSpec glowLeak)
+  leak?: { amount: number; color?: string };
 }
 
 export interface FabricMaterial extends THREE.MeshPhysicalMaterial {
@@ -1503,6 +1615,10 @@ export function fabricMaterial(o: FabricOptions): FabricMaterial {
     uFlip: { value: o.inward ? 1 : -1 },
   };
   m.userData.uniforms = u;
+  // the undyed light comes the direct way, unevened by the bounces inside, and mostly straight on (a lobe round the
+  // light-to-eye line): it peaks where the wall is nearest the light and the light stands behind it
+  const lc = o.leak && new THREE.Color(o.leak.color ?? "#ffffff").multiplyScalar(o.leak.amount);
+  const leak = lc && [lc.r, lc.g, lc.b].map((v) => v.toFixed(5)).join(", ");
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     skipLocal(s);
@@ -1534,11 +1650,12 @@ export function fabricMaterial(o: FabricOptions): FabricMaterial {
           // several fibres), so the glow is a warmer version of its colour; seen edge-on it reads darker
           ${o.facing === undefined ? "float facing = .7 + .3 * saturate(dot(normal, normalize(vViewPosition)));" : `float facing = ${(1 - o.facing).toFixed(3)} + ${o.facing.toFixed(3)} * saturate(dot(normal, normalize(vViewPosition)));`}
           totalEmissiveRadiance += uLampColor * pow(diffuse, vec3(1.5)) * uLampI * (.35 + .65 * c) / d2 * uT * weave * facing * RECIPROCAL_PI;
+          ${leak ? `totalEmissiveRadiance += uLampColor * vec3(${leak}) * uLampI * c * (.3 + .7 * pow(saturate(dot(normalize(-toL), normalize(cameraPosition - vWPos))), 8.)) / max(dot(toL, toL), 4e-4) * uT * weave * facing * RECIPROCAL_PI;` : ""}
         }
       `
       );
   };
-  m.customProgramCacheKey = () => "fabric" + (o.map ? 1 : 0) + (o.facing === undefined ? "" : `-f${o.facing}`);
+  m.customProgramCacheKey = () => "fabric" + (o.map ? 1 : 0) + (o.facing === undefined ? "" : `-f${o.facing}`) + (leak ? `-l${leak}` : "");
   return m;
 }
 
@@ -1563,6 +1680,24 @@ export function ribbed(m: FabricMaterial, ribs: { width: number; day: number; ni
   };
   const key = m.customProgramCacheKey.call(m);
   m.customProgramCacheKey = () => key + "-ribs";
+}
+
+// A moulded relief (Relief) on a shell whose geometry carries `kitRelief`, how far each point is into a hollow (0-1):
+// the glow brighter there by up to `night`, the wall thinner
+export function reliefGlow(m: FabricMaterial, night: number) {
+  const u = { uRelNight: { value: night } };
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (s, r) => {
+    prev.call(m, s, r);
+    Object.assign(s.uniforms, u);
+    s.vertexShader =
+      "attribute float kitRelief;\nvarying float vRelief;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvRelief = kitRelief;");
+    s.fragmentShader =
+      "uniform float uRelNight;\nvarying float vRelief;\n" +
+      s.fragmentShader.replace("#include <lights_physical_fragment>", "totalEmissiveRadiance *= 1. + uRelNight * vRelief;\n#include <lights_physical_fragment>");
+  };
+  const key = m.customProgramCacheKey.call(m);
+  m.customProgramCacheKey = () => key + "-relief";
 }
 
 // Opal (milky acrylic or glass): the fabric's glow from the lamp inside, without the weave, on a smooth, fairly glossy
@@ -1792,6 +1927,139 @@ export function glassMaterial(glow: number, frost = 0) {
         );
   };
   m.customProgramCacheKey = () => "kit-glass" + frost;
+  return m;
+}
+
+// Ribbed clear glass (GlassPart rods / flutes), each rib a lens. The ray is refracted in at the fragment's own face,
+// carried through the glass and refracted out: rods out of the rod's true cylinder (attributes aAxP / aAxD: a point
+// on the rod's axis and its direction), a fluted wall's front out of its smooth inner face, its back wall (`back`,
+// drawn from inside, BackSide) in through the inner face and out of the rib. What leaves bent well off the eye's ray
+// shows the probe (the room and table, inverted and squeezed; the viewer hands this glass a capture without the
+// strip-light cards, which through it read as chrome); what leaves nearly straight lets the frame behind through (the
+// gaps' background, the far ribs, black holders), so the parts behind still show. Total internal reflection in a rib reads dark. `pass` "back" draws only the far half of the rods
+// (or the back wall), "front" the near half; the back mesh is added first, so with the same bounds it draws first.
+// Night: rods carry the LED's light down from the cap and glow along their edges and core, brightest at their ends
+// (`glow`, `ends`); a fluted wall catches the lamp's light along its ribs as plain glass does.
+export function ribbedGlassMaterial(o: { rods: boolean; front: boolean; glow: number; ends: number; y0: number; y1: number; rodR?: number; frost?: number }) {
+  const m = new THREE.MeshPhysicalMaterial({
+    color: "#000000",
+    roughness: 0.03,
+    ior: 1.5,
+    side: !o.rods && !o.front ? THREE.BackSide : THREE.FrontSide,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+  }) as FabricMaterial;
+  m.userData.envI = 1;
+  const u: FabricUniforms = {
+    uLamp: { value: new THREE.Vector3() },
+    uLampI: { value: 0 },
+    uLampColor: { value: new THREE.Color() },
+    uGlow: { value: o.glow },
+    uEnds: { value: o.ends },
+    uSpan: { value: new THREE.Vector2(o.y0, o.y1) },
+    uRodR: { value: o.rodR ?? 0 },
+  };
+  m.userData.uniforms = u;
+  const frost = o.frost ?? 0;
+  const defs = (o.rods ? "#define RODS\n" : "") + (o.front ? "#define FRONT\n" : "");
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader =
+      defs +
+      "varying vec3 vWPos, vAxP, vAxD, vRad;\nvarying float vAlong, vRodR;\nuniform vec2 uSpan;\nuniform float uRodR;\n#ifdef RODS\nattribute vec3 aAxP, aAxD;\n#endif\n" +
+      s.vertexShader.replace(
+        "#include <project_vertex>",
+        /* glsl */ `#include <project_vertex>
+        vWPos = (modelMatrix * vec4(transformed, 1.)).xyz;
+        vAlong = (position.y - uSpan.x) / (uSpan.y - uSpan.x);
+        vRad = normalize(mat3(modelMatrix) * vec3(position.x, 0., position.z));
+        vAxD = normalize(mat3(modelMatrix) * vec3(0., 1., 0.));
+        #ifdef RODS
+          vAxP = (modelMatrix * vec4(aAxP, 1.)).xyz;
+          vAxD = normalize(mat3(modelMatrix) * aAxD);
+          vRodR = uRodR * length(modelMatrix[0].xyz);
+          // the rod's centre against the lamp's axis, seen from the camera: near half or far half
+          vec3 upW = normalize(mat3(modelMatrix) * vec3(0., 1., 0.));
+          vec3 axW = (modelMatrix * vec4(0., aAxP.y, 0., 1.)).xyz;
+          vec3 rc = vAxP - axW;
+          vec3 tc = cameraPosition - axW;
+          float side = dot(rc - upW * dot(rc, upW), tc - upW * dot(tc, upW));
+          #ifdef FRONT
+            if (side < 0.) gl_Position = vec4(2., 2., 2., 1.);
+          #else
+            if (side >= 0.) gl_Position = vec4(2., 2., 2., 1.);
+          #endif
+        #endif`
+      );
+    s.fragmentShader =
+      defs +
+      "varying vec3 vWPos, vAxP, vAxD, vRad;\nvarying float vAlong, vRodR;\nuniform vec3 uLamp, uLampColor;\nuniform float uLampI, uGlow, uEnds;\nuniform vec2 uSpan;\n" +
+      s.fragmentShader
+        .replace("reflectedLight.directSpecular + reflectedLight.indirectSpecular", "reflectedLight.indirectSpecular")
+        .replace(
+          "#include <opaque_fragment>",
+          /* glsl */ `
+          #include <opaque_fragment>
+          vec3 rI = normalize(vWPos - cameraPosition);
+          vec3 rN = normalize(inverseTransformDirection(normal, viewMatrix));
+          vec3 rad = normalize(vRad);
+          #if defined(RODS)
+            float cosIn = saturate(dot(-rI, rN));
+            vec3 rT = refract(rI, rN, 1. / 1.5);
+            vec3 rel = vWPos - vAxP;
+            vec3 tp = rT - vAxD * dot(rT, vAxD);
+            vec3 rp = rel - vAxD * dot(rel, vAxD);
+            float qa = max(dot(tp, tp), 1e-6), qb = dot(rp, tp), qc = dot(rp, rp) - vRodR * vRodR;
+            vec3 ex = rel + rT * (-qb + sqrt(max(qb * qb - qa * qc, 0.))) / qa;
+            vec3 exN = normalize(ex - vAxD * dot(ex, vAxD));
+          #elif defined(FRONT)
+            float cosIn = saturate(dot(-rI, rN));
+            vec3 rT = refract(rI, rN, 1. / 1.5);
+            vec3 exN = -rad;
+          #else
+            float cosIn = saturate(dot(rI, rad));
+            vec3 rT = refract(rI, -rad, 1. / 1.5);
+            vec3 exN = -rN;
+          #endif
+          vec3 rO = refract(rT, -exN, 1.5);
+          bool tir = dot(rO, rO) < .01;
+          // where across the rib the eye looks, from the side seen square to the rib's axis (seen from above, every
+          // point would read as a grazing edge)
+          vec3 vSq = -rI - vAxD * dot(-rI, vAxD);
+          float across = 1. - pow(saturate(dot(normalize(vSq), rN)), 2.);
+          float fIn = .04 + .96 * pow(1. - cosIn, 5.);
+          float fOut = tir ? 1. : .04 + .96 * pow(1. - saturate(dot(rO, exN)), 5.);
+          float tr = (1. - fIn) * (1. - fOut);
+          float bend = smoothstep(.004, .04, 1. - dot(rO, rI));
+          ${frost ? `bend = max(bend, ${frost.toFixed(3)});` : ""}
+          vec3 seen = vec3(0.);
+          #if defined(USE_ENVMAP) && defined(ENVMAP_TYPE_CUBE_UV)
+            if (!tir) seen = textureCubeUV(envMap, envMapRotation * rO, ${(0.04 + frost * 0.6).toFixed(3)}).rgb * envMapIntensity;
+          #endif
+          // a thin dark line just inside each rib's edge
+          tr *= 1. - .6 * exp(-pow((sqrt(across) - .95) / .03, 2.));
+          gl_FragColor.rgb += tr * bend * seen;
+          gl_FragColor.a = 1. - tr * (1. - bend);
+          vec3 toL = uLamp - vWPos;
+          #ifdef RODS
+            // light piped down the rod from the cap: its edges and a thin core line, fading a little downward, and
+            // the points where it leaves the rod's ends
+            float b2 = across;
+            float len = (uSpan.y - uSpan.x) * 100.;
+            float lines = pow(b2, 10.) + .5 * exp(-b2 * 90.);
+            float ends = exp(-pow((1. - vAlong) * len / .5, 2.)) + .7 * exp(-pow(vAlong * len / .6, 2.));
+            gl_FragColor.rgb += uLampColor * uLampI * uGlow * (lines * (.45 + .55 * vAlong) + uEnds * ends);
+          #else
+            float grazing = 1. - sqrt(1. - across);
+            gl_FragColor.rgb += uLampColor * uLampI * uGlow * (.015 + grazing * grazing * grazing) / max(dot(toL, toL), 4e-4);
+          #endif
+        `
+        );
+  };
+  m.customProgramCacheKey = () => "kit-ribbed" + defs + frost;
   return m;
 }
 

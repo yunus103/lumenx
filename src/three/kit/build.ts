@@ -14,14 +14,17 @@ import {
   fabricMaterial,
   gimpSet,
   glassMaterial,
+  ribbedGlassMaterial,
   knurlMaterial,
   linenSet,
   linerLit,
   marbled,
   opalMaterial,
   printed,
+  decaled,
   radiusAt,
   ribbed,
+  reliefGlow,
   stoned,
   ringShadowed,
   surfaceTreated,
@@ -32,7 +35,7 @@ import {
   type ShadeSpec,
   type WashSpec,
 } from "./materials";
-import type { Facets, FixedFinish, GlassPart, KitSpec, OpalShell, ProfilePoint, StoneFinish } from "./specs";
+import type { Facets, FixedFinish, GlassPart, KitSpec, OpalShell, ProfilePoint, Relief, StoneFinish } from "./specs";
 
 const v2 = (r: number, y: number) => new THREE.Vector2(r * CM, y * CM);
 
@@ -64,6 +67,10 @@ function fadeOut() {
 }
 // how strongly clear glass shows the lamp's light caught in its walls (glassMaterial)
 const GLASS_GLOW = 0.003;
+// how bright glass rods (GlassPart rods) glow with the LED's light they carry
+const ROD_GLOW = 0.25;
+// and how bright the points where it leaves their ends, against the lines along them
+const ROD_ENDS = 2;
 // how much darker a pleat face's glow reads seen edge-on (FabricOptions facing; plain walls 0.3)
 const PLEAT_FACING = 0.6;
 
@@ -415,33 +422,61 @@ function facetedRun(run: THREE.Vector2[], sv: number[], seg: number, f: Facets) 
   const pos: number[] = [];
   const nor: number[] = [];
   const uv: number[] = [];
-  const cols = f.n * (m + 1);
+  // columns per side: the chord's m + 1, or with `round` an arc into each corner and the flat between
+  const A = 8;
+  const C = f.round ? 2 * (A + 1) + (m > 1 ? m - 1 : 0) : m + 1;
+  const cols = f.n * C;
   const n3 = new THREE.Vector3();
   for (let k = 0; k < f.n; k++) {
     const th = ((f.angle ?? 0) * Math.PI) / 180 + 2 * k * half;
-    for (let j = 0; j <= m; j++) {
-      const t = j / m;
-      const phi = th - half + 2 * half * t;
-      // on the side's chord, for a unit circumradius
-      const cx = ((1 - t) * Math.sin(th - half) + t * Math.sin(th + half)) * toCorner;
-      const cz = ((1 - t) * Math.cos(th - half) + t * Math.cos(th + half)) * toCorner;
+    for (let j = 0; j < C; j++) {
+      let t = j / m;
+      let phi = th - half + 2 * half * t;
+      // on the side's chord, for a unit circumradius, and the side's normal
+      let cx = ((1 - t) * Math.sin(th - half) + t * Math.sin(th + half)) * toCorner;
+      let cz = ((1 - t) * Math.cos(th - half) + t * Math.cos(th + half)) * toCorner;
+      let fx = Math.sin(th);
+      let fz = Math.cos(th);
+      if (f.round) {
+        // the polygon inset by the corner radius, grown back by it: arcs round the inset corners
+        const a = toCorner * Math.cos(half) - f.round;
+        const L = a * Math.tan(half);
+        const [nx, nz, tx, tz] = [Math.sin(th), Math.cos(th), Math.cos(th), -Math.sin(th)];
+        const mid = C - 2 * (A + 1);
+        if (j <= A || j >= C - A - 1) {
+          const end = j > A;
+          const q = end ? (j - (C - A - 1)) / A : j / A;
+          const psi = end ? th + half * q : th - half + half * q;
+          const sgn = end ? 1 : -1;
+          fx = Math.sin(psi);
+          fz = Math.cos(psi);
+          cx = a * nx + sgn * L * tx + f.round * fx;
+          cz = a * nz + sgn * L * tz + f.round * fz;
+        } else {
+          const u = -L + (2 * L * (j - A)) / (mid + 1);
+          cx = a * nx + u * tx + f.round * nx;
+          cz = a * nz + u * tz + f.round * nz;
+        }
+        phi = Math.atan2(cx, cz);
+        t = j / (C - 1);
+      }
       for (let i = 0; i < P; i++) {
         const s = sv[i];
         const r = run[i].x;
         pos.push(r * (s * cx + (1 - s) * Math.sin(phi)), run[i].y, r * (s * cz + (1 - s) * Math.cos(phi)));
-        const hx = s * Math.sin(th) + (1 - s) * Math.sin(phi);
-        const hz = s * Math.cos(th) + (1 - s) * Math.cos(phi);
+        const hx = s * fx + (1 - s) * Math.sin(phi);
+        const hz = s * fz + (1 - s) * Math.cos(phi);
         const hl = Math.hypot(hx, hz);
         n3.set((pn[i].x * hx) / hl, pn[i].y, (pn[i].x * hz) / hl).normalize();
         nor.push(n3.x, n3.y, n3.z);
-        uv.push((k * (m + 1) + j) / (cols - 1), i / (P - 1));
+        uv.push((k * C + j) / (cols - 1), i / (P - 1));
       }
     }
   }
   const idx: number[] = [];
   for (let c = 0; c < cols - 1; c++) {
     // the next side starts on the same corner, with its own normal: no quad between them
-    if (c % (m + 1) === m) continue;
+    if (c % C === C - 1) continue;
     for (let i = 0; i < P - 1; i++) {
       const p = c * P + i;
       const q = p + P;
@@ -483,6 +518,123 @@ function shaped(runs: THREE.Vector2[][], seg: number, f?: Facets) {
       return facetedRun(run, len.map((l) => a + (b - a) * (l / len[run.length - 1])), seg, f);
     })
   );
+}
+
+// A profile turned with a moulded relief (Relief), the mesh dense enough to carry it: points along the profile a
+// fraction of a row (or ~1 mm) apart, columns a fraction of a repeat. Each point moves along the profile's normal by
+// the relief's offset (crests on the profile, hollows `depth` inside); normals from the offset's slope, so the glaze's
+// highlights follow each bump. `kitRelief` (0-1): how far into a hollow, for the glow (reliefGlow).
+function reliefShell(profile: ProfilePoint[], rel: Relief) {
+  const pts = profile.map(([r, y]) => [r, y]);
+  const len = pts.slice(1).reduce((t, [r, y], i) => t + Math.hypot(r - pts[i][0], y - pts[i][1]), 0);
+  const runs = profileRuns(profile, 400).map((run) => run.map((q) => [q.x / CM, q.y / CM] as [number, number]));
+  // arc length (cm) along the whole profile, continuous across its runs
+  const sOf: number[][] = [];
+  let acc = 0;
+  for (const run of runs) {
+    sOf.push(run.map((q, i) => (acc += i ? Math.hypot(q[0] - run[i - 1][0], q[1] - run[i - 1][1]) : 0)));
+  }
+  const flat = runs.flat();
+  const sFlat = sOf.flat();
+  const sAtY = (y: number, last: boolean) => {
+    const idx = flat.map((_, i) => i).filter((i) => (last ? flat[i][1] <= y : flat[i][1] >= y));
+    return sFlat[last ? idx[idx.length - 1] : idx[0]];
+  };
+  const s0 = sAtY(rel.from, false);
+  const s1 = sAtY(rel.to, true);
+  const bumps = rel.pattern === "bumps";
+  const rows = rel.rows ?? 1;
+  const pitch = (s1 - s0) / rows;
+  // a bump's half-size in repeats round and rows along
+  const [hu, hv] = (typeof rel.size === "object" ? rel.size : [rel.size ?? 0.9, rel.size ?? 0.9]).map((v) => v / 2);
+  const [fa, fb] = typeof rel.fade === "object" ? rel.fade : [rel.fade ?? 0, rel.fade ?? 0];
+  const turn = ((rel.angle ?? 0) / 360) * rel.count;
+  const win = (s: number) =>
+    (fa ? THREE.MathUtils.smoothstep(s, s0, s0 + fa) : +(s >= s0)) * (fb ? 1 - THREE.MathUtils.smoothstep(s, s1 - fb, s1) : +(s <= s1));
+  // crest height 0-1 at arc length s, angle a (radians from the front towards +x)
+  const crest = (s: number, a: number) => {
+    const u = (a / (2 * Math.PI)) * rel.count - turn;
+    // broad round crests, narrower soft hollows
+    if (!bumps) return Math.abs(Math.cos(Math.PI * u)) ** 1.5;
+    const v = (s - s0) / pitch - 0.5;
+    let best = 0;
+    for (let j = Math.round(v) - 1; j <= Math.round(v) + 1; j++) {
+      if (j < 0 || j >= rows) continue;
+      const o = rel.stagger !== false && j % 2 ? 0.5 : 0;
+      const du = u - o - Math.round(u - o);
+      const dv = (v - j) / hv;
+      // domes easing into the hollows, round on top
+      for (const k of [-1, 0, 1]) best = Math.max(best, Math.max(0, 1 - ((du + k) / hu) ** 2 - dv * dv) ** 1.5);
+    }
+    return best;
+  };
+  const off = (s: number, a: number) => rel.depth * win(s) * (crest(s, a) - 1);
+  const seg = rel.count * (bumps ? 14 : 10);
+  const geos = runs.map((run, ri) => {
+    // resampled evenly, dense where the relief is
+    const step = bumps ? pitch / 14 : 0.1;
+    const rl = sOf[ri][run.length - 1] - sOf[ri][0];
+    const P = Math.max(2, Math.ceil(rl / Math.min(step, len / 40)) + 1);
+    const at = (t: number) => {
+      const target = sOf[ri][0] + t * rl;
+      let i = 1;
+      while (i < run.length - 1 && sOf[ri][i] < target) i++;
+      const f = (target - sOf[ri][i - 1]) / (sOf[ri][i] - sOf[ri][i - 1] || 1);
+      return [run[i - 1][0] + (run[i][0] - run[i - 1][0]) * f, run[i - 1][1] + (run[i][1] - run[i - 1][1]) * f, target];
+    };
+    const prof = Array.from({ length: P }, (_, k) => at(k / (P - 1)));
+    const pos: number[] = [];
+    const nor: number[] = [];
+    const uv: number[] = [];
+    const hol: number[] = [];
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * 2 * Math.PI;
+      const [sa, ca] = [Math.sin(a), Math.cos(a)];
+      for (let k = 0; k < P; k++) {
+        const [r, y, s] = prof[k];
+        const [r0, y0] = prof[Math.max(k - 1, 0)];
+        const [r1, y1] = prof[Math.min(k + 1, P - 1)];
+        const tl = Math.hypot(r1 - r0, y1 - y0) || 1;
+        const [tr, ty] = [(r1 - r0) / tl, (y1 - y0) / tl];
+        // the profile's outward normal (as LatheGeometry's), and the offset's slope along it and round
+        const [nr, ny] = [ty, -tr];
+        const d = off(s, a);
+        const e = 0.002;
+        const ds = (off(s + e, a) - off(s - e, a)) / (2 * e);
+        const da = r > 1e-4 ? (off(s, a + e / r) - off(s, a - e / r)) / (2 * e) : 0;
+        const rr = r + nr * d;
+        pos.push(rr * sa * CM, (y + ny * d) * CM, rr * ca * CM);
+        // n - ds t - da e_a
+        const [mr, my] = [nr - ds * tr, ny - ds * ty];
+        const n = new THREE.Vector3(mr * sa + da * -ca, my, mr * ca - da * -sa).normalize();
+        nor.push(n.x, n.y, n.z);
+        uv.push(i / seg, k / (P - 1));
+        hol.push(rel.depth ? -d / rel.depth : 0);
+      }
+    }
+    const idx: number[] = [];
+    for (let i = 0; i < seg; i++)
+      for (let k = 0; k < P - 1; k++) {
+        const b = k + i * P;
+        idx.push(b, b + P, b + 1, b + P + 1, b + 1, b + P);
+      }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute("kitRelief", new THREE.Float32BufferAttribute(hol, 1));
+    geo.setIndex(idx);
+    return geo;
+  });
+  return geos.length === 1 ? geos[0] : mergeGeometries(geos);
+}
+
+// A relief shell's glaze: the room's reflections at full strength, as the metals', and sharper than plain opal's
+// unless the spec makes it satin
+function glaze(m: THREE.MeshPhysicalMaterial, rough?: number) {
+  m.userData.envI = 1;
+  if (rough === undefined) m.roughness = 0.15;
+  return m;
 }
 
 // A tapered or rounded rubber foot (KitSpec body.foot): the wall runs from rBottom at the floor up to r, its bottom
@@ -533,6 +685,111 @@ function glassGeometry({ profile, thickness }: GlassPart, n: number, seg: number
   return turned(pieces, seg);
 }
 
+// Glass rods (GlassPart rods): `count` solid cylinders round the axis, each rod's outer edge on the profile's line from
+// its first to its last point. aAxP / aAxD carry each rod's axis (a point, the direction) to ribbedGlassMaterial.
+function rodsGeometry({ profile, rods }: GlassPart, seg: number) {
+  const { count, r } = rods!;
+  const [r0, y0] = profile[0];
+  const [r1, y1] = profile.at(-1)!;
+  const a = new THREE.Vector3(0, y0 * CM, (r0 - r) * CM);
+  const dir = new THREE.Vector3(0, y1 * CM, (r1 - r) * CM).sub(a);
+  const len = dir.length();
+  dir.normalize();
+  const base = new THREE.CylinderGeometry(r * CM, r * CM, len, seg, 1)
+    .translate(0, len / 2, 0)
+    .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir))
+    .translate(a.x, a.y, a.z);
+  base.deleteAttribute("uv");
+  const n = base.attributes.position.count;
+  const each = (v: THREE.Vector3) => new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [v.x, v.y, v.z]).flat(), 3);
+  return mergeGeometries(
+    Array.from({ length: count }, (_, k) => {
+      const turn = new THREE.Matrix4().makeRotationY((2 * Math.PI * k) / count);
+      const g = base.clone().applyMatrix4(turn);
+      g.setAttribute("aAxP", each(a.clone().applyMatrix4(turn)));
+      g.setAttribute("aAxD", each(dir.clone().transformDirection(turn)));
+      return g;
+    })
+  );
+}
+
+// A fluted glass tube (GlassPart flutes): the outer face cut into `count` ribs round the axis, ridges on the profile
+// and valleys `depth` inside, each rib face its own strip so the valleys (and a pleat's ridges) stay sharp; a round
+// rib is a circular arc across its chord. Also the smooth inner face, `thickness` inside the ridges, and the flat
+// rings closing the ends.
+function flutedGeometry({ profile, thickness, flutes }: GlassPart, n: number, seg: number) {
+  const { count, depth, shape = "round" } = flutes!;
+  const pts = profileRuns(profile, n).flatMap((run, i) => (i ? run.slice(1) : run));
+  const out = pts.map((_, j) => {
+    const a = pts[Math.max(j - 1, 0)];
+    const b = pts[Math.min(j + 1, pts.length - 1)];
+    return new THREE.Vector2(b.y - a.y, a.x - b.x).normalize();
+  });
+  const inner = pts.map((p, j) => p.clone().addScaledVector(out[j], -thickness * CM));
+  const hw = Math.PI / count;
+  const d = depth * CM;
+  // x across a rib: -1 one valley, 0 the ridge, 1 the next valley
+  const sag = (x: number, w: number) => {
+    if (shape === "pleat") return -d * Math.abs(x);
+    const rho = (w * w + d * d) / (2 * d);
+    return Math.sqrt(Math.max(rho * rho - x * x * w * w, 0)) - rho;
+  };
+  const at = (j: number, k: number, x: number) => {
+    const p = pts[j];
+    const o = sag(x, p.x * Math.sin(hw));
+    const r = p.x + out[j].x * o;
+    const phi = 2 * hw * k + x * hw;
+    return new THREE.Vector3(r * Math.sin(phi), p.y + out[j].y * o, r * Math.cos(phi));
+  };
+  const strips: [number, number, number][] = shape === "pleat" ? [[-1, 0, 2], [0, 1, 2]] : [[-1, 1, 12]];
+  const pos: number[] = [];
+  const nrm: number[] = [];
+  const idx: number[] = [];
+  const capPos: number[] = [];
+  const last = pts.length - 1;
+  for (let k = 0; k < count; k++)
+    for (const [x0, x1, cols] of strips) {
+      const start = pos.length / 3;
+      for (let j = 0; j <= last; j++)
+        for (let c = 0; c <= cols; c++) {
+          const x = x0 + ((x1 - x0) * c) / cols;
+          const p = at(j, k, x);
+          const across = at(j, k, Math.min(x + 1e-3, x1)).sub(at(j, k, Math.max(x - 1e-3, x0)));
+          const along = at(Math.min(j + 1, last), k, x).sub(at(Math.max(j - 1, 0), k, x));
+          const q = across.cross(along).normalize();
+          pos.push(p.x, p.y, p.z);
+          nrm.push(q.x, q.y, q.z);
+        }
+      for (let j = 0; j < last; j++)
+        for (let c = 0; c < cols; c++) {
+          const v = start + j * (cols + 1) + c;
+          idx.push(v, v + 1, v + cols + 2, v, v + cols + 2, v + cols + 1);
+        }
+      // the end rings: from the ribbed edge in to the inner face, one quad per column
+      for (const j of [0, last])
+        for (let c = 0; c < cols; c++) {
+          const ring = (cc: number) => {
+            const x = x0 + ((x1 - x0) * cc) / cols;
+            const phi = 2 * hw * k + x * hw;
+            const i = inner[j];
+            return [at(j, k, x), new THREE.Vector3(i.x * Math.sin(phi), i.y, i.x * Math.cos(phi))];
+          };
+          const [o0, i0] = ring(c);
+          const [o1, i1] = ring(c + 1);
+          const quad = j === 0 ? [o0, i0, i1, o0, i1, o1] : [o0, o1, i1, o0, i1, i0];
+          for (const v of quad) capPos.push(v.x, v.y, v.z);
+        }
+    }
+  const ribs = new THREE.BufferGeometry();
+  ribs.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  ribs.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
+  ribs.setIndex(idx);
+  const caps = new THREE.BufferGeometry();
+  caps.setAttribute("position", new THREE.Float32BufferAttribute(capPos, 3));
+  caps.computeVertexNormals();
+  return { ribs, inside: lathe([...inner].reverse(), seg), caps };
+}
+
 function opalSource({ profile }: OpalShell): ShadeSpec {
   const ys = profile.map((p) => p[1]);
   const r = Math.max(...profile.map((p) => p[0]));
@@ -552,6 +809,9 @@ export interface KitLamp {
   // the metals and the lacquered wood reflect the lit scene, so the viewer hands them its probe capture (taken
   // with the body hidden: the probe sits in front of it)
   reflect: THREE.MeshStandardMaterial[];
+  // of `reflect`, the ribbed glass (GlassPart rods / flutes): it refracts the room, so it takes a capture without the
+  // strip-light cards metal reflects (through it they read as chrome)
+  clearEnv: THREE.MeshStandardMaterial[];
   // left out of the probe capture: the probe sits in front of them
   probeHide: THREE.Mesh[];
   // LEDs the viewer drives directly, with their brightness
@@ -671,6 +931,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
         if (v) marbled(m, v.color, v.scale, v.width / 10, v.style, undefined, v.specks).uMarble.value = 1;
         stoned(m, st.speckle ?? 0, st.pores ?? 0, st);
         if (st.print) printed(m, st.print);
+        if (st.decal) decaled(m, st.decal);
         if (st.glow) glowing.push(insideLit(m, st.glow.strength, st.glow.fade, st.glow.up));
       }
       z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill), limit: brightnessLimited(m), top: BODY_LIMIT };
@@ -815,6 +1076,8 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
 
   /* shade */
   const fabrics: ReturnType<typeof fabricMaterial>[] = [];
+  // moulded glazed shells (Relief) reflect the lit scene as the metals do: the glaze's highlights on every crest
+  const glazed: THREE.MeshStandardMaterial[] = [];
   let shadeColor: (hex: string | null) => void = () => {};
   const s = spec.shade;
   if (s) {
@@ -833,14 +1096,14 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       ? opalMaterial(s.transmission)
       : s.weave
         ? fabricMaterial({ color: s.weave.color, transmission: s.transmission })
-        : fabricMaterial({ color: s.color ?? "#eee4cc", transmission: s.transmission, facing, ...(smooth ? { smooth } : linenSet([Math.round(circ / LINEN_TILE), s.h / LINEN_TILE])) });
+        : fabricMaterial({ color: s.color ?? "#eee4cc", transmission: s.transmission, facing, leak: s.glowLeak, ...(smooth ? { smooth } : linenSet([Math.round(circ / LINEN_TILE), s.h / LINEN_TILE])) });
     if (pleats?.shadow) outer.vertexColors = true;
     if (pleats?.ribs) ribbed(outer, pleats.ribs);
     if (s.weave && !s.opal) {
       const slant = Math.hypot(s.h, s.rBottom - s.rTop);
       woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open, s.weave.irregular, s.weave.night);
     }
-    const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: s.color ?? "#efe6d2", transmission: s.liner, inward: true, facing, smooth });
+    const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: s.color ?? "#efe6d2", transmission: s.liner, inward: true, facing, smooth, leak: s.glowLeak });
     if (pleats?.ribs) ribbed(inner, pleats.ribs);
     const own = typeof s.optionColor === "object" ? s.optionColor : {};
     if (s.optionColor && !s.opal)
@@ -851,6 +1114,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
           if (smooth) m.sheenColor.copy(m.color.multiplyScalar(LINEN_MEAN));
         });
     if (s.opal && s.alabaster) for (const m of [outer, inner]) alabastered(m, s.alabaster.scale, s.alabaster.strength, s.alabaster.tint);
+    if (s.opal && s.decal && !far) decaled(outer, s.decal);
     // the tape is folded over the rim: three layers of fabric, so lit from inside it reads as a band a little darker
     // and warmer than the wall (~0.7x in the photos), not grey. Same weave scale as the wall, across the U.
     const tapeLen = 2 * s.tape + Math.PI * (s.thickness / 2 + 0.08);
@@ -869,7 +1133,10 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     } else if (s.profile) {
       // one turned surface: the outer material on its front faces, the liner on its back faces (their normals point
       // out, so the liner takes its glow as an outer face does)
-      const shell = shaped(profileRuns(s.profile, far ? 32 : 160), round);
+      const rel = far || !s.opal ? undefined : s.relief;
+      const shell = rel ? reliefShell(s.profile, rel) : shaped(profileRuns(s.profile, far ? 32 : 160), round);
+      if (rel) for (const m of [outer, inner]) reliefGlow(m, rel.night ?? 0.4);
+      if (rel || (!far && s.opal && s.glaze)) glazed.push(glaze(outer));
       add(shell, outer);
       inner.side = THREE.BackSide;
       add(shell, inner, false);
@@ -924,7 +1191,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       const band = gimp || c.style === "binding";
       const cw = c.width ?? 1;
       const velvet = c.fabric === "velvet";
-      const cordMat = fabricMaterial({ color: c.color, transmission: s.transmission * 0.3, ...(gimp ? gimpSet(1, c.style === "scroll" ? "scroll" : "gimp") : {}), ...(velvet ? { smooth: true } : {}) });
+      const cordMat = fabricMaterial({ color: c.color, transmission: s.transmission * (c.glow ?? 0.3), ...(gimp ? gimpSet(1, c.style === "scroll" ? "scroll" : "gimp") : {}), ...(velvet ? { smooth: true } : {}) });
       if (velvet) {
         // velvet's pile: a soft sheen at grazing angles in its own colour and almost no white gloss, which greyed the
         // dark colours by day
@@ -1001,10 +1268,13 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
 
   // an opal part turned from its own profile, as a profiled shade: one surface, its back faces the inside
   const opalShell = (o: OpalShell) => {
-    const shell = shaped(profileRuns(o.profile, far ? 16 : 120), round);
+    const rel = far ? undefined : o.relief;
+    const shell = rel ? reliefShell(o.profile, rel) : shaped(profileRuns(o.profile, far ? 16 : 120), round);
     const out = opalMaterial(o.transmission, false, o.rough, o.tint);
     const inside = opalMaterial(o.transmission, false, o.rough, o.tint);
     inside.side = THREE.BackSide;
+    if (rel) for (const m of [out, inside]) reliefGlow(m, rel.night ?? 0.4);
+    if (rel || (!far && o.glaze)) glazed.push(glaze(out, o.rough));
     if (o.alabaster) for (const m of [out, inside]) alabastered(m, o.alabaster.scale, o.alabaster.strength, o.alabaster.tint);
     const v = far ? undefined : o.veins;
     if (v) for (const m of [out, inside]) marbled(m, v.color, v.scale, v.width / 10, v.style, v.glow, v.specks).uMarble.value = 1;
@@ -1016,11 +1286,43 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
 
   /* clear glass */
   const reflectGlass: THREE.MeshStandardMaterial[] = [];
-  if (spec.glass) {
-    const glass = glassMaterial(GLASS_GLOW, spec.glass.frost);
+  const lensGlass: THREE.MeshStandardMaterial[] = [];
+  // ribbed glass (GlassPart rods / flutes) drawn as lenses; far copies keep the plain wall
+  const gp = spec.glass;
+  const lens = !far && gp && (gp.rods ?? gp.flutes);
+  if (gp && lens) {
+    const gy = gp.profile.map((p) => p[1] * CM);
+    const fl = gp.rods ? undefined : flutedGeometry(gp, 160, round);
+    const geo = gp.rods ? rodsGeometry(gp, 24) : fl!.ribs;
+    // the far half first: the same geometry, so the same bounds, and the earlier mesh draws first
+    for (const front of [false, true]) {
+      const m = ribbedGlassMaterial({
+        rods: !!gp.rods,
+        front,
+        glow: (gp.rods ? ROD_GLOW : GLASS_GLOW) * (lens.glow ?? 1),
+        ends: ROD_ENDS * (gp.rods?.ends ?? 1),
+        y0: Math.min(...gy),
+        y1: Math.max(...gy),
+        rodR: gp.rods && gp.rods.r * CM,
+        frost: gp.frost,
+      });
+      fabrics.push(m);
+      reflectGlass.push(m);
+      lensGlass.push(m);
+      add(geo, m, false);
+    }
+    if (fl) {
+      const glass = glassMaterial(GLASS_GLOW, gp.frost);
+      fabrics.push(glass);
+      reflectGlass.push(glass);
+      add(fl.inside, glass, false);
+      add(fl.caps, glass, false);
+    }
+  } else if (gp) {
+    const glass = glassMaterial(GLASS_GLOW, gp.frost);
     fabrics.push(glass);
     reflectGlass.push(glass);
-    add(glassGeometry(spec.glass, far ? 32 : 160, round), glass, false);
+    add(glassGeometry(gp, far ? 32 : 160, round), glass, false);
   }
 
   /* metal hat over an LED disc */
@@ -1080,7 +1382,8 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     reflect:
       far && wood
         ? [...fixed.values()].map((z) => z.m)
-        : [...(grip ? [brass, bodyBrass, steel, surface, grip] : [brass, bodyBrass, steel, surface]), ...(hatWood ? [hatWood] : []), ...[...fixed.values()].map((z) => z.m), ...reflectGlass],
+        : [...(grip ? [brass, bodyBrass, steel, surface, grip] : [brass, bodyBrass, steel, surface]), ...(hatWood ? [hatWood] : []), ...[...fixed.values()].map((z) => z.m), ...reflectGlass, ...glazed],
+    clearEnv: lensGlass,
     probeHide,
     emitters,
     glows: !!s || !hat,

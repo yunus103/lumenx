@@ -1,6 +1,6 @@
 # Modelling queue
 
-Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 113 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
+Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 119 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
 
 Only table lamps are modelled (client, 2026-11-25). Light Design slugs can differ from the Sanity slug; the coordinator resolves them from `source.url`. Rows marked **price list** have no Light Design page: their only photo is the small one from the 2027 price list (`tools/data/ext-images/pricelist/<key>.png`, ~100–240 px wide) and there is no datasheet, so fit the proportions to that photo, take sizes from similar lamps, and say so in the HANDOFF notes (the client was asked for real photos). Newer lamps (and many price-list ones) have no datasheet: the 2027 catalogue (`arstar.com.tr/wp-content/uploads/2026/11/Lightdesign-sarjli-masa-lambasi-2027-katalog.pdf`) gives H, head Ø and base Ø, and many galleries have a labelled dimension photo (the catalogue downloads fine with `curl` and a browser User-Agent, 58 MB; read it with PyMuPDF, `fitz`: page 13–15 index, p.25 marble, p.30–33 wood, p.29 fabric, p.34 salt; the coordinator should read the batch's pages and pass the figures to the modellers, since pdf.js in the browser tab is blocked for agents). `extract.py` and `review.py` handle price-list products by slug.
 
@@ -59,17 +59,17 @@ Only table lamps are modelled (client, 2026-11-25). Light Design slugs can diffe
 - [x] dalia | dalia-porselen-sarjli-masa-lambasi | scalloped fabric shade on a striped ceramic body
 - [x] lilia | lilia-kumas-porselen-sarjli-masa-lambasi | **price list**; pleated shade with navy trim, diamond-pattern porcelain body
 - [x] bagonvil | bagonvil-kumas-sarjli-masa-lambasi | tall ribbed beige fabric lantern shade
-- [ ] zelal | zelal-kumas-sarjli-masa-lambasi | tall ribbed red fabric lantern shade; copy `bagonvil.ts` (same frame per the catalogue), change the fabric `color` to the red and check `transmission` against its night photo
+- [x] zelal | zelal-kumas-sarjli-masa-lambasi | tall ribbed red fabric lantern shade; copy `bagonvil.ts` (same frame per the catalogue), change the fabric `color` to the red and check `transmission` against its night photo
 
-## Porcelain (geometric patterns are in the kit since 2026-12-01: `stone.print` harlequin/stripes; figurative ones (birds, hex blue pattern) still need a print texture)
-- [ ] zambak | zambak-porselen-sarjli-masa-lambasi | hexagonal porcelain shade with a blue pattern, brass stem
-- [ ] manolya | manolya-porselen-sarjli-masa-lambasi | porcelain dome with a bird pattern, brass stem
-- [ ] nehir | nehir-ahsap-porselen-sarjli-masa-lambasi | ribbed white porcelain dome, wood body
-- [ ] hazer | hazer-ahsap-porselen-sarjli-masa-lambasi | **price list**; textured white porcelain cone, wood body
+## Porcelain (`stone.print` geometric patterns, `decal` traced motifs, `relief` bumps and flutes)
+- [x] zambak | zambak-porselen-sarjli-masa-lambasi | hexagonal porcelain shade with a blue pattern, brass stem
+- [x] manolya | manolya-porselen-sarjli-masa-lambasi | porcelain dome with a bird pattern, brass stem
+- [x] nehir | nehir-ahsap-porselen-sarjli-masa-lambasi | ribbed white porcelain dome, wood body
+- [x] hazer | hazer-ahsap-porselen-sarjli-masa-lambasi | **price list**; textured white porcelain cone, wood body
 
-## Glass and mosaic
-- [ ] regulus-cam | regulus-cam-sarjli-masa-lambasi | ribbed glass cylinder body, metal hat and base; eskitme photo
-- [ ] newyork-cam | newyork-cam-sarjli-masa-lambasi | ribbed glass, chrome top and base
+## Glass and mosaic (`glass.rods` and `glass.flutes` since 2026-12-02: round reeds for Newyork Cam and Mariner, `shape: "pleat"` for Dulcet; mosaic glass still needs a kit part)
+- [x] regulus-cam | regulus-cam-sarjli-masa-lambasi | ribbed glass cylinder body, metal hat and base; eskitme photo
+- [ ] newyork-cam | newyork-cam-sarjli-masa-lambasi | ribbed glass, chrome top and base; check whether the "thin vertical bars" (catalogue) are rods (`glass.rods`, see `regulus-cam.ts`) or a fluted tube
 - [ ] mariner | mariner-sarjli-masa-lambasi | short ribbed glass shade, brass top and base
 - [ ] dulcet | dulcet-sarjli-masa-lambasi | pleated translucent cylinder shade, copper base
 - [ ] sargas-mozaik | sargas-mozaik-sarjli-masa-lambasi | mosaic glass head, metal body; three sizes

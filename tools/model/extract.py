@@ -410,7 +410,10 @@ def main() -> None:
     ap.add_argument("--image", help="image id or prefix (default: the first image)")
     ap.add_argument("--split", help="cut heights in cm, e.g. 18.3 for body / hat")
     ap.add_argument("--y0", type=int, help="ground plane in px above the lowest pixel, when the overlay shows it wrong")
+    ap.add_argument("--gap", type=int, help=f"background px a row walk may cross (default {GAP}); raise it when a white part on a white ground breaks the silhouette")
     args = ap.parse_args()
+    if args.gap:
+        globals()["GAP"] = args.gap
 
     product = find_product(args.slug)
     images = product["images"]
