@@ -24,7 +24,7 @@ const lila: KitSpec = {
     foot: { r: 2.1, h: 0.1 },
   },
   shade: {
-    y: 9.05, h: 9.8, rBottom: 5.08, rTop: 3.92, thickness: 0.12, tape: 0.45, transmission: 0.016, liner: 0.03,
+    y: 9.05, h: 9.8, rBottom: 5.08, rTop: 3.92, thickness: 0.12, tape: 0.45, transmission: 0.026, liner: 0.03,
     weave: { pitch: 0.3, open: 0.36, color: "#d8cca6", irregular: { jitter: 0.5, wave: 0.5, fray: 0.7 } },
   },
   details: [

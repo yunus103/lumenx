@@ -8,7 +8,7 @@ import type { KitSpec } from ".";
 const deren: KitSpec = {
   body: {
     // oak: a vertical pith well behind the body gives straight streaks on the wall and long arcs on the dome
-    grain: { pith: [0.3, 4, -22], dir: [0, 1, 0], ring: 0.18, contrast: 0.1, pores: 3, figure: { wood: "oak", streaks: 0.5 }, mottle: { strength: 0.7, size: 0.35, edge: 0.5 } },
+    grain: { pith: [0.3, 4, -22], dir: [0, 1, 0], ring: 0.18, contrast: 0.1, pores: 1.5, figure: { wood: "oak", streaks: 0.8 }, mottle: { strength: 0.35, size: 0.35, edge: 0.5 } },
     profile: [
       [0, 0.205], [3.24, 0.205, 1], [3.3, 0.236], [3.33, 0.308], [3.335, 0.411],
       // straight wall, evenly spaced, into a quarter-ellipse dome (centre 8.09, 33.4 x 32.6 mm), cut flat at the plate
