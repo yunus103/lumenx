@@ -1,6 +1,6 @@
 # Modelling queue
 
-Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 119 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
+Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 125 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
 
 Only table lamps are modelled (client, 2026-11-25). Light Design slugs can differ from the Sanity slug; the coordinator resolves them from `source.url`. Rows marked **price list** have no Light Design page: their only photo is the small one from the 2027 price list (`tools/data/ext-images/pricelist/<key>.png`, ~100–240 px wide) and there is no datasheet, so fit the proportions to that photo, take sizes from similar lamps, and say so in the HANDOFF notes (the client was asked for real photos). Newer lamps (and many price-list ones) have no datasheet: the 2027 catalogue (`arstar.com.tr/wp-content/uploads/2026/11/Lightdesign-sarjli-masa-lambasi-2027-katalog.pdf`) gives H, head Ø and base Ø, and many galleries have a labelled dimension photo (the catalogue downloads fine with `curl` and a browser User-Agent, 58 MB; read it with PyMuPDF, `fitz`: page 13–15 index, p.25 marble, p.30–33 wood, p.29 fabric, p.34 salt; the coordinator should read the batch's pages and pass the figures to the modellers, since pdf.js in the browser tab is blocked for agents). `extract.py` and `review.py` handle price-list products by slug.
 
@@ -67,16 +67,16 @@ Only table lamps are modelled (client, 2026-11-25). Light Design slugs can diffe
 - [x] nehir | nehir-ahsap-porselen-sarjli-masa-lambasi | ribbed white porcelain dome, wood body
 - [x] hazer | hazer-ahsap-porselen-sarjli-masa-lambasi | **price list**; textured white porcelain cone, wood body
 
-## Glass and mosaic (`glass.rods` and `glass.flutes` since 2026-12-02: round reeds for Newyork Cam and Mariner, `shape: "pleat"` for Dulcet; mosaic glass still needs a kit part)
+## Glass and mosaic (`glass.rods` and `glass.flutes` since 2026-12-02: round reeds for Newyork Cam and Mariner, `shape: "pleat"` for Dulcet; `mosaic` since 2026-12-02, see `iris.ts`, `segen-mozaik.ts`, `sargas-mozaik.ts`)
 - [x] regulus-cam | regulus-cam-sarjli-masa-lambasi | ribbed glass cylinder body, metal hat and base; eskitme photo
-- [ ] newyork-cam | newyork-cam-sarjli-masa-lambasi | ribbed glass, chrome top and base; check whether the "thin vertical bars" (catalogue) are rods (`glass.rods`, see `regulus-cam.ts`) or a fluted tube
-- [ ] mariner | mariner-sarjli-masa-lambasi | short ribbed glass shade, brass top and base
-- [ ] dulcet | dulcet-sarjli-masa-lambasi | pleated translucent cylinder shade, copper base
-- [ ] sargas-mozaik | sargas-mozaik-sarjli-masa-lambasi | mosaic glass head, metal body; three sizes
-- [ ] segen-mozaik | segen-mozaik-sarjli-masa-lambasi | mushroom-shaped mosaic glass head
-- [ ] iris | iris-mozaik-sarjli-masa-lambasi | mosaic glass dome, brass body
+- [x] newyork-cam | newyork-cam-sarjli-masa-lambasi | ribbed glass, chrome top and base; check whether the "thin vertical bars" (catalogue) are rods (`glass.rods`, see `regulus-cam.ts`) or a fluted tube
+- [x] mariner | mariner-sarjli-masa-lambasi | short ribbed glass shade, brass top and base
+- [x] dulcet | dulcet-sarjli-masa-lambasi | pleated translucent cylinder shade, copper base
+- [x] sargas-mozaik | sargas-mozaik-sarjli-masa-lambasi | mosaic glass head, metal body; three sizes
+- [x] segen-mozaik | segen-mozaik-sarjli-masa-lambasi | mushroom-shaped mosaic glass head
+- [x] iris | iris-mozaik-sarjli-masa-lambasi | mosaic glass dome, brass body
 - [ ] viola | viola-ahsap-mozaik-sarjli-masa-lambasi | mosaic glass dome on a wood cone body
-- [ ] mozaik-sutun | mozaik-sutun-sarjli-masa-lambasi | turned copper column around a green mosaic glass cylinder, finial on top; LD slug `sutun-sarjli-masa-lambasi`, 330 mm; needs the mosaic glass kit part
+- [ ] mozaik-sutun | mozaik-sutun-sarjli-masa-lambasi | turned copper column around a green mosaic glass cylinder, finial on top; LD slug `sutun-sarjli-masa-lambasi`, 330 mm; use `mosaic` (shards or squares) on a glass cylinder, `body.ribs` and `plate` for the column and finial if needed
 
 ## Special shapes
 - [ ] solio | solio-sarjli-masa-lambasi | cylinder hat cut at an angle: not turned, needs a kit part

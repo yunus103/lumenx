@@ -2,7 +2,7 @@
 // lit liner and shade the table from its whole exit ring. Shader text is the demo's, unchanged.
 import * as THREE from "three";
 import { ASSETS, coarse } from "../env";
-import type { Decal, DecalArt, Print, ProfilePoint, Relief } from "./specs";
+import type { Decal, DecalArt, Mosaic, Print, ProfilePoint, Relief } from "./specs";
 
 export const CM = 0.01;
 
@@ -56,10 +56,13 @@ export function linenSet(repeat: [number, number]): LinenSet {
 // across it. Two rows of slanted oval strands meet at the middle in chevrons; the grooves between them are darker.
 // `scroll` (style "scroll"): a looped scroll gimp's tile instead, two rows of six round loops each, a strand rolling
 // along each row (a prolate trochoid) crossing over itself, the lower row half a loop on from the upper; the gaps
-// between the loops near black, as on Lilia's photo.
-const gimpBase: Partial<Record<"gimp" | "scroll", { map: THREE.DataTexture; normalMap: THREE.DataTexture }>> = {};
+// between the loops near black, as on Lilia's photo. `pitch` (ShadeSpec cord pitch, in band widths): the loops that far
+// apart, wider loops for a larger pitch; `open`: the gaps cut out (alpha) and the strands kept light.
+const gimpBase: Record<string, { map: THREE.DataTexture; normalMap: THREE.DataTexture }> = {};
 const W_GIMP = 256;
 const H_GIMP = 128;
+// a pitched scroll's widest sideways swing (band widths): wider, the loops grow past the band's edges
+const SCROLL_SWING = 0.32;
 
 function gimpHeight() {
   const ht = new Float32Array(W_GIMP * H_GIMP);
@@ -73,12 +76,15 @@ function gimpHeight() {
   return ht;
 }
 
-function scrollHeight() {
-  // in band widths: the tile is 1.3 long (as the band's uv: a tile per 1.3 widths) and 1 across
-  const ht = new Float32Array(W_GIMP * H_GIMP);
-  const [len, pitch, b, a, rs] = [1.3, 1.3 / 6, 0.1, 0.15, 0.06];
-  const [sx, sy] = [W_GIMP / len, H_GIMP];
-  for (const [yc, flip, shift] of [[0.28, 1, 0], [0.72, -1, 0.5]]) {
+function scrollHeight(W: number, p?: number) {
+  // in band widths: the tile is 1.3 long (as the band's uv: a tile per 1.3 widths) and 1 across; with `p` six loops
+  // of that pitch long, the loops' sideways swing growing with it (still crossing over themselves)
+  const ht = new Float32Array(W * H_GIMP);
+  const [len, pitch, b, a, rs] = p === undefined ? [1.3, 1.3 / 6, 0.1, 0.15, 0.06] : [6 * p, p, Math.min(0.4 * p, SCROLL_SWING), 0.18, 0.09];
+  const [sx, sy] = [W / len, H_GIMP];
+  // a pitched scroll curls its loops at the band's edges, the long sweeps meeting in the middle (Dulcet's braid)
+  const out = p === undefined ? 1 : -1;
+  for (const [yc, flip, shift] of [[0.28, out, 0], [0.72, -out, 0.5]]) {
     const steps = 6 * 128;
     for (let k = 0; k <= steps; k++) {
       const t = (k / 128 - 1) * 2 * Math.PI;
@@ -90,7 +96,7 @@ function scrollHeight() {
         for (let x = Math.floor((cx - rs) * sx); x <= Math.ceil((cx + rs) * sx); x++) {
           const d = Math.hypot((x + 0.5) / sx - cx, (y + 0.5) / sy - cy) / rs;
           if (d >= 1) continue;
-          const i = y * W_GIMP + (((x % W_GIMP) + W_GIMP) % W_GIMP);
+          const i = y * W + (((x % W) + W) % W);
           // where a loop crosses itself the rising pass lies over the falling one
           ht[i] = Math.max(ht[i], Math.sqrt(1 - d * d) * (0.82 + 0.18 * Math.sin(t)));
         }
@@ -100,18 +106,22 @@ function scrollHeight() {
   return ht;
 }
 
-export function gimpSet(repeat: number, style: "gimp" | "scroll" = "gimp") {
-  if (!gimpBase[style]) {
-    const [W, H] = [W_GIMP, H_GIMP];
-    const ht = style === "scroll" ? scrollHeight() : gimpHeight();
+export function gimpSet(repeat: number, style: "gimp" | "scroll" = "gimp", pitch?: number, open = false) {
+  const key = `${style}:${pitch ?? ""}:${open}`;
+  if (!gimpBase[key]) {
+    // the same texel density along the band as the default tile
+    const [W, H] = [pitch === undefined ? W_GIMP : Math.round((6 * pitch * W_GIMP) / 1.3), H_GIMP];
+    const ht = style === "scroll" ? scrollHeight(W, pitch) : gimpHeight();
     const col = new Uint8Array(W * H * 4);
     const nor = new Uint8Array(W * H * 4);
     const at = (x: number, y: number) => ht[Math.min(H - 1, Math.max(0, y)) * W + ((x + W) % W)];
     for (let y = 0; y < H; y++)
       for (let x = 0; x < W; x++) {
         const i = (y * W + x) * 4;
-        const c = Math.round(255 * (style === "scroll" ? 0.12 + 0.88 * at(x, y) : 0.5 + 0.5 * at(x, y)));
-        col.set([c, c, c, 255], i);
+        const h = at(x, y);
+        const c = Math.round(255 * (open ? 0.75 + 0.25 * h : style === "scroll" ? 0.12 + 0.88 * h : 0.5 + 0.5 * h));
+        // a soft edge, so the mip levels keep the strands' coverage
+        col.set([c, c, c, open ? Math.round(255 * Math.min(1, h / 0.3)) : 255], i);
         // the scroll's round strands in stronger relief
         const dx = (at(x + 1, y) - at(x - 1, y)) * (style === "scroll" ? 4 : 2.5);
         const dy = (at(x, y + 1) - at(x, y - 1)) * (style === "scroll" ? 4 : 2.5);
@@ -129,9 +139,9 @@ export function gimpSet(repeat: number, style: "gimp" | "scroll" = "gimp") {
       t.needsUpdate = true;
       return t;
     };
-    gimpBase[style] = { map: tex(col, true), normalMap: tex(nor, false) };
+    gimpBase[key] = { map: tex(col, true), normalMap: tex(nor, false) };
   }
-  const set = gimpBase[style]!;
+  const set = gimpBase[key];
   const [map, normalMap] = [set.map, set.normalMap].map((b) => {
     const t = b.clone();
     t.repeat.set(repeat, 1);
@@ -356,6 +366,8 @@ export interface ShadeSpec {
   glaze?: boolean;
   // Opt-in, with `opal` and `profile`: moulded bumps or flutes on the wall (Nehir), see Relief in specs
   relief?: Relief;
+  // Opt-in, with `opal` and `profile`: a glass mosaic on the outer wall, see Mosaic in specs
+  mosaic?: Mosaic;
   // Opt-in: an accordion-pleated wall (Siena, Alderamin, Avena): `count` sharp vertical pleats, the ridges on the cone
   // (or the `profile`, which then needs no `opal`) and the valleys `depth` cm further in at the bottom rim, the depth
   // shrinking with the radius up the wall (`depthTop` sets the top rim's instead, linear between). Flat faces with
@@ -370,6 +382,9 @@ export interface ShadeSpec {
   // `rim`: paper pleats whose valleys stop short of the rims (cm, in height): `bottom` cuts V notches up into the
   // bottom rim between the ridges' points, `top` lowers the valleys under the top rim so the ridges stand up past it
   // as spikes (Alderamin, Avena, Ladin, Arven, Avior); straight cuts across each face, the ridges keep the full height
+  // `style: "knife"`: knife pleats instead of the accordion, `count` wide flat panels each tucked under the next, a
+  // sawtooth: each panel rises from `depth` cm inside at one fold to the outline at the next, where a narrow step
+  // (`fold`, its share of the pleat's width round the axis, 0.04 when left out) turns back in (Dulcet)
   pleats?: {
     count: number;
     depth: number;
@@ -378,6 +393,8 @@ export interface ShadeSpec {
     shadow?: number;
     ribs?: { width: number; day: number; night: number; at?: "ridges" | "valleys" };
     rim?: { bottom?: number; top?: number };
+    style?: "knife";
+    fold?: number;
   };
   // Opt-in: the wall's (and liner's) fabric colour by day, a hex (Defne's linen #eee4cc when left out)
   color?: string;
@@ -411,7 +428,9 @@ export interface ShadeSpec {
   // gimp, the gimp's band drawn as two rows of chunky round loops rolling along it (Lilia). `glow`: the cord's night
   // transmission as a share of the wall's (0.3 when left out); a thick velvet cord near the light lets little through
   // (Zelal 0.03: its scroll gimp glowed as a flat bright red band)
-  cord?: { r: number; color: string; top?: boolean; bottom?: boolean; style?: "gimp" | "scroll" | "binding"; width?: number; fabric?: "velvet"; glow?: number };
+  // Scroll only: `pitch` (cm) the loop spacing along the band (0.22 × `width` when left out), the loops' shape
+  // redrawn for it; `open`: the gaps between the loops cut out, showing the wall behind (an open-work braid, Dulcet)
+  cord?: { r: number; color: string; top?: boolean; bottom?: boolean; style?: "gimp" | "scroll" | "binding"; width?: number; fabric?: "velvet"; glow?: number; pitch?: number; open?: boolean };
   // Opt-in: `"smooth"` fine fabric with no visible weave (chiffon, satin: Siena, Ülger, Levan) on the wall, liner,
   // tape and cap, a little silkier than linen; the colours keep the linen's mean brightness
   fabric?: "smooth";

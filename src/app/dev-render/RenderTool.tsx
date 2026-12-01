@@ -71,6 +71,8 @@ export function RenderTool() {
         await viewer.open(lamp, state);
         opened = model;
       }
+      // a mosaic lamp's maps are built off the main thread: every frame shows them finished
+      await (await import("@/three/kit/mosaic")).mosaicsReady();
       const v = viewer;
       v.resize();
       // no pull-back for narrow frames: each shot states its own camera

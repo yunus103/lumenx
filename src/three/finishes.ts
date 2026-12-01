@@ -38,6 +38,11 @@ const FINISHES: Record<string, Finish3D> = {
   gri: { hex: "#726E66", metal: 0.25, rough: 0.36 },
   "satine-nikel": { hex: "#B9B5AC", metal: 1, rough: 0.34 },
   eskitme: { hex: "#8C8973", metal: 0.45, rough: 0.62 },
+  // gumus and princ-eskitme: against Sargas's photos in the day render (2026-12-02). gumus: the bright neutral polished
+  // silver of the Sargas photo, between krom and satine-nikel (Rigel's "gumus" photo shows a warmer brushed nickel).
+  // princ-eskitme: dark brown antique brass, satin; the patina's streaks come from a spec's `antique` (Sargas).
+  gumus: { hex: "#D9DADC", metal: 1, rough: 0.2 },
+  "princ-eskitme": { hex: "#8A7448", metal: 1, rough: 0.42 },
   siyah: { hex: "#141415", metal: 0, rough: 0.46 },
   beyaz: { hex: "#EDECE6", metal: 0, rough: 0.5 },
   // oiled, satin: a thin clearcoat, never 0 (that would switch the program on a finish change)

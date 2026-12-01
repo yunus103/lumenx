@@ -15,6 +15,7 @@ import { kLinear, luminance } from "./color";
 import { coarse } from "./env";
 import { kitSpec, loadKitSpec, type KitSpec } from "./kit/specs";
 import type { KitLamp } from "./kit/build";
+import { mosaicsReady } from "./kit/mosaic";
 import type { Mode } from "./models";
 import { CLAMP, FINISH, FocusedRoomPass, KNEE, StillFrame } from "./passes";
 import { KIT_OUTPUT, kitLamp } from "./scene/lamps";
@@ -516,6 +517,10 @@ export class Viewer {
     this.dirty = false;
     this.ready = true;
     if (this.placeholder.length) this.withRoom(s.mode).catch((err) => console.warn("room", err));
+    // a mosaic shell's maps are built off the main thread: draw again when they arrive
+    mosaicsReady().then(() => {
+      this.dirty = true;
+    });
   }
 
   // The baked restaurant replaces the placeholder room once it has loaded: only when it wasn't ready at open() (a

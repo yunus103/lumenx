@@ -39,8 +39,8 @@ const lilia: KitSpec = {
   },
   shade: {
     y: 13.35, h: 16.45, rBottom: 12.3, rTop: 5.8, thickness: 0.1, tape: 0.5, transmission: 0.018, liner: 0.03,
-    pleats: { count: 48, depth: 0.5, jitter: 0.1 },
-    cord: { r: 0.22, color: "#0a1258", top: true, style: "scroll", width: 1.7, fabric: "velvet" },
+    pleats: { count: 48, depth: 0.5, jitter: 0.1, style: "knife", shadow: 0.45, ribs: { width: 0.06, day: 0, night: 0.35 } },
+    cord: { r: 0.22, color: "#0a1258", top: true, style: "scroll", width: 1.7, pitch: 0.6, fabric: "velvet" },
     fabric: "smooth",
     color: "#f2ede0",
   },

@@ -175,6 +175,12 @@ def parts(spec: dict) -> list[np.ndarray]:
             out.append(np.array([[0, y1 + pad - ring["h"]], [ro, y1 + pad - ring["h"]], [ro, y1 + pad], [0, y1 + pad]]))
         if tb := spec.get("topButton"):
             out.append(top_button(tb, y1 + t2))
+    if pl := spec.get("plate"):  # a flat plate facing the front (Plate): its outer loop's half-width per height
+        k = pl["width"] / pl["w"]
+        loops = [np.array(re.findall(r"(-?[\d.]+)[\s,]+(-?[\d.]+)", l), float) for l in re.split(r"[Mm]", pl["d"]) if l.strip()]
+        o = max(loops, key=lambda q: np.ptp(q[:, 0]) * np.ptp(q[:, 1]))
+        o = np.vstack([o, o[:1]])
+        out.append(np.stack([np.abs(o[:, 0] - pl["w"] / 2) * k, pl["y"] + (pl["h"] - o[:, 1]) * k], 1))
     return out
 
 

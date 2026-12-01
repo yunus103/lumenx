@@ -23,7 +23,7 @@ const ulger: KitSpec = {
   },
   shade: {
     y: 13.05, h: 11.4, rBottom: 6.22, rTop: 4.42, thickness: 0.1, tape: 0, cap: true, transmission: 0.013, liner: 0.03,
-    pleats: { count: 26, depth: 0.25 },
+    pleats: { count: 26, depth: 0.25, style: "knife", shadow: 0.35, ribs: { width: 0.05, day: 0, night: 0.35 } },
     color: "#f2eee3",
     capColor: "#f6f4ee",
     ring: { h: 1.2, t: 0.1, lip: 0.4, recess: 0.35 },

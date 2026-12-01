@@ -55,6 +55,58 @@ export interface OpalShell {
   relief?: Relief;
   // Opt-in: glazed porcelain without the relief: glossy (roughness 0.15 unless `rough`), reflecting the lit scene
   glaze?: boolean;
+  // Opt-in: hand-set glass mosaic on the shell's outside (Segen, Iris, Sargas), see Mosaic
+  mosaic?: Mosaic;
+}
+
+// Opt-in, on a profile opal shell (OpalShell, ShadeSpec `profile` with `opal`): coloured glass tiles, beads and mirror
+// pieces set in grout on the shell's outside, drawn from a texture built at load. Between heights `from` and `to`
+// (cm; the whole profile when left out) the shell is covered by `bands`, bottom to top along the surface, each up to
+// its `to` height (the last to the mosaic's `to`); `motifs` (rosettes, stars) are laid over them, the band tiles cut
+// round them. `grout`: its colour, the joint `width` (mm) and its night glow (0-1 of a white tile's, 0 when left out).
+// Each tile is tilted at random by up to `tilt` degrees (6), so by day each catches the room's light at its own angle
+// and sparkles; `jitter` (0-1, 0.15) varies each tile's colour and thickness. At night each glass tile glows in its
+// own colour (its `glow` if given, else its day colour) times `glow` (1); grout and mirror tiles stay dark. The colour
+// "mirror" is a mirror tile (tinted `mirror`, #d6d6d6). The inside stays plain opal; far copies skip the sparkle.
+export type MosaicColor = string | { color: string; glow?: string };
+
+// A field of tiles: `tile` shape, `size` (cm, joint included) round and along the surface (one number: both),
+// `colors` picked per tile at random (repeat one to weight it), round the row (`order: "cycle"`) or one per row
+// (`"rows"`); `mirror` (0-1) of the tiles turned to mirror at random. Rows of squares, triangles (alternating up and
+// down) or beads (round domed cabochons, staggered rows) take as many tiles round as fit each row, so they keep their
+// size up a dome; with `count` every row has that many and the tiles taper with the radius (a sunburst). "diamond":
+// a harlequin lattice of rhombi `size` wide and tall, rows overlapping by half, `count` round (from the size at the
+// band's middle when left out); its band edges cut the outer rows in half (triangles) unless `zigzag`, which leaves
+// the gaps to the neighbouring band. "shard": irregular polygons about `size` across (crackle glass, Sargas).
+export interface MosaicTiles {
+  tile: "square" | "triangle" | "diamond" | "bead" | "shard";
+  size: number | [across: number, along: number];
+  colors: MosaicColor[];
+  order?: "random" | "cycle" | "rows";
+  mirror?: number;
+  count?: number;
+  zigzag?: boolean;
+}
+
+// A rosette: `count` medallions round the axis, centred at height `at` (cm), the first `angle` degrees from the front
+// towards +x; concentric `rings` out from the centre, each up to radius `r` (cm, along the surface), tiles laid in
+// circles (`order: "rows"` = one colour per circle). A star: `points` rhombic petals radiating from the centre,
+// `r` long and `width` wide, coloured in turn from `colors` ("none" leaves that petal out), turned by `turn` degrees
+// (0: the first points up), starting `from` cm out from the centre (0); stack stars for fans and chevrons.
+export type MosaicMotif =
+  | { type: "rosette"; at: number; count: number; angle?: number; rings: (MosaicTiles & { r: number })[] }
+  | { type: "star"; at: number; count: number; angle?: number; points: number; r: number; width: number; colors: MosaicColor[]; turn?: number; from?: number };
+
+export interface Mosaic {
+  from?: number;
+  to?: number;
+  grout: { color: string; width: number; glow?: number };
+  bands: (MosaicTiles & { to?: number })[];
+  motifs?: MosaicMotif[];
+  mirror?: string;
+  tilt?: number;
+  jitter?: number;
+  glow?: number;
 }
 
 // Opt-in: a moulded relief on a profile opal shell (OpalShell, ShadeSpec `profile` with `opal`), built into the mesh:
@@ -249,6 +301,50 @@ export interface WoodTone {
   contrast?: number;
 }
 
+// Opt-in: embossed vertical ribs on a metal body (repoussé flutes, a dome's petal ridges) between heights `from` and
+// `to` (cm, any heights; the runs they cross are built dense): `count` ribs round the axis, the first `angle` degrees
+// from the front towards +x, each `width` (0-1, 0.6) of a repeat wide and standing `depth` cm proud of the profile
+// (the profile is the ground between them), round across; a negative `depth` sinks them as flutes (the profile the
+// ridges between). Each end narrows and lowers into a round tip over `tips` cm
+// (`[bottom, top]`; 0.3), so a rib never ends open. In the body's finish.
+export interface Ribs {
+  from: number;
+  to: number;
+  count: number;
+  depth: number;
+  width?: number;
+  tips?: number | [bottom: number, top: number];
+  angle?: number;
+}
+
+// Opt-in: a row of small metal beads round the axis (a beaded band, a rope twist): `count` beads centred at height `y`
+// on the profile's surface (or at radius `r` cm), each `size` cm (or `[across, tall]`), standing `depth` cm proud
+// (half the smaller size when left out), tilted `tilt` degrees from vertical. In the body's finish.
+export interface BeadRing {
+  y: number;
+  count: number;
+  size: number | [across: number, tall: number];
+  r?: number;
+  depth?: number;
+  tilt?: number;
+}
+
+// Opt-in: a flat plate standing on the axis (a pierced filigree finial: Sargas), cut from the outline `d`, an SVG
+// path of absolute M/L/Z loops in a `w` × `h` box (y down); a loop inside an odd number of others is a hole. Scaled to
+// `width` cm wide, its bottom edge at height `y` cm, `thickness` cm thick, its edges bevelled `bevel` cm (thickness /
+// 6), facing the front turned `angle` degrees about the axis; in the body's finish unless `finish` (a slug).
+export interface Plate {
+  d: string;
+  w: number;
+  h: number;
+  width: number;
+  y: number;
+  thickness: number;
+  bevel?: number;
+  angle?: number;
+  finish?: string;
+}
+
 export interface Detail {
   type: "button" | "usbc" | "hole";
   y: number;
@@ -302,6 +398,8 @@ export interface KitSpec {
     // across them (cm); `angle` the helices' angle to the axis (degrees, ±). `cross`: how deep the second helix's
     // grooves are, relative to the first's (default 1, a full diamond). Same finish as the body.
     knurl?: { from: number; to: number; pitch: number; angle: number; cross?: number };
+    ribs?: Ribs[];
+    beads?: BeadRing[];
     facets?: Facets;
     fixed?: (FixedFinish | StoneFinish)[];
     // Opt-in: fine brushing lines round the axis (0-1, how strongly they break up the reflections; 0.5 is Torino's
@@ -315,7 +413,8 @@ export interface KitSpec {
   };
   shade?: ShadeSpec;
   hat?: HatSpec;
-  antique?: Antique;
+  // one per finish it applies to, or a list (Sargas: eskitme and princ-eskitme)
+  antique?: Antique | Antique[];
   marble?: Marble;
   // Opt-in: scales the soft strip lights the metal reflects (Viewer reflection cards; 1 when left out), for metal
   // whose flat or low-facing faces read dull in the lit room, e.g. an octagonal drum under a shade (Avior)
@@ -326,6 +425,7 @@ export interface KitSpec {
   // [[0, 0], [1, 0], [1, 0.2], [0.9, 0.6], [0.55, 0.92], [0, 1]]). `finish` (opt-in): "body" for the selected finish,
   // or a slug from finishes.ts; brass when left out.
   topButton?: { r: number; h: number; shape?: ProfilePoint[]; finish?: string };
+  plate?: Plate;
   // Opt-in, see OpalShell and GlassPart. A lamp without a shade or a hat needs `opal`.
   opal?: OpalShell;
   glass?: GlassPart;
