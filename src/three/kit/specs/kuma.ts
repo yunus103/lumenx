@@ -25,6 +25,7 @@ const kuma: KitSpec = {
     foot: { r: 4.5, h: 0.15 },
     // the rose, gold and bronz photos show satin brushed metal (krom is polished: no lines on it)
     brush: 0.5,
+    spin: 1,
   },
   hat: {
     profile: [

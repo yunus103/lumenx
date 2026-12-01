@@ -50,6 +50,14 @@ const KIT_AKSAM: ModeLook = { ...MODES.aksam, env: 0.07, sun: 0.22, sunColor: "#
 const KIT_GECE: ModeLook = { ...MODES.gece, env: 0.025 };
 // Strip lights in metal's reflections: direction round the lamp (degrees, 0 towards the viewer's side), width (m at 1 m)
 const REFLECTION_CARDS: [number, number][] = [[38, 0.3], [-62, 0.42], [128, 0.5], [-142, 0.26]];
+// each card's plane is this much wider than its nominal width, its light a gaussian across it (sigma, share of the
+// plane) fading in over the bottom and top shares of its height
+const CARD_SPREAD = 2.4;
+const CARD_SOFT = 0.25;
+const CARD_FADE: [number, number] = [0.25, 0.06];
+// peak level by day, evening, night; tint by day and in the lamp-lit room
+const CARD_LEVEL = [1.8, 0.6, 0.3];
+const CARD_TINT: [number, number, number][] = [[1, 0.93, 0.84], [1, 0.78, 0.55]];
 // Frames averaged once the view is still, one per animation frame
 const STILL_SAMPLES = coarse ? 8 : 16;
 // Below this speed (pixels per second) the camera's glide is over to the eye, and only delays the sharp picture
@@ -739,27 +747,45 @@ export class Viewer {
     return [this.steelMat, this.glassMat, ...(this.kit?.reflect || []), ...copies].filter((m): m is Reflector => !!m);
   }
 
-  // A product photographer's strip lights: tall bright panels around the lamp that exist only in the probe capture.
-  // Metal shows what surrounds it, and in a dark panelled room that is nothing; these give it the long bands that make
-  // it read as metal, as in the studio photos. They light nothing and never appear in the frame.
+  // Tall soft glows around the lamp that exist only in the probe capture. Metal shows what surrounds it, and in a dark
+  // panelled room that is nothing (it went dull brown); these give it the soft long bands that make it read as metal.
+  // Warm and dim at night like the lamp-lit room: brighter, hard-edged ones read as a studio's strip lights. They light
+  // nothing and never appear in the frame.
   private reflectionCards(mode: ModeLook) {
     if (!this.cards) {
       this.cards = new THREE.Group();
       // Upright walls seen from above reflect downward, flat tops upward. Ending just over the horizon, the panels stay
       // out of the flat tops (a flat face shows one direction, so a panel there turns it all white); drawn over the
       // table, which would otherwise hide them from the probe.
-      const m = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false, depthTest: false, depthWrite: false });
+      // Soft-edged and added over the room (not covering it), so the metal keeps the room's own reflections and
+      // shows a gentle glow fading into them instead of a hard bright band.
+      const n = 64;
+      const px = new Uint8Array(n * n * 4);
+      const ramp = (t: number, a: number) => THREE.MathUtils.smoothstep(t, 0, a);
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < n; i++) {
+          const u = (i + 0.5) / n - 0.5;
+          const v = (j + 0.5) / n;
+          const h = Math.exp(-(u * u) / (2 * CARD_SOFT * CARD_SOFT)) * ramp(v, CARD_FADE[0]) * ramp(1 - v, CARD_FADE[1]);
+          px.fill(Math.round(255 * h), (j * n + i) * 4, (j * n + i) * 4 + 4);
+        }
+      const map = new THREE.DataTexture(px, n, n);
+      map.magFilter = map.minFilter = THREE.LinearFilter;
+      map.needsUpdate = true;
+      const m = new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, toneMapped: false, depthTest: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending });
       for (const [deg, w] of REFLECTION_CARDS) {
         const a = (deg * Math.PI) / 180;
-        const card = new THREE.Mesh(new THREE.PlaneGeometry(w, 1.02), m);
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(w * CARD_SPREAD, 1.02), m);
         card.position.set(Math.sin(a), -0.39, Math.cos(a));
         card.rotation.y = a;
         card.renderOrder = 10;
         this.cards.add(card);
       }
     }
-    const level = mode.env > 0.3 ? 2.4 : mode === KIT_AKSAM ? 0.8 : 0.4;
-    ((this.cards.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setRGB(level, level * 0.93, level * 0.84, THREE.LinearSRGBColorSpace);
+    const day = mode.env > 0.3;
+    const level = day ? CARD_LEVEL[0] : mode === KIT_AKSAM ? CARD_LEVEL[1] : CARD_LEVEL[2];
+    const [r, g, b] = day ? CARD_TINT[0] : CARD_TINT[1];
+    ((this.cards.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setRGB(level * r, level * g, level * b, THREE.LinearSRGBColorSpace);
     return this.cards;
   }
 

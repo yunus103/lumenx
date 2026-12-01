@@ -675,15 +675,21 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   };
   // the runs of each fixed-finish zone as their own meshes, the rest in the selected finish. A part with no runs
   // (a hat wholly in fixed zones) gets no mesh: an empty geometry can't be built.
+  type Zone = { runs: THREE.Vector2[][]; brush: number; mat: THREE.Material; by?: (readonly [Finish3D, THREE.Material])[] };
   const zoned = (all: THREE.Vector2[][], zones: ((FixedFinish & { lit?: boolean }) | StoneFinish)[] = []) => ({
     rest: all.filter((run) => !zones.some((z) => within(run, z.from, z.to))),
-    zones: zones.flatMap((z) => {
+    zones: zones.flatMap((z): Zone[] => {
       const runs = all.filter((run) => within(run, z.from, z.to));
       if ("stone" in z) return runs.length ? [{ runs, brush: 0, mat: stoneMat(z.stone) }] : [];
       const brush = far ? 0 : (z.brush ?? 0);
-      return runs.length ? [{ runs, brush, mat: fixedMat(z.finish, z.rough, z.lit, brush > 0) }] : [];
+      if (!runs.length) return [];
+      if (z.finish !== "body") return [{ runs, brush, mat: fixedMat(z.finish, z.rough, z.lit, brush > 0) }];
+      const by = Object.entries(z.byFinish ?? {}).map(([as, slug]) => [finish3D({ slug: { current: as } }), fixedMat(slug, z.rough, false, brush > 0)] as const);
+      return [{ runs, brush, mat: surface, by }];
     }),
   });
+  // body-finish zones with per-finish overrides (FixedFinish byFinish): their meshes swap material in setFinish
+  const followers: { mesh: THREE.Mesh; by: NonNullable<Zone["by"]> }[] = [];
   // a knurled grip is its own mesh: the runs between its two corners, in the same finish with the knurl's maps
   const k = wood || far ? undefined : b.knurl;
   const inGrip = (run: THREE.Vector2[]) => !!k && within(run, k.from, k.to);
@@ -695,7 +701,11 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     geo.setAttribute("kitBrush", new THREE.Float32BufferAttribute(new Float32Array(geo.attributes.position.count).fill(v), 1));
   const brushed = (geo: THREE.BufferGeometry, v = 0) => (surf ? brushAttr(geo, v) : geo);
   // a fixed zone's mesh: brushed when the zone says so, on its own patched material
-  const zoneMesh = (z: ReturnType<typeof zoned>["zones"][number], geo: THREE.BufferGeometry) => add(z.brush ? brushAttr(geo, z.brush) : geo, z.mat);
+  const zoneMesh = (z: Zone, geo: THREE.BufferGeometry) => {
+    const mesh = add(z.brush ? brushAttr(geo, z.brush) : z.by ? brushed(geo) : geo, z.mat);
+    if (z.by) followers.push({ mesh, by: z.by });
+    return mesh;
+  };
   const antique = surf && spec.antique;
   const antiqueAs = antique && finish3D({ slug: { current: antique.finish } });
   // a marble print (KitSpec marble): one patch on the body's material, which the hat and a body-finish button share
@@ -1080,6 +1090,8 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       rings.push(ringShadowed(m, prof, top, exit, !!L.closed));
     },
     setFinish(f) {
+      // matched by value, as the finish may arrive as a copy
+      for (const { mesh, by } of followers) mesh.material = by.find(([as]) => as.hex === f.hex && as.metal === f.metal)?.[1] ?? surface;
       if (!wood) {
         // antique keeps the finish's metalness here, so setLight lights it as the finish (paint: no gold shine at
         // night); the shader raises it for the reflections
@@ -1096,6 +1108,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
           surf.uAntique.value = +ant;
           surf.uAMetal.value = antique ? antique.metal : 1;
           surf.uPatina.value = antique ? antique.patina : 0;
+          surf.uSpin.value = b.spin ?? 0;
         }
         return;
       }

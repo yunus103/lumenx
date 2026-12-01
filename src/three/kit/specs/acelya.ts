@@ -8,7 +8,7 @@ import type { KitSpec } from ".";
 const acelya: KitSpec = {
   body: {
     // a vertical pith just outside the front of the bulb: straight streaks on the neck, arcs round the bulb
-    grain: { pith: [1.0, 3.5, 4.2], dir: [0.04, 1, -0.07], ring: 0.2, contrast: 0.2, figure: { wood: "oak", flecks: 1.25, rays: { length: 0.25, width: 0.25 } } },
+    grain: { pith: [1.0, 3.5, 4.2], dir: [0.04, 1, -0.07], ring: 0.2, contrast: 0.2, figure: { wood: "oak", flecks: 1, rays: { length: 0.25, width: 0.25 }, fleckColor: "#d8792b" } },
     profile: [
       [0, 0.06], [1.15, 0.06, 1], [1.36, 0.1], [1.56, 0.17], [1.86, 0.29], [2.14, 0.44], [2.37, 0.64], [2.6, 0.88], [2.8, 1.15],
       [2.97, 1.43], [3.11, 1.72], [3.23, 2.02], [3.32, 2.34], [3.38, 2.67], [3.415, 3.0], [3.43, 3.33], [3.415, 3.65],

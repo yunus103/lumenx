@@ -56,12 +56,15 @@ export interface OpalShell {
 // chrome ball finial on a painted or brass lamp. `rough` overrides the finish's roughness on that zone (a glossy
 // white dome: `beyaz` is satin, 0.5). `brush` (0-1) brushes it as `body.brush` does, on a brushed metal finish only
 // (Sümbül's satin nickel hat). Far copies draw it too, without the brushing.
+// `finish: "body"` with `byFinish` (opt-in): the zone follows the selected finish except for the finishes listed,
+// which give it their own slug (Caph's call button: nickel on the black lamp, `{ siyah: "satine-nikel" }`).
 export interface FixedFinish {
   from: number;
   to: number;
   finish: string;
   rough?: number;
   brush?: number;
+  byFinish?: Record<string, string>;
 }
 
 // Opt-in: clear glass turned from its own profile: the outer surface (r, y in cm, corners as anywhere, bottom-up),
@@ -231,6 +234,9 @@ export interface KitSpec {
     // not paint) and with `antique`. A side view shows fine horizontal streaks, a flat top concentric ones. Not on
     // `fixed` zones or the knurl. The same on the hat (`hat.brush`).
     brush?: number;
+    // Opt-in (0-1, with `brush`): spun flat tops facing up (lids, plates) show the radial highlight of spun metal,
+    // their reflections smeared across the turning lines; on the whole lamp's selected-finish metal (Kuma).
+    spin?: number;
   };
   shade?: ShadeSpec;
   hat?: HatSpec;

@@ -10,7 +10,7 @@ const beliz: KitSpec = {
   body: {
     // oak: a vertical pith far behind the lamp gives straight streaks on the drum and the photo's arches of rings
     // across the front of the rounded shoulder
-    grain: { pith: [0.3, 12, -10], dir: [0.02, 1, 0], ring: 0.12, contrast: 0.9, pores: 3, figure: { wood: "oak", streaks: 0.6, ringPores: 1 } },
+    grain: { pith: [0.3, 12, -10], dir: [0.02, 1, 0], ring: 0.1, contrast: 0.85, pores: 6, figure: { wood: "oak", streaks: 1.2, ringPores: 1 } },
     profile: [
       [0, 0.15], [3.2, 0.15, 1], [3.31, 0.18], [3.375, 0.25], [3.405, 0.35], [3.42, 0.5],
       [3.42, 0.9], [3.42, 1.4], [3.42, 1.9], [3.42, 2.4], [3.42, 2.9], [3.42, 3.4], [3.42, 3.9], [3.42, 4.4],
@@ -50,7 +50,7 @@ const beliz: KitSpec = {
     { type: "hole", y: 2.47, x: -1.19, side: "front", r: 0.09 },
   ],
   // the photos' stain (satin mid-brown oak), not the ceviz calibrated on Defne
-  woodTone: { ceviz: { early: "#9e5b2e", late: "#633013", rough: 0.5, clearcoat: 0.25, coatRough: 0.25, contrast: 1.4 } },
+  woodTone: { ceviz: { early: "#ab663a", late: "#341808", rough: 0.5, clearcoat: 0.25, coatRough: 0.25, contrast: 1.6 } },
   light: { kelvin: 2700, lumen: 350, y: 17.5, dimmer: [0.4, 0.7, 1], body: 0.012, bounce: 200 },
 };
 

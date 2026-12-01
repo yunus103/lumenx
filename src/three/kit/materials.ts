@@ -641,6 +641,7 @@ export interface SurfaceUniforms {
   uAntique: U<number>;
   uAMetal: U<number>;
   uPatina: U<number>;
+  uSpin: U<number>;
 }
 
 // Brushing lines run round the axis: a function of (r, y) only, so they follow the turning on walls, cones and flat
@@ -650,9 +651,9 @@ export interface SurfaceUniforms {
 // A line shifts the reflectance most, roughness and the normal only a little: more of either broke the night LED's
 // broad highlight into rings, and a tilted normal displaces highlights into smears rather than streaks.
 const SURFACE = /* glsl */ `
-  uniform float uBrushOn, uAntique, uAMetal, uPatina;
+  uniform float uBrushOn, uAntique, uAMetal, uPatina, uSpin;
   varying vec3 vKitP, vKitC;
-  varying float vKitB;
+  varying float vKitB, vKitUp;
   float kitLines(vec2 q, vec3 P, float fw, out float lost) {
     float s = 0.;
     lost = 0.;
@@ -678,16 +679,16 @@ const SURFACE = /* glsl */ `
 `;
 
 export function surfaceTreated(m: THREE.MeshPhysicalMaterial): SurfaceUniforms {
-  const u: SurfaceUniforms = { uBrushOn: { value: 0 }, uAntique: { value: 0 }, uAMetal: { value: 1 }, uPatina: { value: 0 } };
+  const u: SurfaceUniforms = { uBrushOn: { value: 0 }, uAntique: { value: 0 }, uAMetal: { value: 1 }, uPatina: { value: 0 }, uSpin: { value: 0 } };
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     prev.call(m, s, r);
     Object.assign(s.uniforms, u);
     s.vertexShader =
-      "attribute float kitBrush;\nvarying vec3 vKitP, vKitC;\nvarying float vKitB;\n" +
+      "attribute float kitBrush;\nvarying vec3 vKitP, vKitC;\nvarying float vKitB, vKitUp;\n" +
       s.vertexShader.replace(
         "#include <project_vertex>",
-        "#include <project_vertex>\nvKitP = transformed * 100.;\nvKitC = (modelViewMatrix * vec4(-transformed.z, 0., transformed.x, 0.)).xyz;\nvKitB = kitBrush;"
+        "#include <project_vertex>\nvKitP = transformed * 100.;\nvKitC = (modelViewMatrix * vec4(-transformed.z, 0., transformed.x, 0.)).xyz;\nvKitB = kitBrush;\nvKitUp = objectNormal.y;"
       );
     s.fragmentShader =
       NOISE +
@@ -719,6 +720,23 @@ export function surfaceTreated(m: THREE.MeshPhysicalMaterial): SurfaceUniforms {
             vec3 kitT = cross(normalize(vKitC + 1e-7), normal);
             normal = normalize(normal + kitT * kitL * .08);
           }
+        `
+        )
+        .replace(
+          "#include <lights_fragment_maps>",
+          /* glsl */ `
+          #include <lights_fragment_maps>
+          #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+          {
+            float kitS = uSpin * kitB * smoothstep(.9, .99, vKitUp);
+            if (kitS > 0.) {
+              vec3 kitR = normalize(cross(normalize(vKitC + 1e-7), geometryNormal));
+              vec3 kitAcc = vec3(0.);
+              for (int i = -4; i <= 4; i++) kitAcc += getIBLRadiance(geometryViewDir, normalize(geometryNormal + kitR * float(i) * .2), material.roughness);
+              radiance = mix(radiance, kitAcc / 9., kitS);
+            }
+          }
+          #endif
         `
         );
   };
@@ -1181,13 +1199,15 @@ export interface Grain {
   // turned from square across the grain, `crisp` (0-1) how sharp they stay once they are finer than a pixel (1:
   // drawn by coverage at full strength, 0: faded out as the default flecks), `width` (cm, 0.024 when left out;
   // wider for broad flakes). `flecks` still sets their paleness. `ringPores` (oak, 0-1): the pores follow the
-  // rings' spring wood (dark dashed ring lines) instead of the streaks.
+  // rings' spring wood (dark dashed ring lines) instead of the streaks. `fleckColor` (oak, opt-in): the flecks' and
+  // rays' own colour (hex, the same on every wood finish) instead of the pale stained wood (1.3 x the earlywood).
   figure?: {
     wood: "oak" | "beech";
     streaks?: number;
     flecks?: number;
     rays?: { length: number; angle?: number; crisp?: number; width?: number };
     ringPores?: number;
+    fleckColor?: string;
   };
   // Opt-in: rays measured by true arc length round the pith, so they show as dashes along the grain. Without it a
   // side-grain blank (pith far off, as `hat.grain`) draws them as ticks across the grain.
@@ -1236,6 +1256,7 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
     },
     uRingPores: { value: grain.figure?.ringPores ?? 0 },
     uMottleEdge: { value: grain.mottle?.edge ?? 0 },
+    uFleck: { value: new THREE.Color(grain.figure?.fleckColor ?? "#ffffff") },
     uSeam: {
       value: new THREE.Vector4(
         THREE.MathUtils.degToRad(grain.seam?.angle ?? 0),
@@ -1248,6 +1269,7 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
   // opt-in parts compiled in only when asked, so the other woods' shader stays as it was
   const edge = !!grain.mottle?.edge;
   const seam = !!grain.seam;
+  const fleck = !!grain.figure?.fleckColor;
   m.userData.uniforms = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
@@ -1255,6 +1277,7 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
     s.fragmentShader =
       (edge ? "#define KIT_MOTTLE_EDGE\nuniform float uMottleEdge;\n" : "") +
       (seam ? "#define KIT_WOOD_SEAM\nuniform vec4 uSeam;\n" : "") +
+      (fleck ? "#define KIT_FLECK_COLOR\nuniform vec3 uFleck;\n" : "") +
       "varying vec3 vLocal;\nuniform vec3 uEarly, uLate, uPith, uGrain;\nuniform float uRing, uRings, uPores, uRelief, uFigure, uStreaks, uFlecks, uRaysAlong;\nuniform vec2 uMottle;\nuniform vec4 uRayLine;\nuniform float uRingPores;\n" +
       NOISE +
       s.fragmentShader
@@ -1327,7 +1350,11 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
                 fl = (1. - smoothstep(.012 * slope, .025 * slope, abs(rn - .5))) * smoothstep(.3, .55, n3(along * .8 * uGrain + radial * .9 + 7.));
                 fl = mix(fl, .06, smoothstep(.015, .05, fw));
               }
-              c = mix(c, uEarly * 1.3, min(fl * .6 * uFlecks, 1.));
+              #ifdef KIT_FLECK_COLOR
+                c = mix(c, uFleck, min(fl * .6 * uFlecks, 1.));
+              #else
+                c = mix(c, uEarly * 1.3, min(fl * .6 * uFlecks, 1.));
+              #endif
               ray = 0.;
             } else {
               pore *= .4;
@@ -1387,7 +1414,7 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
         `
         );
   };
-  m.customProgramCacheKey = () => "wood" + (edge ? "-edge" : "") + (seam ? "-seam" : "");
+  m.customProgramCacheKey = () => "wood" + (edge ? "-edge" : "") + (seam ? "-seam" : "") + (fleck ? "-fleck" : "");
   return m;
 }
 
