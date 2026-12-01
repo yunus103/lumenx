@@ -5,7 +5,7 @@ import type { KitSpec } from ".";
 // the night photo and the dimension photo's own drawing all give Ø170-185, as the label does. A black metal base (a
 // low drum with a rounded foot edge under a cap with a rolled rim), a black tube rising from it into a pale oak stem
 // of the same diameter, and a cream paper accordion shade, both rims a bare zigzag, open at the top over a white
-// holder ring (not modelled). The stem's top and the light holder inside the shade are in no photo.
+// holder ring (not modelled), the ridges standing up past it as spikes. The stem's top and the light holder inside the shade are in no photo.
 const ladin: KitSpec = {
   body: {
     // oak, a straight vertical blank: the pith far behind gives straight streaks down the stem
@@ -26,9 +26,9 @@ const ladin: KitSpec = {
   },
   shade: {
     y: 18.0, h: 10.0, rBottom: 9.0, rTop: 4.2, thickness: 0.08, tape: 0, transmission: 0.026, liner: 0.03,
-    pleats: { count: 28, depth: 2.0, depthTop: 1.0, shadow: 0.6 },
-    // the valleys end higher than the ridges: the bottom rim's V notches, as a negative hem (scallops = pleats, lobes on the valleys)
-    hem: { scallops: 28, drop: -0.55 },
+    // the valleys stop short of the rims: V notches 4.5 mm up into the bottom rim, the ridges standing 8 mm up past
+    // the top rim as spikes round the holder ring (top-view photo)
+    pleats: { count: 28, depth: 2.0, depthTop: 1.0, shadow: 0.6, rim: { bottom: 0.45, top: 0.8 } },
     fabric: "smooth",
     color: "#f6e6b8",
   },

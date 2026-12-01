@@ -28,7 +28,8 @@ const avena: KitSpec = {
   },
   shade: {
     y: 16.3, h: 10.7, rBottom: 9.9, rTop: 4.25, thickness: 0.1, tape: 0, transmission: 0.026, liner: 0.03,
-    pleats: { count: 28, depth: 2.0, depthTop: 1.1, shadow: 0.6 },
+    // V notches 4.5 mm up into the bottom rim, the ridges standing 8 mm up past the top rim (studio and top-view photos)
+    pleats: { count: 28, depth: 2.0, depthTop: 1.1, shadow: 0.6, rim: { bottom: 0.45, top: 0.8 } },
     fabric: "smooth",
     color: "#e9ddbd",
   },

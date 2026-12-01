@@ -160,7 +160,8 @@ def parts(spec: dict) -> list[np.ndarray]:
         if s.get("pleats") and s["tape"] == 0:  # bare pleated rims
             pad = t2
         r_at = lambda y: s["rBottom"] + (s["rTop"] - s["rBottom"]) * (y - s["y"]) / s["h"]  # noqa: E731
-        y0 -= s.get("hem", {}).get("drop", 0)  # a scalloped hem's lowest points (the side view sees them)
+        if not s.get("hem", {}).get("up"):  # a scalloped hem's lowest points (the side view sees them); an upward one's are at y
+            y0 -= s.get("hem", {}).get("drop", 0)
         out.append(np.array([
             [0, y1 + t2], [r_at(y1) + pad, y1 + pad], [r_at(y1 - tape) + pad, y1 - tape], [r_at(y1 - tape) + t2, y1 - tape],
             [r_at(y0 + tape) + t2, y0 + tape], [r_at(y0 + tape) + pad, y0 + tape], [r_at(y0) + pad, y0 - pad], [0, y0 - pad],

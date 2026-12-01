@@ -14,12 +14,16 @@ export type ProfilePoint = [r: number, y: number, corner?: 1];
 // top face, the bottom) morphs from the polygon to a circle across its width, so round parts meet it without a gap:
 // end the range on such a step, or on the axis. `angle` turns the polygon (degrees; 0 puts a flat facing the front).
 // The foot and the LED disc stay round: keep them inside the flats. Details on the faceted part sit on the circle.
+// `blend` (cm): instead, the polygon fades into the circle over that much height beyond `from` and `to` (smoothly,
+// on any run, flat steps included), so a round shoulder grows out of a faceted drum's top edge with no ledge (Avior,
+// Alderamin): start the round run on the drum's top corner.
 export interface Facets {
   n: number;
   across: "corners" | "flats";
   from?: number;
   to?: number;
   angle?: number;
+  blend?: number;
 }
 
 // Opt-in: a smooth white opal band (milky acrylic) under the hat, from `y` up `h` at radius `r`, closed underneath

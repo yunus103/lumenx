@@ -27,7 +27,8 @@ const arven: KitSpec = {
   },
   shade: {
     y: 12.2, h: 9.3, rBottom: 8.8, rTop: 4.0, thickness: 0.1, tape: 0, cap: true, transmission: 0.026, liner: 0.03,
-    pleats: { count: 36, depth: 1.3, depthTop: 0.8, shadow: 0.6 },
+    // V notches 4 mm up into the bottom rim, the ridges standing 6 mm up past the top rim (studio photo, from above)
+    pleats: { count: 36, depth: 1.3, depthTop: 0.8, shadow: 0.6, rim: { bottom: 0.4, top: 0.6 } },
     fabric: "smooth",
     color: "#eee0b8",
     capColor: "#f6f3ec",

@@ -24,12 +24,15 @@ const alderamin: KitSpec = {
       [3.22, 17.3, 1], [3.12, 17.35, 1], [1.0, 17.35, 1], [1.0, 19.0], [0.9, 19.2, 1], [0, 19.2],
     ],
     foot: { r: 3.9, h: 0.5, rBottom: 3.55, round: 0.25 },
-    // angle 8: a flat squarely facing the front camera (azimuth 8), as in every photo
-    facets: { n: 8, across: "flats", from: 0.5, to: 3.75, angle: 8 },
+    // angle 8: a flat squarely facing the front camera (azimuth 8), as in every photo; the ledge and the shoulder's
+    // start stay octagonal, turning round over 6 mm
+    facets: { n: 8, across: "flats", from: 0.5, to: 3.75, angle: 8, blend: 0.6 },
   },
   shade: {
     y: 17.55, h: 8.5, rBottom: 8.35, rTop: 3.6, thickness: 0.05, tape: 0, transmission: 0.02, liner: 0.03,
-    pleats: { count: 28, depth: 1.8, depthTop: 1.0, shadow: 0.6 },
+    // the valleys stop short of the rims: V notches 4.5 mm up into the bottom rim, the ridges standing 7 mm up past
+    // the top one as spikes (magnified photo crops)
+    pleats: { count: 28, depth: 1.8, depthTop: 1.0, shadow: 0.6, rim: { bottom: 0.45, top: 0.7 } },
     fabric: "smooth",
     color: "#D8D3B3",
     optionColor: true,

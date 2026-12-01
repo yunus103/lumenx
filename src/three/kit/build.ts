@@ -108,13 +108,16 @@ function tapePoints(rAt: (y: number) => number, yEdge: number, len: number, t: n
 // count for every column (a hem moves a column's bottom point). Faces are flat across, with each row's normal taken
 // across its own face, so the folds stay sharp. `off` shifts the wall radially (the liner a thickness inside),
 // `inward` turns the faces in. Uneven pleats (`jitter`) come from a fixed hash, the same every build.
+// `up(a)`: an upward hem (ShadeSpec hem.up), how far (cm) the bottom edge rises at angle a; each face is then split
+// into columns so the edge curves across it. `pleats.rim` and `up` cut each column short along its own line.
 function pleatedWall(
   rowsAt: (a: number) => THREE.Vector2[],
   p: NonNullable<ShadeSpec["pleats"]>,
   off: number,
   inward: boolean,
   y0: number,
-  h: number
+  h: number,
+  up?: (a: number) => number
 ) {
   const n = p.count;
   const j = p.jitter ?? 0;
@@ -143,6 +146,27 @@ function pleatedWall(
     })
   );
   const R = base.length;
+  const C2 = cols.length;
+  // the columns drawn: each face (f, from column f to f + 1) split into `sub`, `t` across it, points on the flat face
+  const sub = up ? 8 : 1;
+  const lines: { a: number; valley: number; f: number; t: number; P: THREE.Vector3[] }[] = [];
+  for (let f = 0; f < C2; f++) {
+    const g = (f + 1) % C2;
+    const a1 = f + 1 < C2 ? cols[g].a : cols[0].a + 2 * Math.PI;
+    for (let q = 0; q < sub; q++) {
+      const t = q / sub;
+      const P = q === 0 ? grid[f] : grid[f].map((v, i) => v.clone().lerp(grid[g][i], t));
+      lines.push({ a: cols[f].a + (a1 - cols[f].a) * t, valley: cols[f].valley + (cols[g].valley - cols[f].valley) * t, f, t, P });
+    }
+  }
+  if (p.rim || up)
+    for (const l of lines) {
+      const v = Math.min(1, Math.max(0, l.valley));
+      const lo = (p.rim?.bottom ?? 0) * v + (up ? up(l.a) : 0);
+      const hi = (p.rim?.top ?? 0) * v;
+      if (lo > 0 || hi > 0) l.P = cutShort(l.P, lo * CM, hi * CM);
+    }
+  const L = lines.length;
   const pos: number[] = [];
   const nor: number[] = [];
   const uv: number[] = [];
@@ -152,12 +176,14 @@ function pleatedWall(
   // `ribs` (ShadeSpec pleats): each point's distance (cm) across its face from the fold the ribs lie on
   const rib: number[] = [];
   const onRib = (valley: number) => (valley > 0) === (p.ribs?.at === "valleys");
-  for (let c = 0; c < cols.length; c++) {
-    const A = grid[c];
-    const B = grid[(c + 1) % cols.length];
-    const uA = cols[c].a / (2 * Math.PI);
-    const uB = c + 1 < cols.length ? cols[c + 1].a / (2 * Math.PI) : 1 + cols[0].a / (2 * Math.PI);
-    const mid = (cols[c].a + (c + 1 < cols.length ? cols[c + 1].a : cols[0].a + 2 * Math.PI)) / 2;
+  for (let c = 0; c < L; c++) {
+    const lA = lines[c];
+    const lB = lines[(c + 1) % L];
+    const A = lA.P;
+    const B = lB.P;
+    const uA = lA.a / (2 * Math.PI);
+    const uB = c + 1 < L ? lB.a / (2 * Math.PI) : 1 + lB.a / (2 * Math.PI);
+    const mid = (lA.a + (c + 1 < L ? lB.a : lB.a + 2 * Math.PI)) / 2;
     const out = new THREE.Vector3(Math.sin(mid), 0, Math.cos(mid));
     const normals = A.map((_, i) => {
       const lo = Math.max(i - 1, 0);
@@ -167,23 +193,30 @@ function pleatedWall(
       if ((nrm.dot(out) < 0) !== inward) nrm.negate();
       return nrm;
     });
-    const kA = 1 - shadow * Math.min(1, cols[c].valley);
-    const kB = 1 - shadow * Math.min(1, cols[(c + 1) % cols.length].valley);
-    const vert = (P: THREE.Vector3, nrm: THREE.Vector3, u: number, i: number) => {
-      if (shadow) col.push(...Array<number>(3).fill(u === uA ? kA : kB));
-      if (p.ribs) rib.push(onRib(u === uA ? cols[c].valley : cols[(c + 1) % cols.length].valley) ? 0 : A[i].distanceTo(B[i]) / CM);
+    const kA = 1 - shadow * Math.min(1, lA.valley);
+    const kB = 1 - shadow * Math.min(1, lB.valley);
+    // this face's fold the ribs lie on: its first column or its last
+    const f = lA.f;
+    const ribAtStart = onRib(cols[f].valley);
+    const tB = lB.f === f ? lB.t : 1;
+    const vert = (P: THREE.Vector3, nrm: THREE.Vector3, atB: boolean, i: number) => {
+      if (shadow) col.push(...Array<number>(3).fill(atB ? kB : kA));
+      if (p.ribs) {
+        const t = atB ? tB : lA.t;
+        rib.push((ribAtStart ? t : 1 - t) * grid[f][i].distanceTo(grid[(f + 1) % C2][i]) / CM);
+      }
       pos.push(P.x, P.y, P.z);
       nor.push(nrm.x, nrm.y, nrm.z);
-      uv.push(u, (P.y - y0 * CM) / (h * CM));
+      uv.push(atB ? uB : uA, (P.y - y0 * CM) / (h * CM));
     };
     for (let i = 0; i < R - 1; i++) {
       // front faces wind counter-clockwise seen from the side the normal points to
       const flip = B[i].clone().sub(A[i]).cross(B[i + 1].clone().sub(A[i])).dot(normals[i]) < 0;
-      const quad: [THREE.Vector3, THREE.Vector3, number, number][] = [
-        [A[i], normals[i], uA, i],
-        [B[i], normals[i], uB, i],
-        [B[i + 1], normals[i + 1], uB, i + 1],
-        [A[i + 1], normals[i + 1], uA, i + 1],
+      const quad: [THREE.Vector3, THREE.Vector3, boolean, number][] = [
+        [A[i], normals[i], false, i],
+        [B[i], normals[i], true, i],
+        [B[i + 1], normals[i + 1], true, i + 1],
+        [A[i + 1], normals[i + 1], false, i + 1],
       ];
       const order = flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
       for (const o of order) vert(quad[o][0], quad[o][1], quad[o][2], quad[o][3]);
@@ -196,6 +229,27 @@ function pleatedWall(
   if (shadow) g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   if (p.ribs) g.setAttribute("kitRib", new THREE.Float32BufferAttribute(rib, 1));
   return g;
+}
+
+// A pleat column (points rising from the bottom rim) cut `lo` above its bottom and `hi` below its top (metres, in
+// height), its points spread along what is left as they were along the whole
+function cutShort(P: THREE.Vector3[], lo: number, hi: number) {
+  const len = [0];
+  for (let i = 1; i < P.length; i++) len.push(len[i - 1] + P[i].distanceTo(P[i - 1]));
+  const sAt = (y: number) => {
+    for (let i = 0; i < P.length - 1; i++)
+      if (y <= P[i + 1].y) return len[i] + (len[i + 1] - len[i]) * Math.max(0, (y - P[i].y) / (P[i + 1].y - P[i].y || 1));
+    return len[P.length - 1];
+  };
+  const at = (s: number) => {
+    let i = 0;
+    while (i < P.length - 2 && len[i + 1] < s) i++;
+    return P[i].clone().lerp(P[i + 1], (s - len[i]) / (len[i + 1] - len[i] || 1));
+  };
+  const s0 = sAt(P[0].y + lo);
+  const s1 = sAt(P[P.length - 1].y - hi);
+  const total = len[P.length - 1];
+  return P.map((_, i) => at(s0 + (len[i] / total) * (s1 - s0)));
 }
 
 // A plain cone wall with a scalloped hem (ShadeSpec hem, no pleats): `n` columns round the axis, each running up the
@@ -345,16 +399,14 @@ function hemLobe(hem: NonNullable<ShadeSpec["hem"]>, a: number) {
 const lathe = (pts: THREE.Vector2[], seg = 160) => new THREE.LatheGeometry(pts, seg);
 const turned = (runs: THREE.Vector2[][], seg: number) => (runs.length === 1 ? lathe(runs[0], seg) : mergeGeometries(runs.map((run) => lathe(run, seg))));
 
-// One run turned as an N-sided polygon (see Facets): `a`, `b` are how far its start and end are the polygon rather
-// than the circle, blended along the run. Normals are flat across each side and smooth along the profile.
-function facetedRun(run: THREE.Vector2[], a: number, b: number, seg: number, f: Facets) {
+// One run turned as an N-sided polygon (see Facets): `sv[i]` is how far point i is the polygon rather than the
+// circle. Normals are flat across each side and smooth along the profile.
+function facetedRun(run: THREE.Vector2[], sv: number[], seg: number, f: Facets) {
   const half = Math.PI / f.n;
   const toCorner = f.across === "flats" ? 1 / Math.cos(half) : 1;
   // a side is flat whatever its subdivision; a blend towards the circle needs the circle's
-  const m = a === 1 && b === 1 ? 1 : Math.ceil(seg / f.n);
+  const m = sv.every((v) => v === 1) ? 1 : Math.ceil(seg / f.n);
   const P = run.length;
-  const len = [0];
-  for (let i = 1; i < P; i++) len.push(len[i - 1] + run[i].distanceTo(run[i - 1]));
   // the profile normal as LatheGeometry takes it: across the neighbours
   const pn = run.map((_, i) => {
     const d = run[Math.min(i + 1, P - 1)].clone().sub(run[Math.max(i - 1, 0)]);
@@ -374,7 +426,7 @@ function facetedRun(run: THREE.Vector2[], a: number, b: number, seg: number, f: 
       const cx = ((1 - t) * Math.sin(th - half) + t * Math.sin(th + half)) * toCorner;
       const cz = ((1 - t) * Math.cos(th - half) + t * Math.cos(th + half)) * toCorner;
       for (let i = 0; i < P; i++) {
-        const s = a + (b - a) * (len[i] / len[P - 1]);
+        const s = sv[i];
         const r = run[i].x;
         pos.push(r * (s * cx + (1 - s) * Math.sin(phi)), run[i].y, r * (s * cz + (1 - s) * Math.cos(phi)));
         const hx = s * Math.sin(th) + (1 - s) * Math.sin(phi);
@@ -410,12 +462,25 @@ function shaped(runs: THREE.Vector2[][], seg: number, f?: Facets) {
   if (!f) return turned(runs, seg);
   const lo = ((f.from ?? -Infinity) - 1e-4) * CM;
   const hi = ((f.to ?? Infinity) + 1e-4) * CM;
+  if (f.blend !== undefined) {
+    // each point by its height: the polygon inside the range, fading smoothly to the circle over `blend` beyond it
+    const fade = (y: number) => 1 - THREE.MathUtils.smoothstep(Math.max(lo - y, y - hi, 0), 0, f.blend! * CM);
+    return mergeGeometries(
+      runs.map((run) => {
+        const sv = run.map((p) => fade(p.y));
+        return sv.some((v) => v > 0) ? facetedRun(run, sv, seg, f) : lathe(run, seg);
+      })
+    );
+  }
   const flat = runs.map((run) => run.every((p) => Math.abs(p.y - run[0].y) < 1e-9));
   const inside = runs.map((run, i) => !flat[i] && run.every((p) => p.y >= lo && p.y <= hi));
   return mergeGeometries(
     runs.map((run, i) => {
       const [a, b] = inside[i] ? [1, 1] : flat[i] ? [+!!inside[i - 1], +!!inside[i + 1]] : [0, 0];
-      return a || b ? facetedRun(run, a, b, seg, f) : lathe(run, seg);
+      if (!a && !b) return lathe(run, seg);
+      const len = [0];
+      for (let k = 1; k < run.length; k++) len.push(len[k - 1] + run[k].distanceTo(run[k - 1]));
+      return facetedRun(run, len.map((l) => a + (b - a) * (l / len[run.length - 1])), seg, f);
     })
   );
 }
@@ -745,8 +810,10 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     const pleats = far ? undefined : s.pleats;
     const smooth = s.fabric === "smooth";
     const facing = pleats ? PLEAT_FACING : undefined;
-    // a scalloped hem (cone walls, plain or pleated); far copies keep the straight rim
-    const hem = far || s.profile ? undefined : s.hem;
+    // a scalloped hem (cone walls, plain or pleated; an upward one on a pleated profile too); far copies keep the
+    // straight rim
+    const hem = far || (s.profile && !(s.hem?.up && pleats)) ? undefined : s.hem;
+    const hemUp = hem?.up ? (a: number) => hem.drop * hemLobe(hem, a) : undefined;
     const outer = s.opal
       ? opalMaterial(s.transmission)
       : s.weave
@@ -782,8 +849,8 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     if (s.profile && pleats) {
       // pleated over the profile, wall and liner as on the cone (a few dozen rows: the faces are flat across)
       const rows = profileRuns(s.profile, 48).flat().filter((q, i, a) => i === 0 || q.distanceTo(a[i - 1]) > 1e-6);
-      add(pleatedWall(() => rows, pleats, t2 * CM, false, y0, s.h), outer);
-      add(pleatedWall(() => rows, pleats, -t2 * CM, true, y0, s.h), inner, false);
+      add(pleatedWall(() => rows, pleats, t2 * CM, false, y0, s.h, hemUp), outer);
+      add(pleatedWall(() => rows, pleats, -t2 * CM, true, y0, s.h, hemUp), inner, false);
     } else if (s.profile) {
       // one turned surface: the outer material on its front faces, the liner on its back faces (their normals point
       // out, so the liner takes its glow as an outer face does)
@@ -793,12 +860,12 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       add(shell, inner, false);
     } else if (pleats) {
       // ridges on the wall line, as the plain wall's faces are; the hem lowers each column's bottom point along it
-      const yb = (a: number) => (hem ? y0 - hem.drop * hemLobe(hem, a) : y0);
+      const yb = (a: number) => (hem && !hem.up ? y0 - hem.drop * hemLobe(hem, a) : y0);
       const rows = (a: number) => [v2(rAt(yb(a)), yb(a)), v2(s.rTop, y1)];
-      add(pleatedWall(rows, pleats, t2 * CM, false, y0, s.h), outer);
-      add(pleatedWall(rows, pleats, -t2 * CM, true, y0, s.h), inner, false);
+      add(pleatedWall(rows, pleats, t2 * CM, false, y0, s.h, hemUp), outer);
+      add(pleatedWall(rows, pleats, -t2 * CM, true, y0, s.h, hemUp), inner, false);
     } else if (hem) {
-      const yb = (a: number) => y0 - hem.drop * hemLobe(hem, a);
+      const yb = (a: number) => y0 + (hem.up ? 1 : -1) * hem.drop * hemLobe(hem, a);
       add(hemmedCone(rAt, yb, y0, s.h, t2, false), outer);
       add(hemmedCone(rAt, yb, y0, s.h, -t2, true), inner, false);
     } else {
@@ -837,11 +904,12 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     }
     if (s.cord && !s.opal && (!s.profile || rimmed) && !far) {
       const c = s.cord;
-      const gimp = c.style === "gimp";
+      // a scroll gimp is the gimp's band with its own tile
+      const gimp = c.style === "gimp" || c.style === "scroll";
       const band = gimp || c.style === "binding";
       const cw = c.width ?? 1;
       const velvet = c.fabric === "velvet";
-      const cordMat = fabricMaterial({ color: c.color, transmission: s.transmission * 0.3, ...(gimp ? gimpSet(1) : {}), ...(velvet ? { smooth: true } : {}) });
+      const cordMat = fabricMaterial({ color: c.color, transmission: s.transmission * 0.3, ...(gimp ? gimpSet(1, c.style === "scroll" ? "scroll" : "gimp") : {}), ...(velvet ? { smooth: true } : {}) });
       if (velvet) {
         // velvet's pile: a soft sheen at grazing angles in its own colour and almost no white gloss, which greyed the
         // dark colours by day
@@ -852,7 +920,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
         cordMat.specularIntensity = 0.1;
       }
       fabrics.push(cordMat);
-      const hemAt = (a: number) => (hem ? y0 - hem.drop * hemLobe(hem, a) : ya);
+      const hemAt = (a: number) => (hem ? (hem.up ? ya : y0) + (hem.up ? 1 : -1) * hem.drop * hemLobe(hem, a) : ya);
       const loop = (yAt: (a: number) => number) =>
         Array.from({ length: 240 }, (_, i) => {
           const a = (i / 240) * 2 * Math.PI;
@@ -891,8 +959,10 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       const capT = s.thickness;
       // a ring's `recess` sinks the cap below the band's top edge (the band's top as the ring block sets it)
       const recess = s.ring?.recess && !s.opal ? s.ring.recess : 0;
-      const cy = recess ? y1 + (s.tape === 0 && pleats ? t2 : (s.tapeRoll ?? s.thickness / 2 + 0.08)) - recess - capT / 2 : y1;
-      const capR = recess ? rAt(cy) - 0.05 : s.rTop - 0.05;
+      // top spikes (pleats.rim.top): the cap sits down at the valleys' cut edge, inside the valleys
+      const spikes = !recess && pleats?.rim?.top ? pleats.rim.top : 0;
+      const cy = recess ? y1 + (s.tape === 0 && pleats ? t2 : (s.tapeRoll ?? s.thickness / 2 + 0.08)) - recess - capT / 2 : y1 - spikes;
+      const capR = recess ? rAt(cy) - 0.05 : spikes ? rAt(cy) - (pleats!.depthTop ?? (pleats!.depth * s.rTop) / s.rBottom) - t2 : s.rTop - 0.05;
       const capGeo = lathe([v2(0, cy - capT / 2), v2(capR, cy - capT / 2), v2(capR, cy + capT / 2), v2(0, cy + capT / 2)], far ? 24 : 120);
       const cap = s.opal
         ? opalMaterial(s.transmission * 1.6)

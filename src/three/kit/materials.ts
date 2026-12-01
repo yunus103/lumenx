@@ -54,29 +54,67 @@ export function linenSet(repeat: [number, number]): LinenSet {
 
 // A flat herringbone (gimp) braid's tile (ShadeSpec cord style "gimp"): u along the braid, four strand pitches; v
 // across it. Two rows of slanted oval strands meet at the middle in chevrons; the grooves between them are darker.
-let gimpBase: { map: THREE.DataTexture; normalMap: THREE.DataTexture } | null = null;
-export function gimpSet(repeat: number) {
-  if (!gimpBase) {
-    const W = 256;
-    const H = 128;
-    const ht = new Float32Array(W * H);
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++) {
-        const v = (y + 0.5) / H;
-        const w = v < 0.5 ? v * 2 : (v - 0.5) * 2;
-        const f = (((x + 0.5) / W) * 4 + (v < 0.5 ? 1 - w : w) * 1.3) % 1;
-        ht[y * W + x] = Math.pow(Math.sin(Math.PI * f), 0.7) * Math.pow(Math.sin(Math.PI * w), 0.4);
+// `scroll` (style "scroll"): a looped scroll gimp's tile instead, two rows of six round loops each, a strand rolling
+// along each row (a prolate trochoid) crossing over itself, the lower row half a loop on from the upper; the gaps
+// between the loops near black, as on Lilia's photo.
+const gimpBase: Partial<Record<"gimp" | "scroll", { map: THREE.DataTexture; normalMap: THREE.DataTexture }>> = {};
+const W_GIMP = 256;
+const H_GIMP = 128;
+
+function gimpHeight() {
+  const ht = new Float32Array(W_GIMP * H_GIMP);
+  for (let y = 0; y < H_GIMP; y++)
+    for (let x = 0; x < W_GIMP; x++) {
+      const v = (y + 0.5) / H_GIMP;
+      const w = v < 0.5 ? v * 2 : (v - 0.5) * 2;
+      const f = (((x + 0.5) / W_GIMP) * 4 + (v < 0.5 ? 1 - w : w) * 1.3) % 1;
+      ht[y * W_GIMP + x] = Math.pow(Math.sin(Math.PI * f), 0.7) * Math.pow(Math.sin(Math.PI * w), 0.4);
+    }
+  return ht;
+}
+
+function scrollHeight() {
+  // in band widths: the tile is 1.3 long (as the band's uv: a tile per 1.3 widths) and 1 across
+  const ht = new Float32Array(W_GIMP * H_GIMP);
+  const [len, pitch, b, a, rs] = [1.3, 1.3 / 6, 0.1, 0.15, 0.06];
+  const [sx, sy] = [W_GIMP / len, H_GIMP];
+  for (const [yc, flip, shift] of [[0.28, 1, 0], [0.72, -1, 0.5]]) {
+    const steps = 6 * 128;
+    for (let k = 0; k <= steps; k++) {
+      const t = (k / 128 - 1) * 2 * Math.PI;
+      const cx = pitch * (t / (2 * Math.PI) + shift) - b * Math.sin(t);
+      const cy = yc + flip * a * Math.cos(t);
+      // stamp the strand's round section: its height falls off with the distance from the curve
+      for (let y = Math.floor((cy - rs) * sy); y <= Math.ceil((cy + rs) * sy); y++) {
+        if (y < 0 || y >= H_GIMP) continue;
+        for (let x = Math.floor((cx - rs) * sx); x <= Math.ceil((cx + rs) * sx); x++) {
+          const d = Math.hypot((x + 0.5) / sx - cx, (y + 0.5) / sy - cy) / rs;
+          if (d >= 1) continue;
+          const i = y * W_GIMP + (((x % W_GIMP) + W_GIMP) % W_GIMP);
+          // where a loop crosses itself the rising pass lies over the falling one
+          ht[i] = Math.max(ht[i], Math.sqrt(1 - d * d) * (0.82 + 0.18 * Math.sin(t)));
+        }
       }
+    }
+  }
+  return ht;
+}
+
+export function gimpSet(repeat: number, style: "gimp" | "scroll" = "gimp") {
+  if (!gimpBase[style]) {
+    const [W, H] = [W_GIMP, H_GIMP];
+    const ht = style === "scroll" ? scrollHeight() : gimpHeight();
     const col = new Uint8Array(W * H * 4);
     const nor = new Uint8Array(W * H * 4);
     const at = (x: number, y: number) => ht[Math.min(H - 1, Math.max(0, y)) * W + ((x + W) % W)];
     for (let y = 0; y < H; y++)
       for (let x = 0; x < W; x++) {
         const i = (y * W + x) * 4;
-        const c = Math.round(255 * (0.5 + 0.5 * at(x, y)));
+        const c = Math.round(255 * (style === "scroll" ? 0.12 + 0.88 * at(x, y) : 0.5 + 0.5 * at(x, y)));
         col.set([c, c, c, 255], i);
-        const dx = (at(x + 1, y) - at(x - 1, y)) * 2.5;
-        const dy = (at(x, y + 1) - at(x, y - 1)) * 2.5;
+        // the scroll's round strands in stronger relief
+        const dx = (at(x + 1, y) - at(x - 1, y)) * (style === "scroll" ? 4 : 2.5);
+        const dy = (at(x, y + 1) - at(x, y - 1)) * (style === "scroll" ? 4 : 2.5);
         const l = Math.hypot(dx, dy, 1);
         nor.set([Math.round(127.5 * (1 - dx / l)), Math.round(127.5 * (1 - dy / l)), Math.round(127.5 * (1 + 1 / l)), 255], i);
       }
@@ -91,9 +129,10 @@ export function gimpSet(repeat: number) {
       t.needsUpdate = true;
       return t;
     };
-    gimpBase = { map: tex(col, true), normalMap: tex(nor, false) };
+    gimpBase[style] = { map: tex(col, true), normalMap: tex(nor, false) };
   }
-  const [map, normalMap] = [gimpBase.map, gimpBase.normalMap].map((b) => {
+  const set = gimpBase[style]!;
+  const [map, normalMap] = [set.map, set.normalMap].map((b) => {
     const t = b.clone();
     t.repeat.set(repeat, 1);
     t.needsUpdate = true;
@@ -313,6 +352,9 @@ export interface ShadeSpec {
   // `ribs`: a dark line along every ridge (`at: "valleys"`: every valley), a wire rib inside the fabric (Bagonvil's
   // lantern): `width` cm wide, `day` (0-1) how much it darkens the fabric by day, `night` (0-1) how much of the glow
   // it blocks (dark lines against the lit fabric)
+  // `rim`: paper pleats whose valleys stop short of the rims (cm, in height): `bottom` cuts V notches up into the
+  // bottom rim between the ridges' points, `top` lowers the valleys under the top rim so the ridges stand up past it
+  // as spikes (Alderamin, Avena, Ladin, Arven, Avior); straight cuts across each face, the ridges keep the full height
   pleats?: {
     count: number;
     depth: number;
@@ -320,6 +362,7 @@ export interface ShadeSpec {
     jitter?: number;
     shadow?: number;
     ribs?: { width: number; day: number; night: number; at?: "ridges" | "valleys" };
+    rim?: { bottom?: number; top?: number };
   };
   // Opt-in: the wall's (and liner's) fabric colour by day, a hex (Defne's linen #eee4cc when left out)
   color?: string;
@@ -339,15 +382,19 @@ export interface ShadeSpec {
   // Opt-in: a scalloped bottom hem, `scallops` arcs round the rim hanging `drop` cm below `y` at their middles (the
   // points between them at `y`), cone shades, plain or pleated (Levan, Dalia)
   // `round` (0-1): the points between the arcs rounded off instead of sharp cusps (Levan ~0.3)
-  hem?: { scallops: number; drop: number; round?: number };
+  // `up`: the arcs rise `drop` cm above `y` between the points instead, the points lowest (a fabric edge drawn up
+  // between a lantern's ribs: Bagonvil); also on a pleated `profile`, where the points fall on the ridges when
+  // `scallops` = `count`
+  hem?: { scallops: number; drop: number; round?: number; up?: boolean };
   // Opt-in: a braided cord of three twisted strands, `r` cm thick overall, along the bottom edge (the hem's curve when
   // there is one) and with `top` round the top rim too; replaces the tape on those rims (Levan)
   // `style: "gimp"`: a flat herringbone braid instead, a band `width` cm wide lying on the wall over the edge, `r` cm
   // thick at its middle (Levan, Lilia). `style: "binding"`: a plump smooth band folded over the edge, `width` cm
   // showing on each face, the fold `r` cm thick (Dalia's velvet). `bottom: false` leaves the bottom rim to the tape
   // (a cord on the top rim only: Bagonvil). `fabric: "velvet"`: the cord dyed through, its sheen in its own colour
-  // (the default linen's near-white sheen turns dark cords grey or mauve by day)
-  cord?: { r: number; color: string; top?: boolean; bottom?: boolean; style?: "gimp" | "binding"; width?: number; fabric?: "velvet" };
+  // (the default linen's near-white sheen turns dark cords grey or mauve by day). `style: "scroll"`: a looped scroll
+  // gimp, the gimp's band drawn as two rows of chunky round loops rolling along it (Lilia)
+  cord?: { r: number; color: string; top?: boolean; bottom?: boolean; style?: "gimp" | "scroll" | "binding"; width?: number; fabric?: "velvet" };
   // Opt-in: `"smooth"` fine fabric with no visible weave (chiffon, satin: Siena, Ülger, Levan) on the wall, liner,
   // tape and cap, a little silkier than linen; the colours keep the linen's mean brightness
   fabric?: "smooth";

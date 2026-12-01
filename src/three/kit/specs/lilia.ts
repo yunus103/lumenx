@@ -6,7 +6,7 @@ import type { KitSpec } from ".";
 // The body: a glazed porcelain drum, slightly tapered (Ø110 at the foot, Ø99 under the shoulder), rounding over into
 // a low domed top, on a thin black foot, painted with a navy harlequin (three rows of ten diamonds) up to the
 // shoulder. A brass collar, a flared skirt under a short neck, carries a cone shade of crisp
-// cream knife pleats edged top and bottom with a wide navy gimp braid. The light module inside is hidden, sized as Levan's.
+// cream knife pleats edged top and bottom with a wide navy looped scroll gimp. The light module inside is hidden, sized as Levan's.
 const lilia: KitSpec = {
   body: {
     profile: [
@@ -40,7 +40,7 @@ const lilia: KitSpec = {
   shade: {
     y: 13.35, h: 16.45, rBottom: 12.3, rTop: 5.8, thickness: 0.1, tape: 0.5, transmission: 0.018, liner: 0.03,
     pleats: { count: 48, depth: 0.5, jitter: 0.1 },
-    cord: { r: 0.22, color: "#0a1258", top: true, style: "gimp", width: 1.7, fabric: "velvet" },
+    cord: { r: 0.22, color: "#0a1258", top: true, style: "scroll", width: 1.7, fabric: "velvet" },
     fabric: "smooth",
     color: "#f2ede0",
   },

@@ -29,6 +29,8 @@ const bagonvil: KitSpec = {
     profileTapes: true,
     // the wire ribs show as thin dark lines on the ridges, faint by day, dark against the glow
     pleats: { count: 15, depth: 0.5, depthTop: 0.35, shadow: 0.25, ribs: { width: 0.25, day: 0.4, night: 0.85 } },
+    // the fabric's bottom edge drawn up in arcs 2 cm high between the ribs, the rib ends lowest (night photo, photo 2)
+    hem: { scallops: 15, drop: 2.0, up: true },
     // the braid on the top rim only
     cord: { r: 0.18, color: "#d2c8b6", top: true, bottom: false, style: "gimp", width: 1.0 },
     fabric: "smooth",
