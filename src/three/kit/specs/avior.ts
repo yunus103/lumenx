@@ -35,6 +35,7 @@ const avior: KitSpec = {
     optionColor: true,
   },
   light: { kelvin: 2700, lumen: 550, y: 13.5, dimmer: [0.4, 0.7, 1], body: 0.012, bounce: 200 },
+  reflections: 3,
 };
 
 export default avior;

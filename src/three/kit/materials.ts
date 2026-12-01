@@ -334,7 +334,10 @@ export interface ShadeSpec {
   // Opt-in `irregular`: a hand-made weave of uneven paper or raffia ribbons (Lila) instead of the perfect grid, each
   // 0-1: `jitter` each ribbon's own width and place (spacing), `wave` how much each meanders and swells along its
   // length, `fray` ragged edges and stronger fibre streaks along it.
-  weave?: { pitch: number; open: number; color: string; irregular?: { jitter?: number; wave?: number; fray?: number } };
+  // Opt-in `night`: the glow's own weave, for thin paper ribbons whose translucent edges glow with the holes (Lila):
+  // `open` the hole's share of the pitch in the glow (the day's `open` when left out), `ribbon` the light a ribbon lets
+  // through against a hole (0.6 when left out). The mean glow stays the shade's `transmission`.
+  weave?: { pitch: number; open: number; color: string; irregular?: { jitter?: number; wave?: number; fray?: number }; night?: WeaveNight };
   // Opt-in: smooth white opal (milky acrylic) instead of linen: no weave, no tape, glossy; the same glow
   opal?: boolean;
   // Opt-in, with `opal`: the wall turned from this profile (r, y in cm; a bell closed at the top) instead of the cone,
@@ -342,8 +345,10 @@ export interface ShadeSpec {
   // opening it leaves by; `cap` and `tape` are unused, `topButton` sits on the profile's top.
   profile?: ProfilePoint[];
   // Opt-in, with `opal`: alabaster instead of plain opal (Carina): soft clouds `scale` cm across, faint grey-beige by
-  // day, and at night denser, paler patches and darker streaks in the glow; `strength` (0-1) scales both
-  alabaster?: { scale: number; strength: number };
+  // day, and at night denser, paler patches and darker streaks in the glow; `strength` (0-1) scales both. Opt-in
+  // `tint`: in sparse upright streaks the dense patches glow this colour instead of paler (rust clouds: Sera), faint
+  // by day.
+  alabaster?: { scale: number; strength: number; tint?: string };
   // Opt-in: an accordion-pleated wall (Siena, Alderamin, Avena): `count` sharp vertical pleats, the ridges on the cone
   // (or the `profile`, which then needs no `opal`) and the valleys `depth` cm further in at the bottom rim, the depth
   // shrinking with the radius up the wall (`depthTop` sets the top rim's instead, linear between). Flat faces with
@@ -535,7 +540,9 @@ export function ringShadowed(m: THREE.Material, prof: THREE.Vector2[], top: numb
 // MSAA resolves before exposure and the knee, so where a surface many times brighter than white meets a dark room, a
 // pixel it barely touches still comes out white, and a nearly upright edge shows in steps at any sample count. Limited
 // to about white before the resolve, the edge can grade. Hue is kept; the knee would flatten this light anyway.
-export function brightnessLimited<M extends THREE.Material>(m: M) {
+// `neutral` (0-1): how much of the environment reflection's colour is taken out, towards its luminance. The lamp-lit
+// room turned chrome and nickel copper; the eye (and a camera's white balance) still sees them silver.
+export function brightnessLimited<M extends THREE.Material>(m: M, neutral?: { value: number }) {
   const limit = { value: 1 };
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
@@ -547,9 +554,18 @@ export function brightnessLimited<M extends THREE.Material>(m: M) {
         "#include <opaque_fragment>",
         "outgoingLight *= min(1., uLimit / max(max(outgoingLight.r, max(outgoingLight.g, outgoingLight.b)), 1e-4));\n#include <opaque_fragment>"
       );
+    if (neutral) {
+      s.uniforms.uNeutral = neutral;
+      s.fragmentShader =
+        "uniform float uNeutral;\n" +
+        s.fragmentShader.replace(
+          "#include <lights_fragment_maps>",
+          "#include <lights_fragment_maps>\n#if defined( RE_IndirectSpecular )\nradiance = mix(radiance, vec3(dot(radiance, vec3(0.2126, 0.7152, 0.0722))), uNeutral);\n#endif"
+        );
+    }
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + "-limited";
+  m.customProgramCacheKey = () => key + (neutral ? "-limited-neutral" : "-limited");
   return limit;
 }
 
@@ -988,12 +1004,20 @@ const STONE = /* glsl */ `
         vec3 o = vec3(.37, .61, .19) * float(k), Qk = Q / cs + o;
         vec3 j = floor(Qk), cc = j + .3 + .4 * vec3(kgh(j + 1.3), kgh(j + 21.7), kgh(j + 43.1));
         j += float(k) * 57.;
-        float s2 = kgh(j + 5.9), pr = uPits.x * mix(.25, 1., s2 * s2 * s2);
-        float pq = length(Qk - cc) * cs * (1. + .5 * gn(Q / (uPits.x * .7) + j) + .25 * gn(Q / (uPits.x * .25) + j + 3.));
+        float s2 = kgh(j + 5.9), pr = uPits.x * mix(.2, 1.2, s2 * s2 * s2);
+        // each pit its own tilt and width, its outline warped and ragged at two scales: irregular cavities, not drops
+        vec3 d = Qk - cc;
+        float ta = (kgh(j + 31.3) - .5) * 1.4, ct = cos(ta), st = sin(ta);
+        d.xy = mat2(ct, -st, st, ct) * d.xy;
+        d.x *= .75 + .5 * kgh(j + 47.1);
+        vec3 wq = Q / (uPits.x * .9) + j;
+        float pq = length(d) * cs * (1. + .45 * gn(wq + .6 * gn(wq * .5 + 9.)) + .35 * gn(wq * 4. + 3.));
         float pit = step(kgh(j + 13.9), uPits.z) * (1. - smoothstep(pr - px * .5, pr + px * .5, pq)) * (1. - smoothstep(pr, pr * 3., px));
-        // a cavity lit from above: its upper part in the lip's shadow, the lower wall catching some light
-        float lip = mix(.6, 1., smoothstep(-.7, .5, (Qk.y - cc.y) * cs / pr));
-        kitPit = max(kitPit, pit * uPits.w * lip);
+        // a cavity lit from above: its upper part in the lip's shadow, the lower wall catching some light; deeper towards
+        // its core, and each pit its own depth
+        float lip = mix(.5, 1., smoothstep(-.7, .5, (Qk.y - cc.y) * cs / pr));
+        float core = mix(.8, 1., smoothstep(pr, pr * .4, pq)) * mix(.7, 1., kgh(j + 71.3));
+        kitPit = max(kitPit, pit * uPits.w * lip * core);
       }
       pore = max(pore, kitPit);
     #endif
@@ -1151,8 +1175,9 @@ const ALABASTER = /* glsl */ `
   }
 `;
 
-export function alabastered(m: FabricMaterial, scale: number, strength: number) {
-  const u = { uAlScale: { value: scale }, uAlStrength: { value: strength } };
+export function alabastered(m: FabricMaterial, scale: number, strength: number, tint?: string) {
+  const t = new THREE.Color(tint ?? "#000000");
+  const u = { uAlScale: { value: scale }, uAlStrength: { value: strength }, uAlTint: { value: t } };
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
     prev.call(m, s, r);
@@ -1160,18 +1185,24 @@ export function alabastered(m: FabricMaterial, scale: number, strength: number) 
     s.vertexShader =
       "varying vec3 vAlabP;\n" + s.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvAlabP = transformed * 100.;");
     s.fragmentShader =
+      (tint ? "#define KIT_AL_TINT\nuniform vec3 uAlTint;\n" : "") +
       GNOISE +
       ALABASTER +
       s.fragmentShader
-        .replace("#include <color_fragment>", "#include <color_fragment>\nfloat kitAl = alabaster(vAlabP);\ndiffuseColor.rgb *= mix(vec3(1.), vec3(.88, .86, .82), kitAl * uAlStrength);")
+        .replace(
+          "#include <color_fragment>",
+          "#include <color_fragment>\nfloat kitAl = alabaster(vAlabP);\nvec3 kitAlDense = vec3(.88, .86, .82);\n#ifdef KIT_AL_TINT\n" +
+            // the tinted clouds: the dense patches inside sparse streaks of a coarse field stretched upright
+            "float kitAlT = smoothstep(0., .3, gn(vAlabP * vec3(1., .4, 1.) / (uAlScale * 2.5) + 9.3));\nkitAlDense = mix(kitAlDense, uAlTint / max(max(uAlTint.r, uAlTint.g), uAlTint.b), .25 * kitAlT);\n#endif\ndiffuseColor.rgb *= mix(vec3(1.), kitAlDense, kitAl * uAlStrength);"
+        )
         // after the glow (fabricMaterial adds it right after emissivemap_fragment)
         .replace(
           "#include <lights_physical_fragment>",
-          "totalEmissiveRadiance *= mix(vec3(1.), mix(vec3(1.35, 1.2, .92), vec3(.76, .78, .84), kitAl), uAlStrength);\n#include <lights_physical_fragment>"
+          "vec3 kitAlGlow = vec3(.76, .78, .84);\n#ifdef KIT_AL_TINT\nkitAlGlow = mix(kitAlGlow, uAlTint, kitAlT);\n#endif\ntotalEmissiveRadiance *= mix(vec3(1.), mix(vec3(1.35, 1.2, .92), kitAlGlow, kitAl), uAlStrength);\n#include <lights_physical_fragment>"
         );
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + "-alabaster";
+  m.customProgramCacheKey = () => key + "-alabaster" + (tint ? "-tint" : "");
 }
 
 /* ---------- wood ---------- */
@@ -1553,15 +1584,16 @@ const RIBBON_T = 0.6; // light a ribbon lets through against a hole; crossings l
 // the colour of what a ribbon lets through, linear; crossings (two layers) filter it twice. Fixed, not the ribbon's
 // day colour: both photos' ribbons glow the same orange whatever their tint by day (Kamelya cream, Lila greenish)
 const RIBBON_GLOW = [1, 0.7, 0.38] as const;
+export type WeaveNight = { open?: number; ribbon?: number };
 const glowLum = (k: number) => 0.2126 * RIBBON_GLOW[0] ** k + 0.7152 * RIBBON_GLOW[1] ** k + 0.0722 * RIBBON_GLOW[2] ** k;
 const WEAVE = /* glsl */ `
   uniform vec2 uWvRep;
-  uniform float uWvW, uWvGlowK;
+  uniform float uWvW, uWvWn, uWvRibT, uWvGlowK;
   varying vec2 vWvUv;
   const vec3 kitWvGlow = vec3(${RIBBON_GLOW.map((v) => v.toFixed(3)).join(", ")});
   // ribbons uWvW wide centred on whole numbers: the pulse train's integral, and its mean over a footprint fw
-  float wvI(float x) { float y = x + .5; return floor(y) * uWvW + clamp(fract(y) - .5 + uWvW * .5, 0., uWvW); }
-  float wvStrip(float x, float fw) { return (wvI(x + fw * .5) - wvI(x - fw * .5)) / fw; }
+  float wvI(float x, float w) { float y = x + .5; return floor(y) * w + clamp(fract(y) - .5 + w * .5, 0., w); }
+  float wvStrip(float x, float fw, float w) { return (wvI(x + fw * .5, w) - wvI(x - fw * .5, w)) / fw; }
   // height of the weave (0 in the holes, 1 on a ribbon going over another): flat ribbons with rounded edges, rising
   // over the crossing ribbons of one parity and dipping under the others (plain weave)
   float wvH(vec2 p) {
@@ -1579,14 +1611,14 @@ const WEAVE = /* glsl */ `
   // regular grid's (centred on its integer, uWvW wide; clamped half a pitch either side), for the relief and the
   // over/under pattern.
   uniform vec3 uWvIrr;
-  float wvIrr(float x, float a, float fw, float fa, float axis, out float q) {
-    float i0 = floor(x + .5), cov = 0., best = 1e9, bi = i0, bc = i0, bw = uWvW;
+  float wvIrr(float x, float a, float fw, float fa, float axis, float W, out float q) {
+    float i0 = floor(x + .5), cov = 0., best = 1e9, bi = i0, bc = i0, bw = W;
     float ragged = uWvIrr.z * .09 * (1. - smoothstep(.04, .14, fa));
     for (int k = -1; k <= 1; k++) {
       float i = i0 + float(k);
       float hx = h3(vec3(i + .37, axis + 1.3, 7.1)), hy = h3(vec3(i + .71, axis + 2.9, 3.3));
       float c = i + uWvIrr.x * .32 * (hx - .5) + uWvIrr.y * .3 * (n3(vec3(i * 3.7, a * .3, axis * 5.)) - .5);
-      float w = uWvW * (1. + uWvIrr.x * .9 * (hy - .5)) * (1. + uWvIrr.y * .7 * (n3(vec3(i * 5.1 + 9., a * .8, axis * 5. + 2.)) - .5));
+      float w = W * (1. + uWvIrr.x * .9 * (hy - .5)) * (1. + uWvIrr.y * .7 * (n3(vec3(i * 5.1 + 9., a * .8, axis * 5. + 2.)) - .5));
       float lo = c - w * .5 + ragged * (n3(vec3(i * 2.3, a * 6., axis + 3.)) - .5);
       float hi = c + w * .5 + ragged * (n3(vec3(i * 2.3 + 5., a * 6., axis + 4.)) - .5);
       cov += max(0., min(x + fw * .5, hi) - max(x - fw * .5, lo)) / fw;
@@ -1594,20 +1626,26 @@ const WEAVE = /* glsl */ `
       if (dn < best) { best = dn; bi = i; bc = c; bw = w; }
     }
     q = bi + clamp((x - bc) * uWvW / bw, -.5, .5);
-    return mix(min(cov, 1.), uWvW, smoothstep(.35, .7, fw));
+    return mix(min(cov, 1.), W, smoothstep(.35, .7, fw));
   }
 #endif
 `;
 
-export function woven(m: FabricMaterial, repeat: [number, number], open: number, irregular?: { jitter?: number; wave?: number; fray?: number }) {
+export function woven(m: FabricMaterial, repeat: [number, number], open: number, irregular?: { jitter?: number; wave?: number; fray?: number }, night?: WeaveNight) {
   const w = 1 - open;
   const c = m.color;
   const target = 0.2126 * c.r ** 1.5 + 0.7152 * c.g ** 1.5 + 0.0722 * c.b ** 1.5;
+  // the glow's weave (WeaveNight), the day's when left out
+  const nOpen = night?.open ?? open;
+  const nW = 1 - nOpen;
+  const ribT = night?.ribbon ?? RIBBON_T;
   // the glow's mean, normalised to the plain fabric's (pow(diffuse, 1.5)) so the spec's transmission keeps its meaning
-  const mean = open * open * 0.97 + 2 * w * open * RIBBON_T * glowLum(1) + w * w * RIBBON_T * 0.5 * glowLum(2);
+  const mean = nOpen * nOpen * 0.97 + 2 * nW * nOpen * ribT * glowLum(1) + nW * nW * ribT * 0.5 * glowLum(2);
   const u = {
     uWvRep: { value: new THREE.Vector2(...repeat) },
     uWvW: { value: w },
+    uWvWn: { value: nW },
+    uWvRibT: { value: ribT },
     uWvGlowK: { value: target / mean },
     uWvIrr: { value: new THREE.Vector3(irregular?.jitter ?? 0, irregular?.wave ?? 0, irregular?.fray ?? 0) },
   };
@@ -1618,6 +1656,7 @@ export function woven(m: FabricMaterial, repeat: [number, number], open: number,
     s.vertexShader = "varying vec2 vWvUv;\n" + s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nvWvUv = uv;");
     s.fragmentShader =
       (irregular ? "#define KIT_WEAVE_IRR\n" : "") +
+      (night ? "#define KIT_WEAVE_NIGHT\n" : "") +
       NOISE +
       WEAVE +
       s.fragmentShader
@@ -1628,12 +1667,24 @@ export function woven(m: FabricMaterial, repeat: [number, number], open: number,
           vec2 wvP = vWvUv * uWvRep, wvFw = max(fwidth(wvP), vec2(.01));
           #ifdef KIT_WEAVE_IRR
             vec2 wvQ;
-            float wvX = wvIrr(wvP.x, wvP.y, wvFw.x, wvFw.y, 0., wvQ.x), wvY = wvIrr(wvP.y, wvP.x, wvFw.y, wvFw.x, 1., wvQ.y);
+            float wvX = wvIrr(wvP.x, wvP.y, wvFw.x, wvFw.y, 0., uWvW, wvQ.x), wvY = wvIrr(wvP.y, wvP.x, wvFw.y, wvFw.x, 1., uWvW, wvQ.y);
+            #ifdef KIT_WEAVE_NIGHT
+              vec2 wvQn;
+              float wvXn = wvIrr(wvP.x, wvP.y, wvFw.x, wvFw.y, 0., uWvWn, wvQn.x), wvYn = wvIrr(wvP.y, wvP.x, wvFw.y, wvFw.x, 1., uWvWn, wvQn.y);
+            #endif
             wvP = wvQ;
           #else
-            float wvX = wvStrip(wvP.x, wvFw.x), wvY = wvStrip(wvP.y, wvFw.y);
+            float wvX = wvStrip(wvP.x, wvFw.x, uWvW), wvY = wvStrip(wvP.y, wvFw.y, uWvW);
+            #ifdef KIT_WEAVE_NIGHT
+              float wvXn = wvStrip(wvP.x, wvFw.x, uWvWn), wvYn = wvStrip(wvP.y, wvFw.y, uWvWn);
+            #endif
           #endif
           float wvHole = (1. - wvX) * (1. - wvY), wvCross = wvX * wvY;
+          #ifdef KIT_WEAVE_NIGHT
+            float wvHoleN = (1. - wvXn) * (1. - wvYn), wvCrossN = wvXn * wvYn;
+          #else
+            float wvHoleN = wvHole, wvCrossN = wvCross;
+          #endif
           // close detail, faded out before it gets finer than about three pixels
           float wvNear = 1. - smoothstep(.12, .35, max(wvFw.x, wvFw.y));
           vec2 wvId = floor(wvP + .5), wvD = abs(fract(wvP + .5) - .5) / (uWvW * .5);
@@ -1648,6 +1699,12 @@ export function woven(m: FabricMaterial, repeat: [number, number], open: number,
             wvShade *= 1. + uWvIrr.z * .5 * (n3(vec3(wvAcross * 24., wvAlong * 2., wvRib + 4.)) - .5);
           #endif
           wvShade = mix(.91, wvShade, wvNear);
+          #ifdef KIT_WEAVE_NIGHT
+            // thin paper lets light through unevenly: the fibre streaks show in the glow, more strongly than by day
+            float wvFib = pow(wvShade / .91, 3.);
+          #else
+            float wvFib = 1.;
+          #endif
           diffuseColor.rgb *= mix(${HOLE_DAY.toFixed(2)}, wvShade, 1. - wvHole);
           `
         )
@@ -1676,11 +1733,11 @@ export function woven(m: FabricMaterial, repeat: [number, number], open: number,
         // the glow: near white through the holes (the liner alone), warm through a ribbon, darker where two cross
         .replace(
           "pow(diffuse, vec3(1.5))",
-          `uWvGlowK * (wvHole * vec3(1., .97, .94) + (1. - wvHole - wvCross) * ${RIBBON_T} * kitWvGlow + wvCross * ${RIBBON_T * 0.5} * kitWvGlow * kitWvGlow)`
+          `uWvGlowK * (wvHoleN * vec3(1., .97, .94) + ((1. - wvHoleN - wvCrossN) * uWvRibT * kitWvGlow + wvCrossN * uWvRibT * .5 * kitWvGlow * kitWvGlow) * wvFib)`
         );
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + "-woven" + (irregular ? "-irr" : "");
+  m.customProgramCacheKey = () => key + "-woven" + (irregular ? "-irr" : "") + (night ? "-night" : "");
 }
 
 // Clear glass (KitSpec glass): thin, no refraction, blended over the frame as the scene's wine glasses are

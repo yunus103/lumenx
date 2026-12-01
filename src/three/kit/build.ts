@@ -558,6 +558,8 @@ export interface KitLamp {
   emitters: { m: THREE.MeshStandardMaterial; gain: number }[];
   // a fabric shade glows upward too; a metal hat only lights downward
   glows: boolean;
+  // a turned wood body (BodySpec grain)
+  wood: boolean;
   footprint: number;
   exit: { y: number; r: number };
   height: number;
@@ -566,6 +568,8 @@ export interface KitLamp {
   // the selected Sanity shade option's colour (ShadeSpec optionColor), null for none; a no-op on other lamps
   setShade(hex: string | null): void;
   setExposure(exposure: number): void;
+  // 0-1: how much of the room's tint the metal's reflections lose (grey metals in the warm lamp-lit room)
+  setNeutral(amount: number): void;
   setLight(intensity: number, worldPos: THREE.Vector3, c?: THREE.Color): void;
 }
 
@@ -616,7 +620,8 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   // wood takes the wash only when the spec asks (HatSpec led.wash.wood), scaled from paint's share of the lamp light
   const woodWash = wash && hat?.led.wash?.wood ? { ...wash, gain: hat.led.wash.wood * PAINT_BODY } : undefined;
   const surface: THREE.MeshPhysicalMaterial = wood ? byLiner(wood, woodWash) : far ? metal : byLiner(metal, wash);
-  const bodyLimit = wood || far ? null : brightnessLimited(surface);
+  const neutral = { value: 0 };
+  const bodyLimit = wood || far ? null : brightnessLimited(surface, neutral);
   // the body stays out of the exit lights' shadow maps (point lights render distance materials); the table takes
   // its shadow from ringShadowed. Daylight shadows are unaffected.
   const noRing = new THREE.MeshDistanceMaterial({ colorWrite: false, depthWrite: false });
@@ -645,7 +650,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       const m = new THREE.MeshPhysicalMaterial({ color: f.hex, metalness: f.metal, roughness: far ? Math.max(r, 0.55) : r });
       m.userData.envI = 1;
       if (lit) m.emissiveMap = fadeOut();
-      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill), limit: brightnessLimited(m), top: lit ? INSIDE_LIMIT : BODY_LIMIT };
+      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill), limit: brightnessLimited(m, neutral), top: lit ? INSIDE_LIMIT : BODY_LIMIT };
       if (brush) surfaceTreated(m).uBrushOn.value = +(f.metal > 0.5 && r >= 0.2);
       fixed.set(key, z);
     }
@@ -734,7 +739,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     const around = (2 * Math.PI * r) / n;
     const along = around / Math.tan(a);
     grip = byLiner(knurlMaterial(around, along, around * Math.cos(a), k.cross ?? 1), wash);
-    gripLimit = brightnessLimited(grip);
+    gripLimit = brightnessLimited(grip, neutral);
     grip.userData.envI = 1;
     const geo = turned(gripRuns, 200);
     const pos = geo.attributes.position;
@@ -833,7 +838,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     if (pleats?.ribs) ribbed(outer, pleats.ribs);
     if (s.weave && !s.opal) {
       const slant = Math.hypot(s.h, s.rBottom - s.rTop);
-      woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open, s.weave.irregular);
+      woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open, s.weave.irregular, s.weave.night);
     }
     const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: s.color ?? "#efe6d2", transmission: s.liner, inward: true, facing, smooth });
     if (pleats?.ribs) ribbed(inner, pleats.ribs);
@@ -845,7 +850,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
           m.color.set((slug && own[slug]) ?? hex ?? s.color ?? (i ? "#efe6d2" : "#eee4cc"));
           if (smooth) m.sheenColor.copy(m.color.multiplyScalar(LINEN_MEAN));
         });
-    if (s.opal && s.alabaster) for (const m of [outer, inner]) alabastered(m, s.alabaster.scale, s.alabaster.strength);
+    if (s.opal && s.alabaster) for (const m of [outer, inner]) alabastered(m, s.alabaster.scale, s.alabaster.strength, s.alabaster.tint);
     // the tape is folded over the rim: three layers of fabric, so lit from inside it reads as a band a little darker
     // and warmer than the wall (~0.7x in the photos), not grey. Same weave scale as the wall, across the U.
     const tapeLen = 2 * s.tape + Math.PI * (s.thickness / 2 + 0.08);
@@ -1000,7 +1005,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     const out = opalMaterial(o.transmission, false, o.rough, o.tint);
     const inside = opalMaterial(o.transmission, false, o.rough, o.tint);
     inside.side = THREE.BackSide;
-    if (o.alabaster) for (const m of [out, inside]) alabastered(m, o.alabaster.scale, o.alabaster.strength);
+    if (o.alabaster) for (const m of [out, inside]) alabastered(m, o.alabaster.scale, o.alabaster.strength, o.alabaster.tint);
     const v = far ? undefined : o.veins;
     if (v) for (const m of [out, inside]) marbled(m, v.color, v.scale, v.width / 10, v.style, v.glow, v.specks).uMarble.value = 1;
     fabrics.push(out, inside);
@@ -1079,6 +1084,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     probeHide,
     emitters,
     glows: !!s || !hat,
+    wood: !!wood,
     footprint: Math.max(...prof.map((p) => p.x)),
     // where the viewer puts the light leaving the opening: just inside it and near the wall. Low enough that the
     // rim doesn't cut the pool into petals (the liner spreads the light, there is no sharp cut-off), far enough
@@ -1132,6 +1138,9 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       if (bodyLimit) bodyLimit.value = BODY_LIMIT / exposure;
       if (gripLimit) gripLimit.value = BODY_LIMIT / exposure;
       for (const z of fixed.values()) if (z.limit) z.limit.value = z.top / exposure;
+    },
+    setNeutral(amount) {
+      neutral.value = amount;
     },
     // intensity in the viewer's light units (0 = off), position in world space; colour defaults to the spec's
     setLight(intensity, worldPos, c = color) {

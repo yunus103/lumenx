@@ -55,9 +55,21 @@ const REFLECTION_CARDS: [number, number][] = [[38, 0.3], [-62, 0.42], [128, 0.5]
 const CARD_SPREAD = 2.4;
 const CARD_SOFT = 0.25;
 const CARD_FADE: [number, number] = [0.25, 0.06];
-// peak level by day, evening, night; tint by day and in the lamp-lit room
+// peak level by day, evening, night; tint by day and in the lamp-lit room. The lamp-lit tint goes from the second
+// (grey metals: chrome and nickel turned copper under the warm one) to the third as the finish's sRGB saturation reaches
+// CARD_WARM_SAT (gold, bronze).
 const CARD_LEVEL = [1.8, 0.6, 0.3];
-const CARD_TINT: [number, number, number][] = [[1, 0.93, 0.84], [1, 0.78, 0.55]];
+const CARD_TINT: [number, number, number][] = [[1, 0.93, 0.84], [1, 0.93, 0.84], [1, 0.78, 0.55]];
+const CARD_WARM_SAT = 0.18;
+// at dusk and night, the share of the room's tint grey metals' reflections lose (KitLamp setNeutral), scaled down to
+// none as the finish's saturation reaches CARD_WARM_SAT: chrome and nickel read copper in the lamp-lit room
+const METAL_NEUTRAL = 0.7;
+// 0 for a grey finish (chrome, nickel) to 1 for a coloured one (gold, bronze, wood)
+const finishWarmth = (hex: string) => {
+  const c = new THREE.Color(hex).convertLinearToSRGB();
+  const max = Math.max(c.r, c.g, c.b);
+  return Math.min(1, (max && 1 - Math.min(c.r, c.g, c.b) / max) / CARD_WARM_SAT);
+};
 // Frames averaged once the view is still, one per animation frame
 const STILL_SAMPLES = coarse ? 8 : 16;
 // Below this speed (pixels per second) the camera's glide is over to the eye, and only delays the sharp picture
@@ -714,6 +726,7 @@ export class Viewer {
       this.kit.setFinish(s.finish);
       this.kit.setShade(s.shade ? (s.shade.kit ?? s.shade.hex) : null);
       this.kit.setExposure(mode.exp);
+      this.kit.setNeutral(mode.env > 0.3 ? 0 : METAL_NEUTRAL * (1 - finishWarmth(s.finish.hex)));
       this.kit.setLight(KIT_OUTPUT * f, this.kit.lampPos, lc);
     }
     this.lamps.forEach((l) => {
@@ -737,7 +750,7 @@ export class Viewer {
     }
 
     if (this.room_) this.applyRoom(s.mode, s, f, lc);
-    this.capture(mode);
+    this.capture(mode, s.finish);
     this.dirty = true;
   }
 
@@ -751,7 +764,7 @@ export class Viewer {
   // panelled room that is nothing (it went dull brown); these give it the soft long bands that make it read as metal.
   // Warm and dim at night like the lamp-lit room: brighter, hard-edged ones read as a studio's strip lights. They light
   // nothing and never appear in the frame.
-  private reflectionCards(mode: ModeLook) {
+  private reflectionCards(mode: ModeLook, finish: ViewerState["finish"]) {
     if (!this.cards) {
       this.cards = new THREE.Group();
       // Upright walls seen from above reflect downward, flat tops upward. Ending just over the horizon, the panels stay
@@ -783,13 +796,14 @@ export class Viewer {
       }
     }
     const day = mode.env > 0.3;
-    const level = day ? CARD_LEVEL[0] : mode === KIT_AKSAM ? CARD_LEVEL[1] : CARD_LEVEL[2];
-    const [r, g, b] = day ? CARD_TINT[0] : CARD_TINT[1];
+    const level = (day ? CARD_LEVEL[0] : mode === KIT_AKSAM ? CARD_LEVEL[1] : CARD_LEVEL[2]) * (this.lampSpec?.reflections ?? 1);
+    const w = day ? 0 : finishWarmth(finish.hex);
+    const [r, g, b] = CARD_TINT[day ? 0 : 1].map((v, i) => THREE.MathUtils.lerp(v, CARD_TINT[2][i], w));
     ((this.cards.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setRGB(level * r, level * g, level * b, THREE.LinearSRGBColorSpace);
     return this.cards;
   }
 
-  private capture(mode: ModeLook) {
+  private capture(mode: ModeLook, finish: ViewerState["finish"]) {
     // A single probe is only valid near where it was taken: table lamps use it for the body's reflections
     // only; rooms use it (emitters hidden, their light is already direct) as one-bounce ambient light.
     const sc = this.scene;
@@ -828,7 +842,8 @@ export class Viewer {
       o.visible = false;
     });
     this.cubeCam.position.copy(this.probe);
-    const cards = this.kit?.glows === false ? this.reflectionCards(mode) : null;
+    // every kit lamp but a wood one under a glowing shade (Defne): metal bodies under a shade went dark olive
+    const cards = this.kit && (!this.kit.glows || !this.kit.wood) ? this.reflectionCards(mode, finish) : null;
     if (cards) sc.add(cards);
     this.cubeCam.update(this.r, sc);
     if (cards) sc.remove(cards);

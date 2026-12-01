@@ -46,7 +46,7 @@ export interface OpalShell {
   rough?: number;
   tint?: string;
   // Opt-in: alabaster clouding as ShadeSpec alabaster (Carina), here on the shell: top-level `opal` or `hat.opal`
-  alabaster?: { scale: number; strength: number };
+  alabaster?: { scale: number; strength: number; tint?: string };
   // Opt-in: veins in the shell (a veined marble or alabaster dome: Flora), see Veins; `glow` tints them at night
   veins?: Veins;
 }
@@ -242,6 +242,9 @@ export interface KitSpec {
   hat?: HatSpec;
   antique?: Antique;
   marble?: Marble;
+  // Opt-in: scales the soft strip lights the metal reflects (Viewer reflection cards; 1 when left out), for metal
+  // whose flat or low-facing faces read dull in the lit room, e.g. an octagonal drum under a shade (Avior)
+  reflections?: number;
   // Opt-in, see WoodTone: per wood finish slug
   woodTone?: Partial<Record<"ceviz" | "kayin" | "ahsap", WoodTone>>;
   // `shape` (opt-in): the button's outline in units of r and h, [0, 0] to [0, 1] (the default dome when left out:
