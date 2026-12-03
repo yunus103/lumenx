@@ -1,6 +1,6 @@
 # Modelling queue
 
-Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The finished lamps (125 linked, 6 specs waiting for linking) are in `docs/HANDOFF.md` "Modelled lamps".
+Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 131 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
 
 Only table lamps are modelled (client, 2026-11-25). Light Design slugs can differ from the Sanity slug; the coordinator resolves them from `source.url`. Rows marked **price list** have no Light Design page: their only photo is the small one from the 2027 price list (`tools/data/ext-images/pricelist/<key>.png`, ~100–240 px wide) and there is no datasheet, so fit the proportions to that photo, take sizes from similar lamps, and say so in the HANDOFF notes (the client was asked for real photos). Newer lamps (and many price-list ones) have no datasheet: the 2027 catalogue (`arstar.com.tr/wp-content/uploads/2026/11/Lightdesign-sarjli-masa-lambasi-2027-katalog.pdf`) gives H, head Ø and base Ø, and many galleries have a labelled dimension photo (the catalogue downloads fine with `curl` and a browser User-Agent, 58 MB; read it with PyMuPDF, `fitz`: page 13–15 index, p.25 marble, p.30–33 wood, p.29 fabric, p.34 salt; the coordinator should read the batch's pages and pass the figures to the modellers, since pdf.js in the browser tab is blocked for agents). `extract.py` and `review.py` handle price-list products by slug.
 
@@ -75,16 +75,16 @@ Only table lamps are modelled (client, 2026-11-25). Light Design slugs can diffe
 - [x] sargas-mozaik | sargas-mozaik-sarjli-masa-lambasi | mosaic glass head, metal body; three sizes
 - [x] segen-mozaik | segen-mozaik-sarjli-masa-lambasi | mushroom-shaped mosaic glass head
 - [x] iris | iris-mozaik-sarjli-masa-lambasi | mosaic glass dome, brass body
-- [ ] viola | viola-ahsap-mozaik-sarjli-masa-lambasi | mosaic glass dome on a wood cone body; **spec done, not linked** (Sanity token is Viewer; 2026-12-03)
-- [ ] mozaik-sutun | mozaik-sutun-sarjli-masa-lambasi | turned copper column around a green mosaic glass cylinder, finial on top; LD slug `sutun-sarjli-masa-lambasi`, 330 mm; use `mosaic` (shards or squares) on a glass cylinder, `body.ribs` and `plate` for the column and finial if needed; **spec done, not linked** (Sanity token is Viewer; 2026-12-03)
+- [x] viola | viola-ahsap-mozaik-sarjli-masa-lambasi | mosaic glass dome on a wood cone body
+- [x] mozaik-sutun | mozaik-sutun-sarjli-masa-lambasi | turned copper column around a green mosaic glass cylinder, finial on top; LD slug `sutun-sarjli-masa-lambasi`, 330 mm; use `mosaic` (shards or squares) on a glass cylinder, `body.ribs` and `plate` for the column and finial if needed
 
 ## Special shapes
-- [ ] solio | solio-sarjli-masa-lambasi | turned after all (no angled cut in any photo); **spec done, not linked** (Sanity token is Viewer; 2026-12-03)
-- [ ] garson-cagri-butonu | garson-cagri-butonu | a table call button, not a lamp: a small turned cylinder; **spec done, not linked** (Sanity token is Viewer; 2026-12-03)
+- [x] solio | solio-sarjli-masa-lambasi | turned after all (no angled cut in any photo)
+- [x] garson-cagri-butonu | garson-cagri-butonu | a table call button, not a lamp: a small turned cylinder
 
 ## Lanterns (`lantern` kit part since 2026-12-03: copy `enif.ts` for post frames, `azha.ts` for ring frames; strap handles, round/tapered plans and wood frames still need adding)
-- [ ] azha | azha-sarjli-masa-lambasi | wooden frame lantern with a handle, opal candle inside; **spec done, not linked** (Sanity token is Viewer; 2026-12-03)
-- [ ] enif | enif-sarjli-masa-lambasi | square frame with a wire handle, candle; **spec done, not linked** (Sanity token is Viewer; 2026-12-03)
+- [x] azha | azha-sarjli-masa-lambasi | wooden frame lantern with a handle, opal candle inside
+- [x] enif | enif-sarjli-masa-lambasi | square frame with a wire handle, candle
 - [ ] pico | pico-sarjli-masa-lambasi | white square frame lantern with a leather strap handle; datasheet 300×150 mm
 - [ ] svela | svela-sarjli-masa-lambasi | **price list**; ribbed opal cylinder on a satin-nickel base, leather strap
 - [ ] verda | verda-sarjli-masa-lambasi | **price list**; tapered wooden salt lantern, leather strap
