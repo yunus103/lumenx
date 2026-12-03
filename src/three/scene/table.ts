@@ -135,15 +135,21 @@ export function buildTableScene(v: Viewer, variant: Variant) {
 
   // before setCamera: fit() uses it, and a NaN camera there sticks in OrbitControls' change detection
   v.fitAspect = 1.25;
+  // the detail view frames lamps up to 42 cm; a taller one (a lantern, wide as well as tall) is seen from `back` times
+  // further (fitted on Enif, 50 cm and wide, and Azha, 66 cm), from as far above its target as a 42 cm lamp rather
+  // than looking up at it. Shorter lamps frame exactly as before.
+  const back = info.h > 0.42 ? 1 + 3.4 * (info.h - 0.42) ** 0.7 : 1;
+  const ty = info.h * 0.47;
   if (variant === "card") v.setCamera([0.0, info.h * 0.62, 1.05], [0, info.h * 0.5, 0], 26);
   else if (hero) v.setCamera([0.62, 0.42, 1.0], [-0.06, 0.17, 0], 34);
   // a long lens: seen from close, a wide one makes the shade look oversized
-  else v.setCamera([0.46, 0.25, 0.78], [0, info.h * 0.47, 0], 25);
+  else if (back === 1) v.setCamera([0.46, 0.25, 0.78], [0, ty, 0], 25);
+  else v.setCamera([0.46 * back, ty + (0.25 - 0.42 * 0.47) * back, 0.78 * back], [0, ty, 0], 25);
   // kit lamps are modelled down to the stitching, so they can be inspected from close up
   if (v.ctl)
     Object.assign(v.ctl, {
       minDistance: 0.14,
-      maxDistance: v.room_ ? 2 : 1.25,
+      maxDistance: (v.room_ ? 2 : 1.25) * back,
       maxPolarAngle: 1.52,
       minPolarAngle: 0.2,
     });

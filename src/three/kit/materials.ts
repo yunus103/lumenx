@@ -314,6 +314,13 @@ const LINER_LIGHT = /* glsl */ `
   }
 `;
 
+// A frame lantern's candle (KitSpec lantern) lights the frame round it: the patches cover the candle's whole wall and
+// face out, with no opening to pass; the turned-body test (the lantern's base as a disc) still shades the table side.
+const CANDLE_LIGHT = LINER_LIGHT.replace("slope = (uShade.x - uShade.y) / uShade.w, span = uShade.w * .6;", "slope = 0., span = uShade.w;")
+  .replace("float r = rB - slope * (y - y0) - .002;", "float r = rB + .002;")
+  .replace("vec3 nS = normalize(vec3(-cos(a), -slope, -sin(a)));", "vec3 nS = vec3(cos(a), 0., sin(a));")
+  .replace("w *= 1. - smoothstep(rB - .004, rB + .001, length(q));", "");
+
 /* ---------- profile helpers ---------- */
 
 export function radiusAt(pts: THREE.Vector2[], y: number) {
@@ -460,7 +467,8 @@ export interface WashSpec {
   gain?: number;
 }
 
-export function linerLit<M extends THREE.Material>(m: M, shade: ShadeSpec, prof: THREE.Vector2[], top: number, wash?: WashSpec, spill = false): LinerUniforms {
+// `candle`: the source is a lantern's candle (CANDLE_LIGHT), `shade` its wall
+export function linerLit<M extends THREE.Material>(m: M, shade: ShadeSpec, prof: THREE.Vector2[], top: number, wash?: WashSpec, spill = false, candle = false): LinerUniforms {
   const u: LinerUniforms = {
     uBase: { value: new THREE.Vector3() },
     uLampColor: { value: new THREE.Color() },
@@ -489,10 +497,10 @@ export function linerLit<M extends THREE.Material>(m: M, shade: ShadeSpec, prof:
       (wash ? "#define KIT_WASH\n" : "") +
       (spill ? "#define KIT_SPILL\nuniform float uSpill;\n" : "") +
       LINER +
-      s.fragmentShader.replace("#include <lights_fragment_begin>", NO_LOCAL + LINER_LIGHT);
+      s.fragmentShader.replace("#include <lights_fragment_begin>", NO_LOCAL + (candle ? CANDLE_LIGHT : LINER_LIGHT));
   };
   const key = m.customProgramCacheKey.call(m);
-  m.customProgramCacheKey = () => key + (wash ? "-liner-wash" : "-liner") + (spill ? "-spill" : "");
+  m.customProgramCacheKey = () => key + (wash ? "-liner-wash" : "-liner") + (spill ? "-spill" : "") + (candle ? "-candle" : "");
   return u;
 }
 

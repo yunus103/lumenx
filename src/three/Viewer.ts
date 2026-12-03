@@ -694,6 +694,10 @@ export class Viewer {
     // same lumen output at every colour temperature: normalise luminance to the 3000 K colour
     const lc = kLinear(s.k);
     lc.multiplyScalar(REF_LUM / luminance(lc));
+    // a kit lamp's own LED colour (KitSpec light.color) instead, relative to the white's strongest channel: a coloured
+    // LED gives less light than a white one, a darker colour less again
+    const own = this.kit?.tint;
+    if (own) lc.copy(own).multiplyScalar(Math.max(lc.r, lc.g, lc.b));
     const f = LAMP * (s.on ? (isT ? [0.32, 0.62, 1][s.lvl] * (s.power === "premium" ? 1 : 0.72) : 1) : 0);
 
     this.scene.background = new THREE.Color(mode.bg);

@@ -35,8 +35,9 @@ import {
   type ShadeSpec,
   type WashSpec,
 } from "./materials";
+import { lanternParts } from "./lantern";
 import { arcAttribute, arcProfile, mosaicMaps, mosaicked } from "./mosaic";
-import type { BeadRing, Facets, FixedFinish, GlassPart, KitSpec, Mosaic, OpalShell, Plate, ProfilePoint, Relief, Ribs, StoneFinish } from "./specs";
+import type { BeadRing, BodySpec, Facets, FixedFinish, GlassPart, KitSpec, Mosaic, OpalShell, Plate, ProfilePoint, Relief, Ribs, StoneFinish } from "./specs";
 
 const v2 = (r: number, y: number) => new THREE.Vector2(r * CM, y * CM);
 
@@ -792,7 +793,7 @@ function plateGeometry(p: Plate) {
 
 // A tapered or rounded rubber foot (KitSpec body.foot): the wall runs from rBottom at the floor up to r, its bottom
 // edge rounded with a fillet tangent to the floor and the wall.
-function footGeometry({ r, h, rBottom = r * 0.97, round = 0 }: KitSpec["body"]["foot"]) {
+function footGeometry({ r, h, rBottom = r * 0.97, round = 0 }: BodySpec["foot"]) {
   const wall = new THREE.Vector2(r - rBottom, h).normalize();
   // the fillet touches the floor this far in from the corner, under its centre
   const t = round / Math.tan(Math.acos(-wall.x) / 2);
@@ -971,6 +972,8 @@ export interface KitLamp {
   emitters: { m: THREE.MeshStandardMaterial; gain: number }[];
   // a fabric shade glows upward too; a metal hat only lights downward
   glows: boolean;
+  // this lamp's own light colour (KitSpec light.color), used by the viewer instead of the colour temperature
+  tint?: THREE.Color;
   // a turned wood body (BodySpec grain)
   wood: boolean;
   footprint: number;
@@ -1000,23 +1003,26 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   };
 
   /* body */
-  const b = spec.body;
+  // a frame lantern (KitSpec lantern) is built from its own parts; its base as a turned disc stands in for the body in
+  // the turned-body light and shadow tests, and nothing turned is drawn
+  const lantern = spec.lantern ? lanternParts(spec.lantern, far) : null;
+  const b: BodySpec = spec.body ?? { profile: lantern!.shadow, foot: { r: 0, h: 0 } };
   const runs = profileRuns(b.profile, far ? 32 : 220);
   const prof = runs.flat();
   const top = Math.max(...prof.map((p) => p.y));
   const lit: LinerUniforms[] = [];
   // under a hat the source is the LED disc: to the liner's lighting, a very flat cone looking down
   const hat = spec.hat;
-  // with no hat or shade, the lamp's own opal part (KitSpec opal) is the source: to the liner, a straight shade as tall
-  // and wide as it
+  // with no hat or shade, the lamp's own opal part (KitSpec opal, a lantern's candle) is the source: to the liner, a
+  // straight shade as tall and wide as it
   const source =
     spec.shade ??
     (hat
       ? { y: hat.led.y - 0.1, h: 0.1, rBottom: hat.led.rOut, rTop: 0, thickness: 0, tape: 0, transmission: 0, liner: 0 }
-      : opalSource(spec.opal!));
+      : opalSource(lantern ? { profile: lantern.candle, transmission: 0 } : spec.opal!));
   const spill = !!spec.light.spill;
   const byLiner = <M extends THREE.Material>(m: M, wash?: WashSpec) => {
-    lit.push(linerLit(m, source, prof, top, wash, spill));
+    lit.push(linerLit(m, source, prof, top, wash, spill, !!lantern));
     return m;
   };
   const wood = b.grain ? woodMaterial(INITIAL_WOOD, b.grain) : null;
@@ -1063,7 +1069,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       const m = new THREE.MeshPhysicalMaterial({ color: f.hex, metalness: f.metal, roughness: far ? Math.max(r, 0.55) : r });
       m.userData.envI = 1;
       if (lit) m.emissiveMap = fadeOut();
-      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill), limit: brightnessLimited(m, neutral), top: lit ? INSIDE_LIMIT : BODY_LIMIT };
+      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill, !!lantern), limit: brightnessLimited(m, neutral), top: lit ? INSIDE_LIMIT : BODY_LIMIT };
       if (brush) surfaceTreated(m).uBrushOn.value = +(f.metal > 0.5 && r >= 0.2);
       fixed.set(key, z);
     }
@@ -1087,7 +1093,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
         if (st.decal) decaled(m, st.decal);
         if (st.glow) glowing.push(insideLit(m, st.glow.strength, st.glow.fade, st.glow.up));
       }
-      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill), limit: brightnessLimited(m), top: BODY_LIMIT };
+      z = far ? { m, top: BODY_LIMIT } : { m, u: linerLit(m, source, prof, top, wash, spill, !!lantern), limit: brightnessLimited(m), top: BODY_LIMIT };
       fixed.set(key, z);
     }
     return z.m;
@@ -1134,7 +1140,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   const marb = marble && marbled(surface, marble.vein, marble.scale, marble.width / 10, marble.style, undefined, marble.specks);
   const marbleAs = marble && finish3D({ slug: { current: marble.finish } });
   const probeHide: THREE.Mesh[] = [];
-  if (bodyZones.rest.length) {
+  if (bodyZones.rest.length && !lantern) {
     const bodyMesh = add(brushed(shaped(bodyZones.rest, far ? 24 : 200, b.facets), b.brush), surface);
     bodyMesh.customDistanceMaterial = noRing;
     probeHide.push(bodyMesh);
@@ -1186,13 +1192,15 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       m.position.set(at * Math.sin(a) * CM, r * CM, at * Math.cos(a) * CM);
       m.customDistanceMaterial = noRing;
     }
-  } else if (!far) {
+  } else if (!far && !lantern) {
     const rubber = new THREE.MeshStandardMaterial({ color: "#141312", roughness: 0.85 });
     const plain = b.foot.rBottom === undefined && !b.foot.round;
     const foot = add(plain ? new THREE.CylinderGeometry(b.foot.r * CM, b.foot.r * CM * 0.97, b.foot.h * CM, 64) : footGeometry(b.foot), rubber);
     if (plain) foot.position.y = (b.foot.h * CM) / 2;
     foot.customDistanceMaterial = noRing;
   }
+  // a lantern's frame, plates and handle: one mesh in the body's finish, lit by the candle
+  if (lantern) bodyPart(lantern.metal);
 
   /* details on the body surface */
   const brass = new THREE.MeshPhysicalMaterial({ color: "#d9b26a", metalness: 1, roughness: 0.28 });
@@ -1452,9 +1460,10 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   }
 
   // an opal part turned from its own profile, as a profiled shade: one surface, its back faces the inside
-  const opalShell = (o: OpalShell) => {
+  // `geo`: its mesh made elsewhere (a lantern's candle with its melted rim)
+  const opalShell = (o: OpalShell, geo?: THREE.BufferGeometry) => {
     const rel = far ? undefined : o.relief;
-    const shell = rel ? reliefShell(o.profile, rel) : o.mosaic ? mosaicShell(o.profile, far ? 16 : 120) : shaped(profileRuns(o.profile, far ? 16 : 120), round);
+    const shell = geo ?? (rel ? reliefShell(o.profile, rel) : o.mosaic ? mosaicShell(o.profile, far ? 16 : 120) : shaped(profileRuns(o.profile, far ? 16 : 120), round));
     const out = opalMaterial(o.transmission, false, o.rough, o.tint);
     if (o.mosaic && !rel) glazed.push(mosaicOn(out, o.mosaic, o.profile));
     const inside = opalMaterial(o.transmission, false, o.rough, o.tint);
@@ -1469,6 +1478,15 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     add(shell, inside, false);
   };
   if (spec.opal) opalShell(spec.opal);
+  if (lantern) {
+    const c = spec.lantern!.candle;
+    const candle: OpalShell = { profile: lantern.candle, transmission: c.transmission, rough: c.rough, tint: c.tint, alabaster: c.alabaster };
+    // the viewer's reflection probe stands inside a lantern's frame: the candle stays out of its capture, or every
+    // face of the frame would mirror it from a few cm
+    const n = g.children.length;
+    opalShell(candle, lantern.melt(shaped(profileRuns(candle.profile, far ? 16 : 120), round)));
+    probeHide.push(...(g.children.slice(n) as THREE.Mesh[]));
+  }
 
   /* clear glass */
   const reflectGlass: THREE.MeshStandardMaterial[] = [];
@@ -1510,6 +1528,12 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     reflectGlass.push(glass);
     add(glassGeometry(gp, far ? 32 : 160, round), glass, false);
   }
+  if (lantern?.glass) {
+    const glass = glassMaterial(GLASS_GLOW);
+    fabrics.push(glass);
+    reflectGlass.push(glass);
+    probeHide.push(add(lantern.glass, glass, false));
+  }
 
   /* metal hat over an LED disc */
   const emitters: KitLamp["emitters"] = [];
@@ -1547,7 +1571,10 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   const closedY = Math.max(L.y * CM, top / 2);
   const exit = L.closed
     ? { y: closedY, r: radiusAt(prof, closedY) + 0.4 * CM }
-    : hat && !s
+    : lantern
+      ? // a lantern's candle: its light leaves sideways over the floor, from the candle's middle
+        { y: (source.y + source.h / 2) * CM, r: (source.rBottom + 0.3) * CM }
+      : hat && !s
       ? { y: (hat.led.y - 0.5) * CM, r: hat.led.rOut * 0.86 * CM }
       : { y: (source.y - 0.05) * CM, r: source.rBottom * 0.86 * CM };
   const rings: RingUniforms[] = [];
@@ -1555,7 +1582,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   const ys = (p?: ProfilePoint[]) => p?.map((q) => q[1]) ?? [];
   const heightCm = s
     ? Math.max((s.profile ? Math.max(...s.profile.map((p) => p[1])) : s.y + s.h + s.thickness) + (spec.topButton?.h || 0), ...ys(hat?.profile))
-    : Math.max(...ys(b.profile), ...ys(hat?.profile), ...ys(hat?.opal && "profile" in hat.opal ? hat.opal.profile : undefined), ...ys(spec.opal?.profile), ...ys(spec.glass?.profile), ...(spec.plate ? [spec.plate.y + (spec.plate.width * spec.plate.h) / spec.plate.w] : []));
+    : Math.max(...ys(b.profile), ...ys(hat?.profile), ...ys(hat?.opal && "profile" in hat.opal ? hat.opal.profile : undefined), ...ys(spec.opal?.profile), ...ys(spec.glass?.profile), ...(spec.plate ? [spec.plate.y + (spec.plate.width * spec.plate.h) / spec.plate.w] : []), ...(lantern ? [lantern.top] : []));
 
   return {
     group: g,
@@ -1573,6 +1600,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     probeHide,
     emitters,
     glows: !!s || !hat,
+    tint: L.color ? new THREE.Color(L.color) : undefined,
     wood: !!wood,
     footprint: Math.max(...prof.map((p) => p.x)),
     // where the viewer puts the light leaving the opening: just inside it and near the wall. Low enough that the

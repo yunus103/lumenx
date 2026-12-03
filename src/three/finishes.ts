@@ -36,6 +36,9 @@ const FINISHES: Record<string, Finish3D> = {
   rose: { hex: "#EDC2C0", metal: 1, rough: 0.26 },
   krom: { hex: "#E2E4E8", metal: 1, rough: 0.13 },
   gri: { hex: "#726E66", metal: 0.25, rough: 0.36 },
+  // antrasit: RAL 7016 anthracite satin powder coat, against Enif's "7016" photo in the day render (2026-12-03); a
+  // little metal for its fleck, at most 0.5 so the kit lights it as paint
+  antrasit: { hex: "#6C747A", metal: 0.3, rough: 0.5 },
   "satine-nikel": { hex: "#B9B5AC", metal: 1, rough: 0.34 },
   eskitme: { hex: "#8C8973", metal: 0.45, rough: 0.62 },
   // gumus and princ-eskitme: against Sargas's photos in the day render (2026-12-02). gumus: the bright neutral polished

@@ -133,8 +133,51 @@ def top_button(tb: dict, yb: float) -> np.ndarray:
     return turned([[*q, *p[2:]] for q, p in zip(pts.tolist(), shape)]) if tb.get("shape") else pts
 
 
+SQUARE, FLAT = 1, 2  # outline kinds in a third column: a square section (r its half-side), a flat part facing front
+
+
+def kind(o: np.ndarray) -> int:
+    return int(o[0, 2]) if o.shape[1] > 2 else 0
+
+
+def rounded(r: float, y0: float, y1: float, rc: float, k: int, bottom: bool = True) -> np.ndarray:
+    """Half-width per height of an upright rectangle r wide each side from y0 to y1, its top corners (and the bottom
+    ones unless not `bottom`) rounded by rc, as an outline of kind k."""
+    a = np.linspace(0, np.pi / 2, 12)
+    top = np.stack([r - rc + rc * np.cos(a), y1 - rc + rc * np.sin(a)], 1)
+    bot = np.stack([r - rc + rc * np.cos(a[::-1]), y0 + rc - rc * np.sin(a[::-1])], 1) if bottom and rc else np.array([[r, y0]])
+    pts = np.concatenate([[[0, y0]], bot, top if rc else [[r, y1]], [[0, y1]]])
+    return np.column_stack([pts, np.full(len(pts), k)])
+
+
+def lantern_parts(L: dict) -> list[np.ndarray]:
+    """A frame lantern's (KitSpec lantern) outlines: the frame, plinth and raised plate as square sections, the handle
+    flat, the candle turned."""
+    w, h = L["w"] / 2, L["h"]
+    y0 = L.get("plinth", {}).get("h", 0)
+    s = L["sides"]
+    out = [rounded(w, y0, h, s.get("round", 0), SQUARE)]
+    if p := L.get("plinth"):
+        out.append(rounded(w - p["inset"], 0, y0, 0, SQUARE))
+    top = h
+    t = L.get("top")
+    if t:
+        out.append(rounded(t["w"] / 2, h + t["raise"], h + t["raise"] + t["t"], 0, SQUARE))
+        top = h + t["raise"] + t["t"]
+    if (hd := L.get("handle")) and hd["style"] == "loop":
+        out.append(rounded(hd["w"] / 2, top - 0.5, top + hd["h"], hd.get("round", hd["bar"]), FLAT, bottom=False))
+    elif hd:
+        py = h + t["raise"] + t["t"] / 2 if t else h
+        out.append(rounded(hd["w"] / 2 + hd["wire"] / 2, py, top + hd["h"], 0.5, FLAT, bottom=False))
+    c, fy = L["candle"], L["floor"]["y"]
+    out.append(np.array([[0, fy], [c["r"], fy], [c["r"], fy + c["h"]], [0, fy + c["h"]]], float))
+    return out
+
+
 def parts(spec: dict) -> list[np.ndarray]:
     """(r, y) outlines of every turned part, in cm, as build.ts makes them."""
+    if "lantern" in spec:
+        return lantern_parts(spec["lantern"])
     out = [faceted(turned(spec["body"]["profile"]), spec["body"].get("facets"))]
     out.append(foot(spec["body"]["foot"]))
     if hat := spec.get("hat"):
@@ -188,7 +231,7 @@ def envelope(outlines: list[np.ndarray], ys: np.ndarray) -> np.ndarray:
     """Radius of the turned solid per height: the widest part crossing it."""
     r = np.zeros_like(ys)
     for o in outlines:
-        for (ra, ya), (rb, yb) in zip(o[:-1], o[1:]):
+        for (ra, ya), (rb, yb) in zip(o[:-1, :2], o[1:, :2]):
             sel = (ys >= min(ya, yb)) & (ys <= max(ya, yb))
             if sel.any():
                 rr = np.full(sel.sum(), max(ra, rb)) if yb == ya else ra + (rb - ra) * (ys[sel] - ya) / (yb - ya)
@@ -225,7 +268,10 @@ def seen(outlines: list[np.ndarray], height: float, eye: tuple[float, float], di
     eye: camera height for the bottom and the top of the lamp, linear in between. Equal, it is one camera. Apart,
     each height is seen from its own camera height, as in a composite of two shots (the studio photos often show a
     hat's lit underside, so a camera below it, and a base's top face, so a camera well above that).
-    n: samples along the height and around the half turn."""
+    n: samples along the height and around the half turn.
+    Square and flat outlines (frame lanterns) are seen from AZIMUTH degrees off their front, all round."""
+    if any(kind(o) for o in outlines):
+        return seen_frame(outlines, height, eye, dist, sil, n)
     ys = np.linspace(0, height, n[0])
     r = envelope(outlines, ys)
     th = np.linspace(0, np.pi, n[1])
@@ -242,6 +288,48 @@ def seen(outlines: list[np.ndarray], height: float, eye: tuple[float, float], di
     half = np.zeros(sil.bottom - sil.top + 1)
     np.maximum.at(half, row, u * s)
     # rows no sample landed on take their neighbours'
+    empty = half == 0
+    if empty.any():
+        k = np.arange(half.size)
+        half[empty] = np.interp(k[empty], k[~empty], half[~empty])
+    return half, s, off
+
+
+AZIMUTH = FRONT["azimuth"]  # the photo's angle off the lamp's front (--azimuth), for square and flat parts
+
+
+def seen_frame(outlines: list[np.ndarray], height: float, eye: tuple[float, float], dist: float, sil: Silhouette, n=(2500, 121)):
+    """seen() for outlines with square sections and flat parts: every part all round, the extent per row."""
+    ys = np.linspace(0, height, n[0])
+    e = eye[0] + (eye[1] - eye[0]) * ys / height
+    az = math.radians(AZIMUTH)
+    t = np.linspace(-1, 1, n[1])
+    one = np.ones_like(t)
+    sq = np.concatenate([np.stack([t, one]), np.stack([one, -t]), np.stack([-t, -one]), np.stack([-one, t])], 1)
+    ring = np.linspace(0, 2 * np.pi, 2 * n[1])
+    shapes = {
+        0: (np.sin(ring), np.cos(ring)),
+        SQUARE: (sq[0] * math.cos(az) + sq[1] * math.sin(az), -sq[0] * math.sin(az) + sq[1] * math.cos(az)),
+        FLAT: (np.array([-math.cos(az), math.cos(az)]), np.array([math.sin(az), -math.sin(az)])),
+    }
+    us, vs = [], []
+    for k, (sx, sz) in shapes.items():
+        own = [o for o in outlines if kind(o) == k]
+        if not own:
+            continue
+        r = envelope(own, ys)
+        depth = dist - np.outer(r, sz)
+        us.append((np.outer(r, sx) / depth).ravel())
+        vs.append((-ys[:, None] / dist + (e - ys)[:, None] * (1 / depth - 1 / dist)).ravel())
+    u, v = np.concatenate(us), np.concatenate(vs)
+    s = (sil.bottom - sil.top) / (v.max() - v.min())
+    off = sil.top - s * v.min()
+    row = np.clip(np.rint(off + s * v).astype(int) - sil.top, 0, sil.bottom - sil.top)
+    hi = np.full(sil.bottom - sil.top + 1, -np.inf)
+    lo = np.full(sil.bottom - sil.top + 1, np.inf)
+    np.maximum.at(hi, row, u * s)
+    np.minimum.at(lo, row, u * s)
+    half = np.where(np.isfinite(hi), (hi - lo) / 2, 0)
     empty = half == 0
     if empty.any():
         k = np.arange(half.size)
@@ -268,6 +356,9 @@ def fit_camera(outlines: list[np.ndarray], height: float, sil: Silhouette, cam_h
         return float(np.minimum(np.abs(half - photo), 8).mean()) + SPLIT_COST * abs(et - eb)
 
     dists = (2, 3, 4, 5, 6, 8, 11, 16, 25)
+    near = 1
+    if any(kind(o) for o in outlines):  # frame lanterns: their photos are often shot from close by
+        dists, near = (0.8, 1.1, 1.5, *dists), 0.5
     if cam_height is not None:
         e = cam_height / height
         _, d0 = min((loss(e, e, d), d) for d in dists)
@@ -285,7 +376,7 @@ def fit_camera(outlines: list[np.ndarray], height: float, sil: Silhouette, cam_h
                 for b in eb + step * np.array([-1, 0, 1])
                 for t in np.minimum(et + step * np.array([-1, 0, 1]), top)
                 for d in d0 * np.array([0.88, 1, 1.13])
-                if d > 1
+                if d > near
             )
     eye, dist = (eb * height, et * height), d0 * height
     half, s, off = seen(outlines, height, eye, dist, sil)
@@ -344,6 +435,8 @@ def project_v(pts: np.ndarray, cam: np.ndarray, target: np.ndarray, fov: float) 
 def lamp_points(outlines: list[np.ndarray], height: float) -> np.ndarray:
     ys = np.linspace(0, height, 300)
     r = envelope(outlines, ys)
+    if any(kind(o) == SQUARE for o in outlines):  # square sections by their corners
+        r = np.maximum(r, envelope([o for o in outlines if kind(o) == SQUARE], ys) * math.sqrt(2))
     a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
     return np.stack([np.outer(r, np.sin(a)), np.repeat(ys[:, None], a.size, 1), np.outer(r, np.cos(a))], -1).reshape(-1, 3) / 100
 
@@ -362,7 +455,7 @@ def frame(points: np.ndarray, top: float, bottom: float, fov: float, place) -> t
 def cameras(outlines: list[np.ndarray], height: float, eye: float, top: float, bottom: float) -> dict:
     """Front views from the photo camera's height, framed as the photo; the 3/4 view as a seated guest sees it."""
     pts = lamp_points(outlines, height)
-    fa = math.radians(FRONT["azimuth"])
+    fa = math.radians(AZIMUTH)
     front = lambda d, ty: np.array([d * math.sin(fa), eye / 100, d * math.cos(fa)])  # noqa: E731
     az, el = math.radians(THREE_Q["azimuth"]), math.radians(THREE_Q["elevation"])
     quarter = lambda d, ty: np.array([d * math.cos(el) * math.sin(az), ty + d * math.sin(el), d * math.cos(el) * math.cos(az)])  # noqa: E731
@@ -477,7 +570,11 @@ def main() -> None:
     ap.add_argument("--under", action="store_true", help="the photo shows the hat's or shade's underside: camera below it")
     ap.add_argument("--upload", action="store_true", help="sheet: upload the night card image as the product's nightImage")
     ap.add_argument("--gap", type=int, help="as extract.py --gap, for the photo's silhouette")
+    ap.add_argument("--azimuth", type=float, help=f"the photo's angle off the lamp's front, degrees (default {FRONT['azimuth']}); a face-on frame lantern: 0")
     args = ap.parse_args()
+    if args.azimuth is not None:
+        global AZIMUTH
+        AZIMUTH = args.azimuth
     if args.gap:
         import extract
         extract.GAP = args.gap
@@ -490,7 +587,7 @@ def main() -> None:
         image = next(i for i in images if i["id"].startswith(args.photo))
     else:
         image = next((i for i in images if args.finish and args.finish in i["fileName"]), images[0])
-    finish = args.finish or next((f for f in known if f in image["fileName"]), "ceviz" if spec["body"].get("grain") else "gold")
+    finish = args.finish or next((f for f in known if f in image["fileName"]), "ceviz" if spec.get("body", {}).get("grain") else "gold")
     if finish not in known:
         raise SystemExit(f"unknown finish '{finish}': {known}")
     # a finish that is another casting is fitted with its own spec (KitSpec variants)
@@ -501,7 +598,7 @@ def main() -> None:
     height = float(max(o[:, 1].max() for o in outlines))
     img = load_rgb(photo)
     sil = silhouette(img)
-    under = (spec["hat"]["led"]["y"] if spec.get("hat") else spec["shade"]["y"]) if args.under else None
+    under = (spec["hat"]["led"]["y"] if spec.get("hat") else spec["shade"]["y"]) if args.under and "lantern" not in spec else None
     f = fit_camera(outlines, height, sil, args.cam_height, under)
     names = {k: f"_test/review-{args.key}-{k}.webp" for k in ("day", "night", "quarter")}
     card_name = f"_test/night-{args.key}.webp"

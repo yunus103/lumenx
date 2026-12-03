@@ -383,34 +383,75 @@ export interface HatSpec {
   brush?: number;
 }
 
-export interface KitSpec {
-  body: {
-    // turned wood draws its own grain; without one the body takes the selected finish as metal or paint
-    grain?: Grain;
-    profile: ProfilePoint[];
-    // Opt-in `rBottom`: the wall's radius at the floor (a taper; r * 0.97 when left out); `round`: the bottom edge
-    // rounded over with this radius (cm), tangent to the floor and the wall. Opt-in `balls`: `n` metal balls `r` cm on
-    // the floor instead of the rubber foot (the base's underside at `h`, so r >= h / 2), the first at the back, centres
-    // `inset` cm in from the base's edge, in the body's finish or a fixed `finish` slug (Levan)
-    foot: { r: number; h: number; rBottom?: number; round?: number; balls?: { n: number; r: number; inset: number; finish?: string } };
-    // Opt-in: a diamond-knurled grip, drawn as a normal map on the profile's runs between two of its corners (`from`,
-    // `to`: heights in cm, each a corner point). `pitch` is the distance between neighbouring grooves of one helix,
-    // across them (cm); `angle` the helices' angle to the axis (degrees, ±). `cross`: how deep the second helix's
-    // grooves are, relative to the first's (default 1, a full diamond). Same finish as the body.
-    knurl?: { from: number; to: number; pitch: number; angle: number; cross?: number };
-    ribs?: Ribs[];
-    beads?: BeadRing[];
-    facets?: Facets;
-    fixed?: (FixedFinish | StoneFinish)[];
-    // Opt-in: fine brushing lines round the axis (0-1, how strongly they break up the reflections; 0.5 is Torino's
-    // satin brushed brass), on brushed metal finishes only (metalness above 0.5 and roughness 0.2 or more: not krom,
-    // not paint) and with `antique`. A side view shows fine horizontal streaks, a flat top concentric ones. Not on
-    // `fixed` zones or the knurl. The same on the hat (`hat.brush`).
-    brush?: number;
-    // Opt-in (0-1, with `brush`): spun flat tops facing up (lids, plates) show the radial highlight of spun metal,
-    // their reflections smeared across the turning lines; on the whole lamp's selected-finish metal (Kuma).
-    spin?: number;
-  };
+export interface BodySpec {
+  // turned wood draws its own grain; without one the body takes the selected finish as metal or paint
+  grain?: Grain;
+  profile: ProfilePoint[];
+  // Opt-in `rBottom`: the wall's radius at the floor (a taper; r * 0.97 when left out); `round`: the bottom edge
+  // rounded over with this radius (cm), tangent to the floor and the wall. Opt-in `balls`: `n` metal balls `r` cm on
+  // the floor instead of the rubber foot (the base's underside at `h`, so r >= h / 2), the first at the back, centres
+  // `inset` cm in from the base's edge, in the body's finish or a fixed `finish` slug (Levan)
+  foot: { r: number; h: number; rBottom?: number; round?: number; balls?: { n: number; r: number; inset: number; finish?: string } };
+  // Opt-in: a diamond-knurled grip, drawn as a normal map on the profile's runs between two of its corners (`from`,
+  // `to`: heights in cm, each a corner point). `pitch` is the distance between neighbouring grooves of one helix,
+  // across them (cm); `angle` the helices' angle to the axis (degrees, ±). `cross`: how deep the second helix's
+  // grooves are, relative to the first's (default 1, a full diamond). Same finish as the body.
+  knurl?: { from: number; to: number; pitch: number; angle: number; cross?: number };
+  ribs?: Ribs[];
+  beads?: BeadRing[];
+  facets?: Facets;
+  fixed?: (FixedFinish | StoneFinish)[];
+  // Opt-in: fine brushing lines round the axis (0-1, how strongly they break up the reflections; 0.5 is Torino's
+  // satin brushed brass), on brushed metal finishes only (metalness above 0.5 and roughness 0.2 or more: not krom,
+  // not paint) and with `antique`. A side view shows fine horizontal streaks, a flat top concentric ones. Not on
+  // `fixed` zones or the knurl. The same on the hat (`hat.brush`).
+  brush?: number;
+  // Opt-in (0-1, with `brush`): spun flat tops facing up (lids, plates) show the radial highlight of spun metal,
+  // their reflections smeared across the turning lines; on the whole lamp's selected-finish metal (Kuma).
+  spin?: number;
+}
+
+// A frame lantern (Azha, Enif) instead of a turned body: a square frame round an opal candle standing on its floor,
+// a handle on top, all metal in the selected finish. cm; the frame square to the axes, its sides facing front, back
+// and the sides. Every edge is rounded by `bevel` (0.1 when left out).
+// `w`: the frame's outer width; `h`: floor to the top of its sides (raised `top` plate and handle excluded).
+// `sides`: `"posts"` (Enif): square-tube corner posts `post` wide between a rail loop `rail` tall round the bottom and
+// one round the top. `"rings"` (Azha): one rounded-rectangle loop per side, `depth` deep (inward), side bars `bar`
+// wide, the top and bottom bars `top` and `bottom` tall, outer corners rounded by `round`, the opening's by `inner`,
+// the opening's outer edge chamfered `lip` cm (the light bevelled lip round each opening); the side loops meet the
+// front and back ones at the corners in a fine seam.
+// `plinth` (opt-in): a step under the frame, `inset` cm in from its sides, `h` tall (the sides start on it).
+// `floor`: the plate the candle stands on, inside the sides, its top `y` cm up, `t` thick (0.4).
+// `lid` (opt-in): a plate closing the frame's top inside the sides, `t` thick, its top `recess` cm under the sides'
+// top (0: flush, Azha's cast top).
+// `top` (opt-in): a raised plate over the frame, `w` square, `t` thick, `raise` cm above the sides' top on four round
+// spacers `spacer.r` in radius, centred `spacer.inset` cm in from the plate's sides (Enif).
+// `glass` (opt-in, posts): clear panes in the side openings; open sides when left out.
+// `handle`: `"loop"` an upright rounded loop on the top, facing front, `w` wide, `h` tall, bars `bar` wide, `depth`
+// thick, outer corners rounded `round` (bar); `"bail"` a round wire `wire` thick standing up from round pivots
+// (`pivot`: radius, 0.4) on the raised plate's sides, `w` wide (outside), its top `h` above the plate. A leather
+// strap (Pico, Svela) would be one more style.
+// `candle`: an opal pillar `r` in radius and `h` tall on the floor, its top dished `dip` cm (0.3) and with `melt`
+// (opt-in) cm an uneven melted rim; `transmission`, `rough`, `tint`, `alabaster` as an OpalShell's. It is the light
+// source: the frame takes its light from the candle's wall (put `light.y` inside it, near the top).
+export interface Lantern {
+  w: number;
+  h: number;
+  bevel?: number;
+  sides: { style: "posts"; post: number; rail: number } | { style: "rings"; bar: number; top: number; bottom: number; depth: number; round: number; inner: number; lip?: number };
+  plinth?: { h: number; inset: number };
+  floor: { y: number; t?: number };
+  lid?: { t: number; recess?: number };
+  top?: { w: number; t: number; raise: number; spacer?: { r: number; inset: number } };
+  glass?: boolean;
+  handle?: { style: "loop"; w: number; h: number; bar: number; depth: number; round?: number } | { style: "bail"; w: number; h: number; wire: number; pivot?: number };
+  candle: { r: number; h: number; dip?: number; melt?: number; transmission: number; rough?: number; tint?: string; alabaster?: OpalShell["alabaster"] };
+}
+
+// A turned lamp has a `body`; a frame lantern a `lantern` instead.
+export type KitSpec = KitParts & ({ body: BodySpec; lantern?: undefined } | { body?: undefined; lantern: Lantern });
+
+interface KitParts {
   shade?: ShadeSpec;
   hat?: HatSpec;
   // one per finish it applies to, or a list (Sargas: eskitme and princ-eskitme)
@@ -434,8 +475,11 @@ export interface KitSpec {
   // room's light at night, pale rather than the table's orange bounce, strongest just under the dome; the number
   // scales it (Alis, Flora). `closed` (opt-in): the source is shut inside an opaque glowing body (a salt lamp's
   // `stone.glow`): the pool lights stand just outside the body at the light's height instead of inside it, so the
-  // table takes a soft glow round the base and no light leaks out from under it (Nergis, Lalin).
-  light: { kelvin: number; lumen: number; y: number; dimmer: number[]; body: number; bounce: number; spill?: number; closed?: boolean };
+  // table takes a soft glow round the base and no light leaks out from under it (Nergis, Lalin). `color` (opt-in,
+  // hex): the LED's own colour, which replaces the viewer's colour temperature for this lamp (its glow, LED and the
+  // light it casts), relative to a white LED's strongest channel, so a darker colour also casts less light (raise the
+  // glowing part's transmission to keep it bright): an indicator light such as the waiter call button's red cap.
+  light: { kelvin: number; lumen: number; y: number; dimmer: number[]; body: number; bounce: number; spill?: number; closed?: boolean; color?: string };
   // Opt-in: finishes (slugs from finishes.ts) that are another casting, built from their own whole spec instead of
   // this one (Amore's all-beech `ahsap` body). Picking one rebuilds the lamp; its own `variants` are ignored.
   variants?: Record<string, KitSpec>;
