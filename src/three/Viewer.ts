@@ -54,6 +54,11 @@ const REFLECTION_CARDS: [number, number][] = [[38, 0.3], [-62, 0.42], [128, 0.5]
 // each card's plane is this much wider than its nominal width, its light a gaussian across it (sigma, share of the
 // plane) fading in over the bottom and top shares of its height
 const CARD_SPREAD = 2.4;
+// a wall lamp's (KitSpec mount) metal faces looking straight out of the wall reflect the room in front of it, dim:
+// one more card in front of it, facing it (width, height, distance, height of its middle over the probe; m)
+const WALL_CARD = [0.9, 1.0, 0.9, 0.1];
+// its level against the other cards' (it fills a face looking straight at it)
+const WALL_CARD_LEVEL = 0.12;
 const CARD_SOFT = 0.25;
 const CARD_FADE: [number, number] = [0.25, 0.06];
 // peak level by day, evening, night; tint by day and in the lamp-lit room. The lamp-lit tint goes from the second
@@ -549,10 +554,13 @@ export class Viewer {
     this.scene.add(R.group);
     this.room_ = R;
     const model = this.model!;
-    this.bgKits = R.meta.tables.map(([x, z], i) => {
+    // a wall lamp's copies would hang in the air: none; a floor lamp's stand on the floor beside each table
+    const mount = this.lampSpec?.mount ?? "table";
+    this.bgKits = (mount === "wall" ? [] : R.meta.tables).map(([x, z], i) => {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
       g.rotation.y = i * 2.4;
+      if (mount === "floor") g.position.set(x + 0.62, -0.75, z - 0.42);
       this.root.add(g);
       this.roomParts.add(g);
       const { lamp } = kitLamp(this, g, true);
@@ -560,7 +568,8 @@ export class Viewer {
       lamp.group.traverse((o) => {
         o.castShadow = false;
       });
-      return { lamp, pos: new THREE.Vector3(x, lamp.lampPos.y, z) };
+      if (mount === "floor") g.updateWorldMatrix(true, true);
+      return { lamp, pos: mount === "floor" ? lamp.group.localToWorld(lamp.lampPos.clone()) : new THREE.Vector3(x, lamp.lampPos.y, z) };
     });
     // the copies reflect the probe capture as the hero lamp does; set now, so the compile that follows has their final
     // programs (at open() the capture map doesn't exist yet and open() sets it)
@@ -573,6 +582,11 @@ export class Viewer {
     if (this.ctl) this.ctl.maxDistance = 2;
     this.setFocus(true);
     this.addFarGlasses(R.meta.glasses);
+  }
+
+  // a part of the scene drawn with the room (behind the product, out of focus with it): a wall lamp's wall
+  addRoomPart(o: THREE.Object3D) {
+    this.roomParts.add(o);
   }
 
   private setFocus(on: boolean) {
@@ -629,6 +643,11 @@ export class Viewer {
     R.lampLight.down.copy(tint).multiplyScalar(R.meta.lightmap["lamp-down"] * ROOM_LAMP_MIX.down * power);
     // the baked up layer is the fabric shades' glow; metal hats send nothing upward
     R.lampLight.up.copy(tint).multiplyScalar(R.meta.lightmap["lamp-up"] * ROOM_LAMP_MIX.up * power * (this.kit?.glows === false ? 0 : 1));
+    // no lamps on the other tables with a wall lamp: their baked light goes with them
+    if (this.kit?.mount === "wall") {
+      R.lampLight.down.setScalar(0);
+      R.lampLight.up.setScalar(0);
+    }
   }
 
   // Programs depend on the target they draw into: the scene is only ever drawn into linear render targets
@@ -734,16 +753,21 @@ export class Viewer {
       e.m.emissive.copy(lc);
       e.m.emissiveIntensity = e.gain * f;
     });
+    // the lamp's own finish when the product lists none (KitSpec finish)
+    const finish = this.kit ? this.kit.ownFinish(s.finish) : s.finish;
     if (this.kit) {
       this.kit.setFinish(s.finish);
       this.kit.setShade(s.shade ? (s.shade.kit ?? s.shade.hex) : null);
       this.kit.setExposure(mode.exp);
-      this.kit.setNeutral(mode.env > 0.3 ? 0 : METAL_NEUTRAL * (1 - finishWarmth(s.finish.hex)));
-      this.kit.setLight(KIT_OUTPUT * f, this.kit.lampPos, lc);
+      this.kit.setNeutral(mode.env > 0.3 ? 0 : METAL_NEUTRAL * (1 - finishWarmth(finish.hex)));
+      // a wall or floor lamp's group is placed in the room (KitSpec mount)
+      this.kit.setLight(KIT_OUTPUT * f, this.kit.mount === "table" ? this.kit.lampPos : this.kit.group.localToWorld(this.kit.lampPos.clone()), lc);
     }
     this.lamps.forEach((l) => {
       const { base, role } = l.userData as { base: number; role: LightRole };
       l.color.copy(role === "glow" || role === "bg" ? glowC : lc);
+      // a light filtered by a wall lamp's shade (scene/lamps.ts)
+      if (l.userData.tint) l.color.multiply(l.userData.tint as THREE.Color);
       l.intensity = base * f;
     });
     // crude bounce: light reflected off the lit table/floor reaches the walls and ceiling
@@ -762,7 +786,7 @@ export class Viewer {
     }
 
     if (this.room_) this.applyRoom(s.mode, s, f, lc);
-    this.capture(mode, s.finish);
+    this.capture(mode, finish);
     this.dirty = true;
   }
 
@@ -806,12 +830,23 @@ export class Viewer {
         card.renderOrder = 10;
         this.cards.add(card);
       }
+      const front = new THREE.Mesh(new THREE.PlaneGeometry(WALL_CARD[0] * CARD_SPREAD, WALL_CARD[1]), m.clone());
+      front.position.set(0, WALL_CARD[3], WALL_CARD[2]);
+      front.renderOrder = 10;
+      front.name = "wall";
+      this.cards.add(front);
     }
+    // round a wall lamp's probe, with its front card; the table's cards stay round the table's middle
+    const wall = this.kit?.mount === "wall";
+    this.cards.position.copy(wall ? this.probe : new THREE.Vector3());
+    this.cards.getObjectByName("wall")!.visible = wall;
     const day = mode.env > 0.3;
     const level = (day ? CARD_LEVEL[0] : mode === KIT_AKSAM ? CARD_LEVEL[1] : CARD_LEVEL[2]) * (this.lampSpec?.reflections ?? 1);
     const w = day ? 0 : finishWarmth(finish.hex);
     const [r, g, b] = CARD_TINT[day ? 0 : 1].map((v, i) => THREE.MathUtils.lerp(v, CARD_TINT[2][i], w));
     ((this.cards.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setRGB(level * r, level * g, level * b, THREE.LinearSRGBColorSpace);
+    const f = level * WALL_CARD_LEVEL;
+    ((this.cards.getObjectByName("wall") as THREE.Mesh).material as THREE.MeshBasicMaterial).color.setRGB(f * r, f * g, f * b, THREE.LinearSRGBColorSpace);
     return this.cards;
   }
 
@@ -887,6 +922,13 @@ export class Viewer {
 
   render() {
     this.r.shadowMap.needsUpdate = true;
+    // the room pass (FocusedRoomPass) draws first, the lamp hidden: a wall or floor lamp's shadows on the room parts
+    // round it (KitSpec mount) are drawn with everything shown first
+    if (this.kit && this.kit.mount !== "table" && this.room_) {
+      this.r.setRenderTarget(this.composer.readBuffer);
+      this.r.render(this.scene, this.cam);
+      this.r.setRenderTarget(null);
+    }
     this.composer.render();
   }
 }

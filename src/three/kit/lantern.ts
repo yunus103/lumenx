@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CM } from "./materials";
 import type { Lantern, ProfilePoint } from "./specs";
+import { hash01 } from "./salt";
 
 type V2 = THREE.Vector2;
 // a path point with its unit tangent; `sharp` corners are mitred (the outline turns there, normals split)
@@ -22,14 +23,21 @@ interface SecPt {
   nv: number;
 }
 
-// Positions, normals and triangles; each triangle is wound to face its vertices' normals.
+// Positions, normals and triangles; each triangle is wound to face its vertices' normals. With `wood`, each vertex
+// also carries its place in the current piece's grain frame (`piece`, Lantern wood) as the attribute kitWoodP.
 class Builder {
   pos: number[] = [];
   nor: number[] = [];
   idx: number[] = [];
+  wp: number[] | null = null;
+  piece: (p: THREE.Vector3) => THREE.Vector3 = (p) => p;
   vert(p: THREE.Vector3, n: THREE.Vector3) {
     this.pos.push(p.x, p.y, p.z);
     this.nor.push(n.x, n.y, n.z);
+    if (this.wp) {
+      const q = this.piece(p);
+      this.wp.push(q.x, q.y, q.z);
+    }
     return this.pos.length / 3 - 1;
   }
   tri(a: number, b: number, c: number) {
@@ -44,9 +52,33 @@ class Builder {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(this.nor, 3));
+    if (this.wp) g.setAttribute("kitWoodP", new THREE.Float32BufferAttribute(this.wp, 3));
     g.setIndex(this.idx);
     return g;
   }
+}
+
+// A wood piece's grain frame (Lantern wood): y along its length `along` from its centre `o`, shifted in the field by
+// a fixed amount per piece `k`, so pieces cut from one board still differ
+function pieceFrame(o: THREE.Vector3, along: THREE.Vector3, k: number) {
+  const a = along.clone().normalize();
+  const e1 = new THREE.Vector3().crossVectors(a, Math.abs(a.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0)).normalize();
+  const e2 = new THREE.Vector3().crossVectors(e1, a);
+  const off = new THREE.Vector3((hash01(k, 1) - 0.5) * 10, hash01(k, 2) * 40, (hash01(k, 3) - 0.5) * 6).multiplyScalar(CM);
+  return (p: THREE.Vector3) => {
+    const d = p.clone().sub(o);
+    return new THREE.Vector3(d.dot(e1), d.dot(a), d.dot(e2)).add(off);
+  };
+}
+
+// A profile (r, y in cm; corners as a body's) turned about the axis, each run between corners its own smooth lathe
+function latheRuns(profile: ProfilePoint[], seg: number, n: number) {
+  const runs: THREE.Vector2[][] = [[]];
+  profile.forEach(([r, y, corner], i) => {
+    runs[runs.length - 1].push(new THREE.Vector2(r * CM, y * CM));
+    if (corner && i < profile.length - 1) runs.push([new THREE.Vector2(r * CM, y * CM)]);
+  });
+  return runs.map((run) => new THREE.LatheGeometry(run.length > 2 ? new THREE.SplineCurve(run).getSpacedPoints(n) : run, seg));
 }
 
 // A rounded rectangle, counter-clockwise from the bottom edge, centred on (cx, cy); `r` per corner (bottom-right,
@@ -225,6 +257,10 @@ export interface LanternParts {
   shadow: ProfilePoint[];
   // the tallest point (cm)
   top: number;
+  // parts in a fixed finish (Lantern boxes / turned `finish`): a black foot
+  fixed: { geo: THREE.BufferGeometry; finish: string; rough?: number }[];
+  // the posts' glowing opal strips (sides glow)
+  glow: THREE.BufferGeometry | null;
 }
 
 export function lanternParts(L: Lantern, far: boolean): LanternParts {
@@ -235,14 +271,45 @@ export function lanternParts(L: Lantern, far: boolean): LanternParts {
   const b = c(L.bevel ?? 0.1);
   const W = c(L.w);
   const H = c(L.h);
-  const y0 = c(L.plinth?.h ?? 0);
-  const plate = (w: number, t: number, y: number, r = 0) =>
+  const y0 = c(L.base ?? L.plinth?.h ?? 0);
+  // wood (Lantern wood): each piece its own grain frame, set before it is built
+  if (L.wood) B.wp = [];
+  let pieces = 0;
+  const grainAlong = (o: THREE.Vector3, along: THREE.Vector3) => {
+    if (B.wp) B.piece = pieceFrame(o, along, pieces++);
+  };
+  const plate = (w: number, t: number, y: number, r = 0) => {
+    grainAlong(new THREE.Vector3(0, y + t / 2, 0), X);
     panel(B, axes(new THREE.Vector3(0, y + t / 2, 0), X, Z.clone().negate()), rrect(w, w, r, seg), [], t, edgeSection(t, b, b, bs));
+  };
   // the plan's inside, between the sides
   let inner: number;
   let glassY: [number, number] = [0, 0];
+  let top = H;
+  const fixed: LanternParts["fixed"] = [];
 
-  if (L.plinth) plate(W - 2 * c(L.plinth.inset), y0, 0, b);
+  if (L.plinth) plate(W - 2 * c(L.plinth.inset), c(L.plinth.h), 0, b);
+  for (const x of L.boxes ?? []) {
+    const o = new THREE.Vector3(0, c(x.y + x.h / 2), 0);
+    if (x.finish) {
+      const F = new Builder();
+      panel(F, axes(o, X, Z.clone().negate()), rrect(c(x.w), c(x.d ?? x.w), b, seg), [], c(x.h), edgeSection(c(x.h), b, b, bs));
+      fixed.push({ geo: F.geometry(), finish: x.finish, rough: x.rough });
+    } else {
+      grainAlong(o, X);
+      panel(B, axes(o, X, Z.clone().negate()), rrect(c(x.w), c(x.d ?? x.w), b, seg), [], c(x.h), edgeSection(c(x.h), b, b, bs));
+    }
+    top = Math.max(top, c(x.y + x.h));
+  }
+  for (const t of L.turned ?? []) {
+    const geos = latheRuns(t.profile, far ? 24 : 96, far ? 12 : 48);
+    if (t.finish) fixed.push({ geo: mergeGeometries(geos), finish: t.finish, rough: t.rough });
+    else {
+      grainAlong(new THREE.Vector3(0, c(t.profile[0][1]), 0), X);
+      for (const g of geos) appendGeometry(B, g);
+    }
+    top = Math.max(top, ...t.profile.map((q) => c(q[1])));
+  }
 
   const s = L.sides;
   if (s.style === "rings") {
@@ -268,35 +335,71 @@ export function lanternParts(L: Lantern, far: boolean): LanternParts {
       panel(B, axes(n.clone().multiplyScalar(off).setY(y0 + fh / 2), xa, Y), r.out, [r.hole], d, r.edge, r.lipSec);
     }
     inner = W - 2 * d;
+  } else if (s.style === "bars") {
+    // slats round a circle, outer faces on it (leaning in towards `rTop`), each its own piece with its grain along it
+    const d = c(s.depth);
+    const rT = c(s.rTop ?? L.w / 2);
+    for (let i = 0; i < s.count; i++) {
+      const a = ((s.angle ?? 0) * Math.PI) / 180 + (i * 2 * Math.PI) / s.count;
+      const u = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+      const t = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
+      const p0 = u.clone().multiplyScalar(W / 2).setY(y0);
+      const p1 = u.clone().multiplyScalar(rT).setY(H);
+      const ax = p1.clone().sub(p0).normalize();
+      const inward = ax.clone().cross(t);
+      const len = p0.distanceTo(p1);
+      const o = p0.clone().add(p1).multiplyScalar(0.5).addScaledVector(inward, d / 2);
+      grainAlong(o, ax);
+      panel(B, axes(o, t, inward), rrect(c(s.bar), d, b, seg), [], len, edgeSection(len, 0, 0, 1));
+    }
+    inner = W - 2 * d;
   } else {
     // square-tube posts at the corners between a rail loop round the bottom and one round the top
     const p = c(s.post);
-    const rail = c(s.rail);
-    const loop = (y: number) =>
+    const [r0, r1] = typeof s.rail === "number" ? [c(s.rail), c(s.rail)] : [c(s.rail[0]), c(s.rail[1])];
+    const loop = (y: number, rail: number) => {
+      grainAlong(new THREE.Vector3(0, y + rail / 2, 0), X);
       panel(B, axes(new THREE.Vector3(0, y + rail / 2, 0), X, Z.clone().negate()), rrect(W, W, 0, seg), [rrect(W - 2 * p, W - 2 * p, 0, seg)], rail, edgeSection(rail, b, b, bs));
-    loop(y0);
-    loop(H - rail);
+    };
+    loop(y0, r0);
+    loop(H - r1, r1);
+    // one number keeps the original arithmetic (the same mesh to the last bit)
+    const len = typeof s.rail === "number" ? H - y0 - 2 * r0 : H - y0 - r0 - r1;
     for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) {
-      const len = H - y0 - 2 * rail;
-      panel(
-        B,
-        axes(new THREE.Vector3(sx * (W / 2 - p / 2), y0 + rail + len / 2, sz * (W / 2 - p / 2)), X, Z.clone().negate()),
-        rrect(p, p, b, seg),
-        [],
-        len,
-        edgeSection(len, 0, 0, 1)
-      );
+      const o = new THREE.Vector3(sx * (W / 2 - p / 2), y0 + r0 + len / 2, sz * (W / 2 - p / 2));
+      grainAlong(o, Y);
+      panel(B, axes(o, X, Z.clone().negate()), rrect(p, p, b, seg), [], len, edgeSection(len, 0, 0, 1));
+    }
+    // upright slats between the posts, evenly spaced, flush with their outer faces
+    if (s.slats) {
+      const sw = c(s.slats.w);
+      const sd = c(s.slats.d);
+      const gap = (W - 2 * p - s.slats.n * sw) / (s.slats.n + 1);
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        const n = new THREE.Vector3(Math.sin(a), 0, Math.cos(a));
+        const xa = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
+        for (let k = 0; k < s.slats.n; k++) {
+          const o = n.clone().multiplyScalar(W / 2 - sd / 2).addScaledVector(xa, -W / 2 + p + gap * (k + 1) + sw * (k + 0.5)).setY(y0 + r0 + len / 2);
+          grainAlong(o, Y);
+          panel(B, axes(o, xa, n.clone().negate()), rrect(sw, sd, b, seg), [], len, edgeSection(len, 0, 0, 1));
+        }
+      }
     }
     inner = W - 2 * p;
-    glassY = [y0 + rail, H - rail];
+    glassY = [y0 + r0, H - r1];
   }
 
   // floor and lid plates inside the sides, a little into them so no gap shows at the joint
   const into = c(0.05);
   const ft = c(L.floor.t ?? 0.4);
-  plate(inner + 2 * into, ft, c(L.floor.y) - ft);
+  if (s.style !== "bars") plate(inner + 2 * into, ft, c(L.floor.y) - ft);
+  else if (ft > 0) {
+    // a round plan's floor: a disc inside the bars
+    grainAlong(new THREE.Vector3(0, c(L.floor.y) - ft / 2, 0), X);
+    appendGeometry(B, new THREE.CylinderGeometry(inner / 2 + into, inner / 2 + into, ft, far ? 24 : 96).translate(0, c(L.floor.y) - ft / 2, 0));
+  }
   if (L.lid) plate(inner + 2 * into, c(L.lid.t), H - c(L.lid.recess ?? 0) - c(L.lid.t));
-  let top = H;
   const lidTop = L.lid ? H - c(L.lid.recess ?? 0) : H;
   const T = L.top;
   if (T) {
@@ -365,8 +468,35 @@ export function lanternParts(L: Lantern, far: boolean): LanternParts {
     glass = mergeGeometries(panes);
   }
 
-  const cd = L.candle;
-  const cy0 = L.floor.y;
+  // a salt pile (Lantern salt) stands in as a candle as wide and tall as the pile, not drawn: the frame's light source
+  // glowing post strips (sides glow): on the two inner faces of each corner post, each `width` of the face, 0.04 cm off
+  // it (clear of the rings' side loops, set 0.02 in), between the rails (the openings' straight edges on rings)
+  let glow: THREE.BufferGeometry | null = null;
+  let glowY: [number, number] = [0, 0];
+  let glowR = 0;
+  if (s.style !== "bars" && s.glow) {
+    const a = s.style === "posts" ? c(s.post) : c(s.bar);
+    const d = s.style === "posts" ? c(s.post) : c(s.depth);
+    glowY = s.style === "posts" ? glassY : [y0 + c(s.bottom + s.inner), H - c(s.top + s.inner)];
+    const sw = d * (s.glow.width ?? 0.7);
+    const strips: THREE.BufferGeometry[] = [];
+    for (const [sx, sz] of [[1, 1], [-1, 1], [-1, -1], [1, -1]])
+      for (const along of ["x", "z"] as const) {
+        const g = new THREE.PlaneGeometry(sw, glowY[1] - glowY[0]);
+        // the face at x = sx (W/2 - a) facing -sx (its strip centred d/2 in from the side), or the same in z
+        if (along === "x") g.rotateY((-sx * Math.PI) / 2).translate(sx * (W / 2 - a - c(0.04)), (glowY[0] + glowY[1]) / 2, sz * (W / 2 - d / 2));
+        else g.rotateY(sz > 0 ? Math.PI : 0).translate(sx * (W / 2 - d / 2), (glowY[0] + glowY[1]) / 2, sz * (W / 2 - a - c(0.04)));
+        strips.push(g);
+      }
+    glow = mergeGeometries(strips);
+    glowR = (W / 2 - a) / CM;
+  }
+  // a salt pile (Lantern salt) or glowing posts stand in as a candle (as wide and tall as the pile, or the strips'
+  // inside), not drawn: the frame's light source
+  const cd =
+    L.candle ??
+    (glow ? { r: glowR, h: (glowY[1] - glowY[0]) / CM, transmission: 0 } : { r: (L.salt?.w ?? 0) / 2, h: L.salt?.h ?? 0, transmission: 0 });
+  const cy0 = glow && !L.candle ? glowY[0] / CM : L.floor.y;
   const cy1 = cy0 + cd.h;
   const e = Math.min(0.25, cd.r * 0.08);
   const dip = cd.dip ?? 0.3;
@@ -404,6 +534,8 @@ export function lanternParts(L: Lantern, far: boolean): LanternParts {
     // the base as a disc as wide as the frame, its top a hair under the floor's, so the frame's own lit floor stays lit
     shadow: [[0, 0], [L.w / 2, 0, 1], [L.w / 2, L.floor.y - 0.15, 1], [0, L.floor.y - 0.15]],
     top: Math.max(top / CM, cy1),
+    fixed,
+    glow,
   };
 }
 
@@ -415,6 +547,10 @@ function appendGeometry(B: Builder, g: THREE.BufferGeometry) {
   for (let i = 0; i < pos.count; i++) {
     B.pos.push(pos.getX(i), pos.getY(i), pos.getZ(i));
     B.nor.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+    if (B.wp) {
+      const q = B.piece(new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)));
+      B.wp.push(q.x, q.y, q.z);
+    }
   }
   const ix = g.index ? Array.from(g.index.array) : Array.from({ length: pos.count }, (_, i) => i);
   for (const i of ix) B.idx.push(base + i);

@@ -405,6 +405,8 @@ export interface ShadeSpec {
   };
   // Opt-in: the wall's (and liner's) fabric colour by day, a hex (Defne's linen #eee4cc when left out)
   color?: string;
+  // Opt-in: the inside's own colour (a dark drum lined in white or gold: Linden)
+  linerColor?: string;
   // Opt-in: the selected Sanity shade option's colour (finishes.ts SHADES) replaces `color`, for lamps sold with a
   // choice of shades (Alderamin's krem/kirmizi); with none selected `color` stays. A map (shade slug -> hex) sets this
   // lamp's own fabric colour for those options, where its photos differ from the SHADES calibration (Alpha)
@@ -1398,7 +1400,9 @@ export interface WoodMaterial extends THREE.MeshPhysicalMaterial {
 // Turned wood: the growth rings are solid (distance from a pith line, computed in object space), so the turning
 // shows what the real piece does: near-vertical lines on the neck and elongated bullseyes where the bulb passes
 // closest to the pith. Fine fibre streaks and pores run along the grain, oak rays cross it.
-export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
+// `pieces`: the grain field is read from each vertex's `kitWoodP` attribute (m) instead of its position, so every
+// piece of a built frame (Lantern wood) carries its own field along its own length.
+export function woodMaterial(f: WoodParams, grain: Grain, pieces = false): WoodMaterial {
   const m = new THREE.MeshPhysicalMaterial({ roughness: f.rough, clearcoat: f.clearcoat, clearcoatRoughness: 0.38 }) as WoodMaterial;
   const u: WoodUniforms = {
     uEarly: { value: new THREE.Color(f.early) },
@@ -1441,7 +1445,10 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
   m.userData.uniforms = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = "varying vec3 vLocal;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position * 100.;");
+    s.vertexShader =
+      (pieces ? "attribute vec3 kitWoodP;\n" : "") +
+      "varying vec3 vLocal;\n" +
+      s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\nvLocal = ${pieces ? "kitWoodP" : "position"} * 100.;`);
     s.fragmentShader =
       (edge ? "#define KIT_MOTTLE_EDGE\nuniform float uMottleEdge;\n" : "") +
       (seam ? "#define KIT_WOOD_SEAM\nuniform vec4 uSeam;\n" : "") +
@@ -1582,7 +1589,7 @@ export function woodMaterial(f: WoodParams, grain: Grain): WoodMaterial {
         `
         );
   };
-  m.customProgramCacheKey = () => "wood" + (edge ? "-edge" : "") + (seam ? "-seam" : "") + (fleck ? "-fleck" : "");
+  m.customProgramCacheKey = () => "wood" + (edge ? "-edge" : "") + (seam ? "-seam" : "") + (fleck ? "-fleck" : "") + (pieces ? "-pieces" : "");
   return m;
 }
 

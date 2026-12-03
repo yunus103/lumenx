@@ -36,10 +36,17 @@ import {
   type WashSpec,
 } from "./materials";
 import { lanternParts } from "./lantern";
+import { saltMaterial, saltPile } from "./salt";
+import { leatherMaterial, strapParts } from "./strap";
+import { groutMaterial, mosaicBoxParts, tileMaterial } from "./mosaic-box";
 import { arcAttribute, arcProfile, mosaicMaps, mosaicked } from "./mosaic";
-import type { BeadRing, BodySpec, Facets, FixedFinish, GlassPart, KitSpec, Mosaic, OpalShell, Plate, ProfilePoint, Relief, Ribs, StoneFinish } from "./specs";
+import { plateOutline, poseMatrix, posed, rodGeometry, tubeGeometry } from "./assembly";
+import type { Part } from "./specs";
+import type { BeadRing, BodySpec, Facets, FixedFinish, GlassPart, KitSpec, Mosaic, OpalShell, Plate, ProfilePoint, Relief, Ribs, StoneFinish, WoodZone } from "./specs";
 
 const v2 = (r: number, y: number) => new THREE.Vector2(r * CM, y * CM);
+// the stand-in body of an assembly with no body (KitSpec parts): never drawn
+const BARE: ProfilePoint[] = [[0, 0], [0.01, 0], [0.01, 0.01], [0, 0.01]];
 
 // Starting wood until the viewer applies the selected finish (before the first frame).
 const INITIAL_WOOD: WoodFinish = { early: "#c97f3b", late: "#94501f", rough: 0.55, clearcoat: 0.12 };
@@ -944,6 +951,16 @@ function flutedGeometry({ profile, thickness, flutes }: GlassPart, n: number, se
   return { ribs, inside: lathe([...inner].reverse(), seg), caps };
 }
 
+// An assembly part's mesh in its own frame (KitSpec parts)
+function partGeometry(p: Part, far: boolean, seg: number): THREE.BufferGeometry {
+  if (p.kind === "turned") return shaped(profileRuns(p.profile, far ? 32 : 160), seg, p.facets);
+  if (p.kind === "tube") return tubeGeometry(p);
+  if (p.kind === "rod") return rodGeometry(p);
+  // a plate's outline centred on the origin
+  const o = plateOutline(p);
+  return plateGeometry({ d: o.d, w: o.w, h: o.h, width: p.w, y: 0, thickness: p.t, bevel: p.bevel }).translate(0, (-p.w * o.h * CM) / o.w / 2, 0);
+}
+
 function opalSource({ profile }: OpalShell): ShadeSpec {
   const ys = profile.map((p) => p[1]);
   const r = Math.max(...profile.map((p) => p[0]));
@@ -978,7 +995,17 @@ export interface KitLamp {
   wood: boolean;
   footprint: number;
   exit: { y: number; r: number };
+  // where it stands (KitSpec mount)
+  mount: "table" | "wall" | "floor";
+  // a wall lamp's wall plane in its frame (m, KitSpec wall), when set: the viewer cuts away what is behind it
+  wallZ?: number;
+  // a fabric shade's colour, for the light it lets through onto a wall
+  glowTint?: THREE.Color;
+  // an assembly's exit rings, one per head: `exit` in the head's frame, `m` that frame in the lamp's
+  exits?: { y: number; r: number; m: THREE.Matrix4 }[];
   height: number;
+  // the finish shown for the viewer's: the lamp's own (KitSpec finish) when the product lists none
+  ownFinish(f: Finish3D): Finish3D;
   receive(m: THREE.Material): void;
   setFinish(f: Finish3D): void;
   // the selected Sanity shade option's colour (ShadeSpec optionColor), null for none; a no-op on other lamps
@@ -1006,7 +1033,12 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   // a frame lantern (KitSpec lantern) is built from its own parts; its base as a turned disc stands in for the body in
   // the turned-body light and shadow tests, and nothing turned is drawn
   const lantern = spec.lantern ? lanternParts(spec.lantern, far) : null;
-  const b: BodySpec = spec.body ?? { profile: lantern!.shadow, foot: { r: 0, h: 0 } };
+  // a mosaic box (KitSpec mosaicBox) likewise: its corners' circle stands in for it
+  const box = spec.mosaicBox ? mosaicBoxParts(spec.mosaicBox, far) : null;
+  // an assembly with no body (KitSpec parts only): a hair-thin disc stands in for it, not drawn
+  const bare = !spec.body && !lantern && !box;
+  // a wood lantern (Lantern wood) is a wood body to the finish and the lighting
+  const b: BodySpec = spec.body ?? { profile: lantern?.shadow ?? box?.shadow ?? BARE, foot: { r: 0, h: 0 }, grain: spec.lantern?.wood };
   const runs = profileRuns(b.profile, far ? 32 : 220);
   const prof = runs.flat();
   const top = Math.max(...prof.map((p) => p.y));
@@ -1019,13 +1051,13 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     spec.shade ??
     (hat
       ? { y: hat.led.y - 0.1, h: 0.1, rBottom: hat.led.rOut, rTop: 0, thickness: 0, tape: 0, transmission: 0, liner: 0 }
-      : opalSource(lantern ? { profile: lantern.candle, transmission: 0 } : spec.opal!));
+      : opalSource(lantern ? { profile: lantern.candle, transmission: 0 } : box ? { profile: box.shadow, transmission: 0 } : spec.opal!));
   const spill = !!spec.light.spill;
   const byLiner = <M extends THREE.Material>(m: M, wash?: WashSpec) => {
     lit.push(linerLit(m, source, prof, top, wash, spill, !!lantern));
     return m;
   };
-  const wood = b.grain ? woodMaterial(INITIAL_WOOD, b.grain) : null;
+  const wood = b.grain ? woodMaterial(INITIAL_WOOD, b.grain, !!lantern) : null;
   // far copies of a metal lamp skip the liner's highlight: on a few blurred pixels it only sparkles
   const metal = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.3 });
   // the stem that hides part of the LED disc: the thinnest part of the body's upper half
@@ -1057,7 +1089,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   const woodTones = Object.entries(spec.woodTone ?? {}).map(([slug, t]) => [finish3D({ slug: { current: slug } }).wood, t] as const);
   // parts in a fixed finish (FixedFinish, button rings and centres): one material per finish, lit as metal or paint
   // by its own metalness, as the body is by the selected finish's
-  const fixed = new Map<string, { m: THREE.MeshPhysicalMaterial; u?: LinerUniforms; limit?: { value: number }; top: number }>();
+  const fixed = new Map<string, { m: THREE.MeshPhysicalMaterial; u?: LinerUniforms; limit?: { value: number }; top: number; wood?: boolean }>();
   // `lit`: its own material, which the viewer also drives as an emitter (HatSpec inside). `brush`: patched for the
   // zone's brushing lines (FixedFinish brush). Far copies treat it as their metal body: no liner, roughness 0.55 or more.
   const fixedMat = (slug: string, rough?: number, lit = false, brush = false) => {
@@ -1098,14 +1130,29 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     }
     return z.m;
   };
+  // a wood zone (WoodZone): turned wood in its own finish whatever the selected one, lit as a wood body
+  const woodZoneMat = (wz: WoodZone["wood"]) => {
+    const key = "wood:" + JSON.stringify(wz);
+    let z = fixed.get(key);
+    if (!z) {
+      const m = woodMaterial(wz.tone ?? finish3D({ slug: { current: wz.finish } }).wood!, wz.grain);
+      m.userData.uniforms.uRings.value *= wz.tone?.contrast ?? 1;
+      if (wz.tone?.coatRough !== undefined) m.clearcoatRoughness = wz.tone.coatRough;
+      m.userData.envI = 0.2;
+      z = { m, u: linerLit(m, source, prof, top, woodWash, spill, !!lantern), top: BODY_LIMIT, wood: true };
+      fixed.set(key, z);
+    }
+    return z.m;
+  };
   // the runs of each fixed-finish zone as their own meshes, the rest in the selected finish. A part with no runs
   // (a hat wholly in fixed zones) gets no mesh: an empty geometry can't be built.
   type Zone = { runs: THREE.Vector2[][]; brush: number; mat: THREE.Material; by?: (readonly [Finish3D, THREE.Material])[] };
-  const zoned = (all: THREE.Vector2[][], zones: ((FixedFinish & { lit?: boolean }) | StoneFinish)[] = []) => ({
+  const zoned = (all: THREE.Vector2[][], zones: ((FixedFinish & { lit?: boolean }) | StoneFinish | WoodZone)[] = []) => ({
     rest: all.filter((run) => !zones.some((z) => within(run, z.from, z.to))),
     zones: zones.flatMap((z): Zone[] => {
       const runs = all.filter((run) => within(run, z.from, z.to));
       if ("stone" in z) return runs.length ? [{ runs, brush: 0, mat: stoneMat(z.stone) }] : [];
+      if ("wood" in z) return runs.length ? [{ runs, brush: 0, mat: woodZoneMat(z.wood) }] : [];
       const brush = far ? 0 : (z.brush ?? 0);
       if (!runs.length) return [];
       if (z.finish !== "body") return [{ runs, brush, mat: fixedMat(z.finish, z.rough, z.lit, brush > 0) }];
@@ -1140,7 +1187,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   const marb = marble && marbled(surface, marble.vein, marble.scale, marble.width / 10, marble.style, undefined, marble.specks);
   const marbleAs = marble && finish3D({ slug: { current: marble.finish } });
   const probeHide: THREE.Mesh[] = [];
-  if (bodyZones.rest.length && !lantern) {
+  if (bodyZones.rest.length && !lantern && !box && !bare) {
     const bodyMesh = add(brushed(shaped(bodyZones.rest, far ? 24 : 200, b.facets), b.brush), surface);
     bodyMesh.customDistanceMaterial = noRing;
     probeHide.push(bodyMesh);
@@ -1192,7 +1239,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       m.position.set(at * Math.sin(a) * CM, r * CM, at * Math.cos(a) * CM);
       m.customDistanceMaterial = noRing;
     }
-  } else if (!far && !lantern) {
+  } else if (!far && !lantern && !box && !bare && b.foot.h > 0) {
     const rubber = new THREE.MeshStandardMaterial({ color: "#141312", roughness: 0.85 });
     const plain = b.foot.rBottom === undefined && !b.foot.round;
     const foot = add(plain ? new THREE.CylinderGeometry(b.foot.r * CM, b.foot.r * CM * 0.97, b.foot.h * CM, 64) : footGeometry(b.foot), rubber);
@@ -1201,6 +1248,24 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   }
   // a lantern's frame, plates and handle: one mesh in the body's finish, lit by the candle
   if (lantern) bodyPart(lantern.metal);
+  // its parts in a fixed finish (a black foot)
+  for (const f of lantern?.fixed ?? []) bodyPart(f.geo, fixedMat(f.finish, f.rough));
+  // a leather strap handle (KitSpec strap) and its rivets
+  const st = spec.strap ? strapParts(spec.strap, far) : null;
+  if (spec.strap && st) {
+    const leather = byLiner(leatherMaterial(spec.strap.color, far ? undefined : spec.strap.stitch));
+    leather.userData.envI = 0.3;
+    bodyPart(st.leather, leather);
+    if (st.rivets) bodyPart(st.rivets, fixedMat(spec.strap.rivets!.finish));
+  }
+  // a mosaic box's slab and feet, in their own finish
+  if (box) bodyPart(box.base, fixedMat(spec.mosaicBox!.base.finish ?? "beyaz", 0.35));
+  // assembly parts (KitSpec parts), each placed by its pose; unlike the body they cast their shadows from the exit
+  // lights (the table's ring shadow knows only the turned body)
+  for (const p of spec.parts ?? []) {
+    const geo = partGeometry(p, far, round).applyMatrix4(poseMatrix(p));
+    probeHide.push(add(brushed(geo, b.brush), p.finish ? fixedMat(p.finish, p.rough) : surface));
+  }
 
   /* details on the body surface */
   const brass = new THREE.MeshPhysicalMaterial({ color: "#d9b26a", metalness: 1, roughness: 0.28 });
@@ -1257,6 +1322,9 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     return glaze(m, 0.06);
   };
 
+  // what is built from here to the light is the head, which a pose may place (KitSpec head)
+  const headFrom = g.children.length;
+
   /* shade */
   const fabrics: ReturnType<typeof fabricMaterial>[] = [];
   // moulded glazed shells (Relief) reflect the lit scene as the metals do: the glaze's highlights on every crest
@@ -1286,7 +1354,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       const slant = Math.hypot(s.h, s.rBottom - s.rTop);
       woven(outer, [Math.round(circ / s.weave.pitch), slant / s.weave.pitch], s.weave.open, s.weave.irregular, s.weave.night);
     }
-    const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: s.color ?? "#efe6d2", transmission: s.liner, inward: true, facing, smooth, leak: s.glowLeak });
+    const inner = s.opal ? opalMaterial(s.liner, true) : fabricMaterial({ color: s.linerColor ?? s.color ?? "#efe6d2", transmission: s.liner, inward: true, facing, smooth, leak: s.glowLeak });
     if (pleats?.ribs) ribbed(inner, pleats.ribs);
     const own = typeof s.optionColor === "object" ? s.optionColor : {};
     if (s.optionColor && !s.opal)
@@ -1305,7 +1373,9 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     // The fabric casts shadows from its outer faces only: daylight from outside is blocked, but the glow light inside
     // still gets out through the walls, as the light the fabric transmits does
     // (tape and cap, a few millimetres of fabric, cast none: lit from inside they glow too)
-    outer.shadowSide = THREE.FrontSide;
+    // On a wall (KitSpec mount) the wall stands a few cm behind the shade: the fabric blocks the exit lights both
+    // ways, and the light it lets through comes from the viewer's tinted glow light (KitLamp glowTint)
+    outer.shadowSide = spec.mount === "wall" ? THREE.DoubleSide : THREE.FrontSide;
     const t2 = s.thickness / 2;
     const rAt = (y: number) => s.rBottom + ((s.rTop - s.rBottom) * (y - y0)) / s.h;
     if (s.profile && pleats) {
@@ -1478,13 +1548,32 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     add(shell, inside, false);
   };
   if (spec.opal) opalShell(spec.opal);
+  if (box) {
+    // the glass tiles and the grout glow from the light inside, as a shade does; the probe stands in front of them
+    const mb = spec.mosaicBox!;
+    const tiles = tileMaterial(mb, [mb.tiles, ...Object.values(mb.byFinish ?? {})]);
+    const grout = groutMaterial(mb);
+    fabrics.push(tiles, grout);
+    glazed.push(tiles);
+    tiles.userData.envI = 1;
+    probeHide.push(add(box.tiles, tiles), add(box.grout, grout));
+  }
   if (lantern) {
-    const c = spec.lantern!.candle;
-    const candle: OpalShell = { profile: lantern.candle, transmission: c.transmission, rough: c.rough, tint: c.tint, alabaster: c.alabaster };
+    const L = spec.lantern!;
+    const c = L.candle;
     // the viewer's reflection probe stands inside a lantern's frame: the candle stays out of its capture, or every
     // face of the frame would mirror it from a few cm
     const n = g.children.length;
-    opalShell(candle, lantern.melt(shaped(profileRuns(candle.profile, far ? 16 : 120), round)));
+    if (c) {
+      const candle: OpalShell = { profile: lantern.candle, transmission: c.transmission, rough: c.rough, tint: c.tint, alabaster: c.alabaster };
+      opalShell(candle, lantern.melt(shaped(profileRuns(candle.profile, far ? 16 : 120), round)));
+    }
+    // a salt pile (Lantern salt) instead: glowing from the light inside it, casting no shadow (it is the source)
+    if (L.salt) {
+      const salt = saltMaterial(L.salt.glow.strength, L.salt.glow.fade);
+      glowing.push(salt.u);
+      add(saltPile(L.salt, L.floor.y, L.sides.style !== "bars"), salt.m, false);
+    }
     probeHide.push(...(g.children.slice(n) as THREE.Mesh[]));
   }
 
@@ -1537,6 +1626,13 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
 
   /* metal hat over an LED disc */
   const emitters: KitLamp["emitters"] = [];
+  // a lantern's glowing post strips (sides glow): opal, driven as an LED
+  const sg = spec.lantern && spec.lantern.sides.style !== "bars" ? spec.lantern.sides.glow : undefined;
+  if (lantern?.glow && sg) {
+    const strip = new THREE.MeshStandardMaterial({ color: "#f4f1ea", roughness: 0.5, emissive: "#ffffff", emissiveIntensity: 0, side: THREE.DoubleSide });
+    probeHide.push(add(lantern.glow, strip, false));
+    emitters.push({ m: strip, gain: sg.strength });
+  }
   if (hat) {
     const inside = far ? undefined : hat.inside;
     const hatZones = zoned(profileRuns(hat.profile, far ? 16 : 120), [...(hat.fixed ?? []), ...(inside ? [{ ...inside, lit: true }] : [])]);
@@ -1558,9 +1654,29 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     }
   }
 
+  // a posed head (KitSpec head): its meshes in their own group, placed by the pose
+  const headM = spec.head && posed(spec.head) ? poseMatrix(spec.head) : null;
+  if (headM) {
+    const hg = new THREE.Group();
+    hg.add(...g.children.slice(headFrom));
+    hg.applyMatrix4(headM);
+    g.add(hg);
+  }
+  // more heads (KitSpec heads): each a lamp of its own with no body, placed by its pose
+  const subs = (spec.heads ?? []).map((h) => {
+    const sub = buildLamp({ ...h, parts: [], mount: spec.mount } as KitSpec, far);
+    sub.group.applyMatrix4(poseMatrix(h));
+    g.add(sub.group);
+    return sub;
+  });
+  const assembly = !!(spec.parts || spec.head || spec.heads || spec.mount);
+
   /* light */
   const L = spec.light;
   const lampPos = new THREE.Vector3(0, L.y * CM, 0);
+  // the liner and ring tests see the head upright at its light: their frame's origin is this far under the light
+  const axisPos = lampPos.clone();
+  if (headM) lampPos.applyMatrix4(headM);
   const color = lampColor(L.kelvin);
   const cd = L.lumen / (4 * Math.PI);
   // below a hat, far enough from it to clear the shadow camera's near plane: the hat stops the light going upward
@@ -1569,7 +1685,11 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   // at half its height at least (lower, each point burns its own hot spot into the table), so the table takes a soft
   // glow round the base and nothing leaks out from under it
   const closedY = Math.max(L.y * CM, top / 2);
-  const exit = L.closed
+  // on a wall (KitSpec mount) the ring stands at the light inside the shade, which blocks it (see the shade): the
+  // openings cast the light's scallops on the wall, curved as a real lamp's, not cut level at the rim
+  const exit = spec.mount === "wall" && s
+    ? { y: L.y * CM, r: Math.min(s.rBottom, s.rTop) * 0.15 * CM }
+    : L.closed
     ? { y: closedY, r: radiusAt(prof, closedY) + 0.4 * CM }
     : lantern
       ? // a lantern's candle: its light leaves sideways over the floor, from the candle's middle
@@ -1578,11 +1698,18 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
       ? { y: (hat.led.y - 0.5) * CM, r: hat.led.rOut * 0.86 * CM }
       : { y: (source.y - 0.05) * CM, r: source.rBottom * 0.86 * CM };
   const rings: RingUniforms[] = [];
+  // the exit ring's height in that frame
+  const ringExit = headM ? { y: new THREE.Vector3(0, exit.y, 0).applyMatrix4(headM).y - lampPos.y + axisPos.y, r: exit.r } : exit;
+  // the lamp's own finish when the product lists none (KitSpec finish): the viewer's default finish3D({}) stands for none
+  const own = spec.finish ? finish3D({ slug: { current: spec.finish } }) : null;
+  const ownFinish = (f: Finish3D) => (own && f.hex === "#888888" && f.metal === 0 && !f.wood ? own : f);
   // the tallest part (Beliz's finial tops the body's profile, above its opal; Karo's hat stands 4.3 cm above its shade)
   const ys = (p?: ProfilePoint[]) => p?.map((q) => q[1]) ?? [];
-  const heightCm = s
+  const heightCm = Math.max(st?.top ?? 0, s
     ? Math.max((s.profile ? Math.max(...s.profile.map((p) => p[1])) : s.y + s.h + s.thickness) + (spec.topButton?.h || 0), ...ys(hat?.profile))
-    : Math.max(...ys(b.profile), ...ys(hat?.profile), ...ys(hat?.opal && "profile" in hat.opal ? hat.opal.profile : undefined), ...ys(spec.opal?.profile), ...ys(spec.glass?.profile), ...(spec.plate ? [spec.plate.y + (spec.plate.width * spec.plate.h) / spec.plate.w] : []), ...(lantern ? [lantern.top] : []));
+    : Math.max(...ys(b.profile), ...ys(hat?.profile), ...ys(hat?.opal && "profile" in hat.opal ? hat.opal.profile : undefined), ...ys(spec.opal?.profile), ...ys(spec.glass?.profile), ...(spec.plate ? [spec.plate.y + (spec.plate.width * spec.plate.h) / spec.plate.w] : []), ...(lantern ? [lantern.top] : []), ...(box ? [box.top] : [])));
+  // an assembly's top, whatever reaches it
+  const height = assembly ? new THREE.Box3().setFromObject(g).max.y : heightCm * CM;
 
   return {
     group: g,
@@ -1592,14 +1719,16 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     dimmer: L.dimmer,
     // far copies of metal and paint lamps take the probe capture too: under the room environment (a bright neutral
     // studio) they read milky white, chrome most of all. Far wood keeps the room's, as before; its fixed zones take the capture.
-    reflect:
-      far && wood
+    reflect: [
+      ...(far && wood
         ? [...fixed.values()].map((z) => z.m)
-        : [...(grip ? [brass, bodyBrass, steel, surface, grip] : [brass, bodyBrass, steel, surface]), ...(hatWood ? [hatWood] : []), ...[...fixed.values()].map((z) => z.m), ...reflectGlass, ...glazed],
-    clearEnv: lensGlass,
-    probeHide,
-    emitters,
-    glows: !!s || !hat,
+        : [...(grip ? [brass, bodyBrass, steel, surface, grip] : [brass, bodyBrass, steel, surface]), ...(hatWood ? [hatWood] : []), ...[...fixed.values()].map((z) => z.m), ...reflectGlass, ...glazed]),
+      ...subs.flatMap((h) => h.reflect),
+    ],
+    clearEnv: [...lensGlass, ...subs.flatMap((h) => h.clearEnv)],
+    probeHide: [...probeHide, ...subs.flatMap((h) => h.probeHide)],
+    emitters: [...emitters, ...subs.flatMap((h) => h.emitters)],
+    glows: !!s || !hat || subs.some((h) => h.glows),
     tint: L.color ? new THREE.Color(L.color) : undefined,
     wood: !!wood,
     footprint: Math.max(...prof.map((p) => p.x)),
@@ -1607,12 +1736,20 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     // rim doesn't cut the pool into petals (the liner spreads the light, there is no sharp cut-off), far enough
     // from the neck that it isn't lit from millimetres.
     exit,
-    height: heightCm * CM,
+    mount: spec.mount ?? "table",
+    wallZ: spec.mount === "wall" && spec.wall ? spec.wall.z * CM : undefined,
+    glowTint: s && !s.opal ? new THREE.Color(s.weave?.color ?? s.color ?? "#eee4cc") : undefined,
+    exits: assembly ? [{ ...exit, m: headM ?? new THREE.Matrix4() }, ...subs.flatMap((h) => h.exits!.map((e) => ({ ...e, m: h.group.matrix.clone().multiply(e.m) })))] : undefined,
+    height,
     // a surface under the lamp (the table) takes the body's shadow from the whole exit ring
     receive(m) {
-      rings.push(ringShadowed(m, prof, top, exit, !!L.closed));
+      rings.push(ringShadowed(m, prof, top, ringExit, !!L.closed));
     },
-    setFinish(f) {
+    ownFinish,
+    setFinish(f0) {
+      const f = ownFinish(f0);
+      for (const h of subs) h.setFinish(f);
+      box?.setFinish(f);
       // matched by value, as the finish may arrive as a copy
       for (const { mesh, by } of followers) mesh.material = by.find(([as]) => as.hex === f.hex && as.metal === f.metal)?.[1] ?? surface;
       if (!wood) {
@@ -1650,14 +1787,17 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
     },
     setShade(hex) {
       shadeColor(hex);
+      for (const h of subs) h.setShade(hex);
     },
     setExposure(exposure) {
+      for (const h of subs) h.setExposure(exposure);
       if (bodyLimit) bodyLimit.value = BODY_LIMIT / exposure;
       if (gripLimit) gripLimit.value = BODY_LIMIT / exposure;
       for (const z of fixed.values()) if (z.limit) z.limit.value = z.top / exposure;
     },
     setNeutral(amount) {
       neutral.value = amount;
+      for (const h of subs) h.setNeutral(amount);
     },
     // intensity in the viewer's light units (0 = off), position in world space; colour defaults to the spec's
     setLight(intensity, worldPos, c = color) {
@@ -1674,16 +1814,20 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
         u.uBounce.value = L.bounce;
         if (u.uSpill) u.uSpill.value = L.spill;
         u.uLampColor.value.copy(c);
-        u.uBase.value.copy(worldPos).sub(lampPos);
+        u.uBase.value.copy(worldPos).sub(axisPos);
       };
       for (const u of lit) liner(u, body);
-      for (const { m, u } of fixed.values()) if (u) liner(u, m.metalness > 0.5 ? L.body : L.body * PAINT_BODY);
+      for (const { m, u, wood } of fixed.values()) if (u) liner(u, wood || m.metalness > 0.5 ? L.body : L.body * PAINT_BODY);
       for (const u of glowing) {
         u.uGlowI.value = intensity;
         u.uGlowL.value.copy(worldPos);
         u.uGlowColor.value.copy(c);
       }
-      for (const u of rings) u.uBase.value.copy(worldPos).sub(lampPos);
+      for (const u of rings) u.uBase.value.copy(worldPos).sub(axisPos);
+      if (subs.length) {
+        g.updateWorldMatrix(true, true);
+        for (const h of subs) h.setLight(intensity, h.group.localToWorld(h.lampPos.clone()), c);
+      }
     },
   };
 }

@@ -245,6 +245,16 @@ export interface StoneFinish {
   };
 }
 
+// Opt-in: a wood zone, as a StoneFinish but turned wood (grain, figure, pores, rings, clearcoat) in one wood finish
+// whatever the buyer picks: a natural oak stem on a lamp sold in metal finishes (Denep). `finish` the wood slug, in
+// its calibrated stain or this lamp's `tone` (as KitSpec woodTone); `grain` its grain field (as BodySpec grain). Lit
+// as a wood body.
+export interface WoodZone {
+  from: number;
+  to: number;
+  wood: { finish: "ceviz" | "kayin" | "ahsap"; grain: Grain; tone?: WoodTone };
+}
+
 // Opt-in, on a stone zone or an opal shade (ShadeSpec decal): figurative painted decoration, flat-colour artwork
 // (DecalArt) drawn on a canvas at build and laid on the glaze round the axis: `count` repeats, the first centred
 // `angle` degrees round from the front (towards +x), each `width` cm wide along the surface (arc length at that
@@ -375,7 +385,7 @@ export interface HatSpec {
   grain?: Grain;
   facets?: Facets;
   opal?: OpalBand | OpalShell;
-  fixed?: (FixedFinish | StoneFinish)[];
+  fixed?: (FixedFinish | StoneFinish | WoodZone)[];
   // Opt-in: the hat's painted inside, lit by an LED hidden in a housing under it (Bella): a FixedFinish zone (its
   // runs between `from` and `to`) that takes the LED's light at night as lit paint, never brighter than about white,
   // and replaces the LED disc, which is then not drawn. Far copies keep the disc.
@@ -400,7 +410,7 @@ export interface BodySpec {
   ribs?: Ribs[];
   beads?: BeadRing[];
   facets?: Facets;
-  fixed?: (FixedFinish | StoneFinish)[];
+  fixed?: (FixedFinish | StoneFinish | WoodZone)[];
   // Opt-in: fine brushing lines round the axis (0-1, how strongly they break up the reflections; 0.5 is Torino's
   // satin brushed brass), on brushed metal finishes only (metalness above 0.5 and roughness 0.2 or more: not krom,
   // not paint) and with `antique`. A side view shows fine horizontal streaks, a flat top concentric ones. Not on
@@ -430,26 +440,185 @@ export interface BodySpec {
 // `handle`: `"loop"` an upright rounded loop on the top, facing front, `w` wide, `h` tall, bars `bar` wide, `depth`
 // thick, outer corners rounded `round` (bar); `"bail"` a round wire `wire` thick standing up from round pivots
 // (`pivot`: radius, 0.4) on the raised plate's sides, `w` wide (outside), its top `h` above the plate. A leather
-// strap (Pico, Svela) would be one more style.
+// strap is the top-level `strap` (Strap).
 // `candle`: an opal pillar `r` in radius and `h` tall on the floor, its top dished `dip` cm (0.3) and with `melt`
 // (opt-in) cm an uneven melted rim; `transmission`, `rough`, `tint`, `alabaster` as an OpalShell's. It is the light
 // source: the frame takes its light from the candle's wall (put `light.y` inside it, near the top).
+// Opt-in, the wooden salt lanterns (Lara, Sena, Verda):
+// `posts` `rail` as `[bottom, top]` heights; `slats`: `n` upright slats per side between the posts, `w` wide and `d`
+// deep from the outer face, evenly spaced (Lara).
+// `sides: "bars"`: a round plan, `count` slats `bar` wide (round the circle) and `depth` deep (inward), their outer
+// faces on the circle `w` across at `base` and `rTop` in radius at `h` (w / 2 when left out: upright; less: a cage
+// tapering to the top, Verda), the first centred `angle` degrees from the front towards +x; their ends meet `turned`
+// parts (drums, rings), which stand 0.03 cm inside the bars' faces, so each bar reads as set in a slot.
+// `base` (cm): the height the sides start at, when the parts under them are `boxes` or `turned` (plinth.h when left out).
+// `boxes`: square blocks centred on the axis, `w` × `d` (w) plan, `h` tall from `y`, edges bevelled (a tray, a cap
+// plate, a handle block: Lara); `turned`: parts turned from their own profile (r, y, corners as a body's): drums,
+// rings, discs, knobs (Sena, Verda). Both in the frame's material unless `finish` (a slug, e.g. "siyah" for a black
+// foot; `rough` overrides its roughness).
+// `wood`: the frame is wood in the selected wood finish (and `woodTone`), this grain drawn along each piece: each bar,
+// rail, slat and block has its own frame with y along its length (turned parts and boxes: along x), the pith and dir
+// as a body's grain but in that frame, every piece offset in the field so no two look alike.
+// `salt` (instead of `candle`): a pile of Himalayan rock-salt lumps filling the frame (see Salt), the light source.
 export interface Lantern {
   w: number;
   h: number;
   bevel?: number;
-  sides: { style: "posts"; post: number; rail: number } | { style: "rings"; bar: number; top: number; bottom: number; depth: number; round: number; inner: number; lip?: number };
+  sides:
+    | { style: "posts"; post: number; rail: number | [bottom: number, top: number]; slats?: { n: number; w: number; d: number }; glow?: PostGlow }
+    | { style: "rings"; bar: number; top: number; bottom: number; depth: number; round: number; inner: number; lip?: number; glow?: PostGlow }
+    | { style: "bars"; count: number; bar: number; depth: number; rTop?: number; angle?: number };
   plinth?: { h: number; inset: number };
+  base?: number;
+  boxes?: { w: number; d?: number; h: number; y: number; finish?: string; rough?: number }[];
+  turned?: { profile: ProfilePoint[]; finish?: string; rough?: number }[];
+  wood?: Grain;
   floor: { y: number; t?: number };
   lid?: { t: number; recess?: number };
   top?: { w: number; t: number; raise: number; spacer?: { r: number; inset: number } };
   glass?: boolean;
   handle?: { style: "loop"; w: number; h: number; bar: number; depth: number; round?: number } | { style: "bail"; w: number; h: number; wire: number; pivot?: number };
-  candle: { r: number; h: number; dip?: number; melt?: number; transmission: number; rough?: number; tint?: string; alabaster?: OpalShell["alabaster"] };
+  candle?: { r: number; h: number; dip?: number; melt?: number; transmission: number; rough?: number; tint?: string; alabaster?: OpalShell["alabaster"] };
+  salt?: Salt;
 }
 
-// A turned lamp has a `body`; a frame lantern a `lantern` instead.
-export type KitSpec = KitParts & ({ body: BodySpec; lantern?: undefined } | { body?: undefined; lantern: Lantern });
+// Opt-in, `posts` and `rings` sides (Pico): an LED strip behind an opal diffuser down each corner post's two inner
+// faces, between the rails: white by day, glowing near white at night (`strength`: the strips' brightness, as an
+// LED's emitter gain; `width`: the strip's share of the face, 0.7). With no `candle` or `salt` the strips are the
+// light source: the frame takes their light from inside and the table between and round the posts is lit.
+export interface PostGlow {
+  strength: number;
+  width?: number;
+}
+
+// Himalayan rock salt (Lantern salt): irregular faceted lumps about `size` cm across (each 0.75-1.25 times that),
+// packed from the floor (`floor.y`) up `h` cm, kept inside a plan `w` across at the bottom and `wTop` at the top (w
+// when left out): a square for a posts frame, a circle for bars. `seed` picks the pile (the same lamp every load).
+// By day pale salmon-orange lumps with whiter crystalline faces (`colors` replaces the palette, picked per lump,
+// repeat one to weight it); at night each glows from the light (`light.y`, put it in the pile's lower middle), `glow`
+// `strength` bright, fading over `fade` cm from the light, deeper orange further out. The frame takes its light from
+// the pile's outside.
+export interface Salt {
+  size: number;
+  w: number;
+  wTop?: number;
+  h: number;
+  seed?: number;
+  colors?: string[];
+  glow: { strength: number; fade: number };
+}
+
+// A leather strap handle (KitSpec strap): flat, `w` wide and `t` thick, rounded edges, in `color` (darker edges,
+// fine grain, a little gloss), optional `stitch` (a stitch line `inset` cm in from each edge on both faces, in
+// `color`). Its centreline: `loop`, a hairpin standing on two fixings, the loop's plane turned `angle` degrees about
+// the axis from facing front (towards +x), its ends `x` cm either side of the axis at height `y` (the rivets'
+// centres), carried on `tail` cm below them (1), the loop `width` cm across outside at its widest and its outer top
+// at `top`, the crown `crown` cm tall (width / 2); or `path`, any centreline (points in cm, a smooth curve through
+// them), the strap's width along `across` (the loop's plane normal). `rivets`: dome heads `r` in radius standing `h`
+// off the strap's outer face, in `finish` (a slug); on a loop at its two ends, on a path at the points `at`.
+export interface Strap {
+  w: number;
+  t: number;
+  color: string;
+  loop?: { angle: number; x: number; y: number; top: number; width: number; crown?: number; tail?: number };
+  path?: [x: number, y: number, z: number][];
+  across?: [x: number, y: number, z: number];
+  rivets?: { r: number; h: number; finish: string; at?: [x: number, y: number, z: number][] };
+  stitch?: { inset: number; color: string };
+}
+
+// A mosaic box (Lina, Gaye, Neva) instead of a turned body: a block covered on its four sides and top with thick
+// square glass tiles set in grout, standing on a slab on four feet, lit from inside (kit/mosaic-box.ts). cm; the front
+// (+z) face is `cols[0]` tiles across, the sides `cols[1]`, `rows` up; the top a `cols[0]` × `cols[1]` grid. Each
+// face's tiles cover only its own face of the core, so at every edge the tiles' ends show with a grout groove between.
+// `pitch`: tile plus joint, `[across, up]` or one for both; `joint` the gap; `thickness` the tile's; `round` the radius
+// of its edges; `tilt` (degrees, 2) each tile turned a little at random, as set by hand; `wave` (0-1, 0.5) the glass
+// face's hand-made ripple. `grout`: its `color`, `depth` below the tile faces (cm), `glow` its night light against a
+// white tile's (light leaks through the joints: brighter than the tiles), `sparkle` (0-1) glitter grains.
+// `base`: the slab, `h` tall, `inset` cm in from the tiles' faces, `round` its edges, satin white (`beyaz`) unless `finish` (a slug).
+// `feet`: four round feet `r` × `h` (rounded `round`), centres `inset` cm in from the slab's sides.
+// `tiles`: the glass (MosaicBoxTiles), `byFinish` the glass for other finishes (slug: tiles), for lamps sold in
+// several mosaic colours. `button`: a tile with the touch key under it (`face` "top" or "front", `col`, `row`, from
+// the left / front / bottom), darker at night: `glow` of its light (0.12). `transmission`: the glow's strength, as an opal's.
+export interface MosaicBox {
+  cols: [front: number, side: number];
+  rows: number;
+  pitch: number | [across: number, up: number];
+  joint: number;
+  thickness: number;
+  round: number;
+  tilt?: number;
+  wave?: number;
+  grout: { color: string; depth: number; glow: number; sparkle?: number };
+  base: { h: number; inset: number; round: number; finish?: string };
+  feet: { r: number; h: number; inset: number; round?: number };
+  tiles: MosaicBoxTiles;
+  byFinish?: Record<string, MosaicBoxTiles>;
+  button?: { face: "top" | "front"; col: number; row: number; glow?: number };
+  transmission: number;
+}
+
+// The glass of a mosaic box: `colors` picked per tile at random (repeat one to weight it), each a hex or
+// `{ color, glow?, film? }` (`glow` its night colour, the day colour when left out). `film` (opt-in, here for every
+// tile or per colour): thin-film iridescence, a pearl glaze's rainbow sheen, `amount` 0-1 and the film's thickness
+// range in nm (`[min, max]`, each tile its own within it: ~250-450 pink-gold-green, 500-700 blue-violet). `frost`
+// (0-1): the share of tiles showing the white backing as a wavy pale patch low on the tile (pearl tiles); `crackle`
+// (0-1): crazed ice glass, fine pale cracks inside each tile (Neva); `jitter` (0-1, 0.1) each tile's own shade.
+export type MosaicBoxColor = string | { color: string; glow?: string; film?: MosaicFilm };
+export interface MosaicFilm {
+  amount: number;
+  thickness: [min: number, max: number];
+}
+export interface MosaicBoxTiles {
+  colors: MosaicBoxColor[];
+  film?: MosaicFilm;
+  frost?: number;
+  crackle?: number;
+  jitter?: number;
+}
+
+// Assemblies (kit/assembly.ts): parts placed anywhere in the lamp's frame, for arms, off-axis heads, wall and floor
+// lamps. The frame is the turned lamp's: cm, x right, y up, z towards the front (out of the wall for a wall lamp).
+// `at`: where the part's own origin goes; `rot`: degrees about x (tilt: +y towards +z), y (turn) and z, applied z
+// first, then x, then y (three.js Euler order "YXZ").
+export interface Pose {
+  at?: [x: number, y: number, z: number];
+  rot?: [x: number, y: number, z: number];
+}
+
+// Every part is metal in the selected finish unless `finish` (a slug) fixes it, `rough` then its roughness.
+// "turned": a profile turned about the part's own y axis (as a body; `facets` as there), e.g. a wall rose (rot
+// [90, 0, 0] points its axis out of the wall), a socket, a knuckle, a second shade's holder.
+// "tube": a bar swept along `path` (points in the part's frame), round (`r`) or rectangular (`size`: [across, deep],
+// edges rounded `round` cm); at each inner point it bends round `bend` cm (one for all or one per inner point) or,
+// at 0, meets in a sharp mitre. A rectangular section's `deep` side starts along the part's +z (along +y when the
+// first leg runs along z) and is carried along the path without twisting. Ends are cut flat.
+// "plate": a flat plate in the part's x-y plane, `t` thick (z from -t/2 to t/2), its edges bevelled `bevel` cm
+// (t / 6): a `w` × `h` rectangle with corners rounded `round` cm (w = h = 2 × round: a disc), or the outline `d` (an
+// SVG path of absolute M/L/Z loops in a `box` [w, h] units box, y down; a loop inside an odd number of others is a
+// hole), scaled to `w` wide and centred on the origin: a laser-cut silhouette, a back plate.
+// "rod": a round bar `r` thick along a smooth curve through `points` (centripetal Catmull-Rom; `closed` joins the
+// last point to the first): a twisted figure-eight, an oval ring, a bent hook; open ends are rounded.
+export type Part = Pose & { finish?: string; rough?: number } & (
+    | { kind: "turned"; profile: ProfilePoint[]; facets?: Facets }
+    | { kind: "tube"; path: [number, number, number][]; r?: number; size?: [across: number, deep: number]; round?: number; bend?: number | number[] }
+    | { kind: "plate"; w: number; h: number; t: number; round?: number; bevel?: number; d?: string; box?: [w: number, h: number] }
+    | { kind: "rod"; points: [number, number, number][]; r: number; closed?: boolean }
+  );
+
+// A second (third...) light-giving head on an assembly (Evren's two shades): its own shade, hat or opal part and
+// light, built as a lamp of its own on its own axis and placed by its pose; the same finish and shade option.
+export type Head = Pose & Pick<KitParts, "shade" | "hat" | "opal" | "glass" | "topButton" | "light">;
+
+// A turned lamp has a `body`; a frame lantern a `lantern` instead; a mosaic box a `mosaicBox`; an assembly may have
+// only `parts`.
+export type KitSpec = KitParts &
+  (
+    | { body: BodySpec; lantern?: undefined; mosaicBox?: undefined }
+    | { body?: undefined; lantern: Lantern; mosaicBox?: undefined }
+    | { body?: undefined; lantern?: undefined; mosaicBox: MosaicBox }
+    | { body?: undefined; lantern?: undefined; mosaicBox?: undefined; parts: Part[] }
+  );
 
 interface KitParts {
   shade?: ShadeSpec;
@@ -467,6 +636,8 @@ interface KitParts {
   // or a slug from finishes.ts; brass when left out.
   topButton?: { r: number; h: number; shape?: ProfilePoint[]; finish?: string };
   plate?: Plate;
+  // Opt-in: a leather strap handle (see Strap), on a lantern or a turned body
+  strap?: Strap;
   // Opt-in, see OpalShell and GlassPart. A lamp without a shade or a hat needs `opal`.
   opal?: OpalShell;
   glass?: GlassPart;
@@ -483,6 +654,24 @@ interface KitParts {
   // Opt-in: finishes (slugs from finishes.ts) that are another casting, built from their own whole spec instead of
   // this one (Amore's all-beech `ahsap` body). Picking one rebuilds the lamp; its own `variants` are ignored.
   variants?: Record<string, KitSpec>;
+  // Opt-in, assemblies (see Part): where the lamp stands in the viewer's room. "table" (default): on the table, its
+  // y = 0 on the table top. "wall": on a plastered wall behind the table, the wall at the lamp's furthest-back point
+  // (its lowest z), the lamp's middle about 1.5 m above the floor and its bottom at least 15 cm above the wainscot's
+  // cap. "floor": on the floor beside the table, y = 0 on the floor.
+  mount?: "table" | "wall" | "floor";
+  // Opt-in, "wall": the wall's plane at `z` cm in the lamp's frame instead of its furthest-back point; whatever is
+  // behind it is cut away (a half drum flat against the wall: Hebe, `z: 0` on the axis). Its lights stay 2 cm in front.
+  wall?: { z: number };
+  // Opt-in: parts placed in the lamp's frame (see Part), in the selected finish
+  parts?: Part[];
+  // Opt-in: the light-giving head (shade, hat, opal, glass, top button and the light, whose `y` and profiles are then
+  // in the head's own frame) placed by this pose, the body staying on the lamp's axis (Arya's spot head, tilted on
+  // its pin beside the stem). The body's lighting from the head treats the head as upright at its light.
+  head?: Pose;
+  // Opt-in: more light-giving heads (see Head)
+  heads?: Head[];
+  // Opt-in: the finish (a slug) the lamp shows when the product lists none (wall and floor lamps sold in one finish)
+  finish?: string;
 }
 
 const loaded: Record<string, KitSpec> = {};

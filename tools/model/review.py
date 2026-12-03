@@ -134,6 +134,8 @@ def top_button(tb: dict, yb: float) -> np.ndarray:
 
 
 SQUARE, FLAT = 1, 2  # outline kinds in a third column: a square section (r its half-side), a flat part facing front
+RECT = 3  # a rectangular section, r its half-width across the front, a fourth column its depth over its width
+SEEN = 4  # already projected for the photo's azimuth: r is the half-width the camera sees (a strap loop)
 
 
 def kind(o: np.ndarray) -> int:
@@ -154,11 +156,19 @@ def lantern_parts(L: dict) -> list[np.ndarray]:
     """A frame lantern's (KitSpec lantern) outlines: the frame, plinth and raised plate as square sections, the handle
     flat, the candle turned."""
     w, h = L["w"] / 2, L["h"]
-    y0 = L.get("plinth", {}).get("h", 0)
+    y0 = L.get("base", L.get("plinth", {}).get("h", 0))
     s = L["sides"]
-    out = [rounded(w, y0, h, s.get("round", 0), SQUARE)]
+    if s["style"] == "bars":  # slats round a circle, leaning in to rTop
+        out = [np.array([[0, y0], [w, y0], [s.get("rTop", w), h], [0, h]], float)]
+    else:
+        out = [rounded(w, y0, h, s.get("round", 0), SQUARE)]
     if p := L.get("plinth"):
-        out.append(rounded(w - p["inset"], 0, y0, 0, SQUARE))
+        out.append(rounded(w - p["inset"], 0, p["h"], 0, SQUARE))
+    rect = lambda o, a: np.column_stack([o, np.full(len(o), a)])  # noqa: E731
+    for b in L.get("boxes", []):
+        out.append(rect(rounded(b["w"] / 2, b["y"], b["y"] + b["h"], 0, RECT), b.get("d", b["w"]) / b["w"]))
+    for t in L.get("turned", []):
+        out.append(turned(t["profile"]))
     top = h
     t = L.get("top")
     if t:
@@ -169,15 +179,82 @@ def lantern_parts(L: dict) -> list[np.ndarray]:
     elif hd:
         py = h + t["raise"] + t["t"] / 2 if t else h
         out.append(rounded(hd["w"] / 2 + hd["wire"] / 2, py, top + hd["h"], 0.5, FLAT, bottom=False))
-    c, fy = L["candle"], L["floor"]["y"]
-    out.append(np.array([[0, fy], [c["r"], fy], [c["r"], fy + c["h"]], [0, fy + c["h"]]], float))
+    if c := L.get("candle"):  # a salt pile stays inside the frame
+        fy = L["floor"]["y"]
+        out.append(np.array([[0, fy], [c["r"], fy], [c["r"], fy + c["h"]], [0, fy + c["h"]]], float))
     return out
+
+
+def loop_line(l: dict, t: float) -> np.ndarray:
+    """A strap loop's centreline in its plane (u, y), as loopLine in kit/strap.ts."""
+    tail = l.get("tail", 1)
+    W = l["width"] / 2 - t / 2
+    crown = l.get("crown", l["width"] / 2) - t / 2
+    yc = max(l["top"] - t / 2 - crown, l["y"] + 0.5)
+    k = (yc - l["y"]) * 0.45
+    p = np.array([[-l["x"], l["y"]], [-l["x"], l["y"] + k], [-W, yc - k], [-W, yc]])
+    s = np.linspace(0, 1, 49)[1:, None]
+    leg = (1 - s) ** 3 * p[0] + 3 * (1 - s) ** 2 * s * p[1] + 3 * (1 - s) * s**2 * p[2] + s**3 * p[3]
+    left = np.vstack([np.column_stack([np.full(9, -l["x"]), l["y"] - tail + tail * np.arange(9) / 8]), leg])
+    a = np.pi - np.pi * np.arange(1, 64) / 64
+    top = np.column_stack([W * np.cos(a), yc + crown * np.sin(a)])
+    right = (left * [-1, 1])[::-1]
+    return np.vstack([left, top, right])
+
+
+def strap_part(S: dict) -> np.ndarray:
+    """A leather strap (KitSpec strap) as the photo camera sees it: the half-width per height, already projected (SEEN)."""
+    t, hw = S["t"], S["w"] / 2
+    az = math.radians(AZIMUTH)
+    if l := S.get("loop"):
+        rel = math.radians(l["angle"]) + az
+        c = loop_line(l, t)
+        d = np.gradient(c, axis=0)
+        nrm = np.column_stack([-d[:, 1], d[:, 0]]) / np.maximum(np.hypot(d[:, 0], d[:, 1]), 1e-9)[:, None]
+        pts = [(c + sgn * nrm * t / 2) for sgn in (-1, 1)]
+        xs = np.concatenate([p[:, 0] for p in pts])
+        ys = np.concatenate([p[:, 1] for p in pts])
+        r = np.abs(xs * math.cos(rel)) + hw * abs(math.sin(rel))
+        if rv := S.get("rivets"):  # the dome heads on the outer face at the ends
+            ry = l["y"] + np.linspace(-rv["r"], rv["r"], 9)
+            rr = (l["x"] + t / 2 + rv["h"] * np.sqrt(1 - np.linspace(-1, 1, 9) ** 2)) * abs(math.cos(rel)) + rv["r"] * abs(math.sin(rel))
+            r, ys = np.concatenate([r, rr]), np.concatenate([ys, ry])
+    else:
+        p = np.array(S["path"], float)
+        a = np.array(S.get("across", [0, 0, 1]), float)
+        a /= np.linalg.norm(a)
+        r = np.abs(p[:, 0] * math.cos(az) + p[:, 2] * math.sin(az)) + hw * abs(a[0] * math.cos(az) + a[2] * math.sin(az)) + t / 2
+        ys = p[:, 1]
+    bins = np.arange(ys.min(), ys.max() + 0.2, 0.2)
+    k = np.digitize(ys, bins)
+    rows = [[r[k == i].max(), ys[k == i].mean()] for i in np.unique(k)]
+    pts = np.array([[0, ys.min()], *rows, [0, ys.max()]], float)
+    return np.column_stack([pts, np.full(len(pts), SEEN)])
+
+
+def mosaic_box_parts(B: dict) -> list[np.ndarray]:
+    """A mosaic box's (KitSpec mosaicBox) outlines: the tiled block, the slab and the feet's outer edges as rectangles."""
+    p = B["pitch"] if isinstance(B["pitch"], list) else [B["pitch"], B["pitch"]]
+    t = B["thickness"]
+    w, d = B["cols"][0] * p[0] + 2 * t, B["cols"][1] * p[0] + 2 * t
+    y0 = B["feet"]["h"] + B["base"]["h"]
+    top = y0 + B["rows"] * p[1] + t
+    bw, bd = w - 2 * B["base"]["inset"], d - 2 * B["base"]["inset"]
+    f = B["feet"]
+    rect = lambda o, a: np.column_stack([o, np.full(len(o), a)])  # noqa: E731
+    return [
+        rect(rounded(w / 2, y0, top, B["round"], RECT), d / w),
+        rect(rounded(bw / 2, f["h"], y0, min(B["base"]["round"], B["base"]["h"] / 2), RECT), bd / bw),
+        rect(rounded(bw / 2 - f["inset"] + f["r"], 0, f["h"], 0, RECT), (bd / 2 - f["inset"] + f["r"]) / (bw / 2 - f["inset"] + f["r"])),
+    ]
 
 
 def parts(spec: dict) -> list[np.ndarray]:
     """(r, y) outlines of every turned part, in cm, as build.ts makes them."""
+    if "mosaicBox" in spec:
+        return mosaic_box_parts(spec["mosaicBox"])
     if "lantern" in spec:
-        return lantern_parts(spec["lantern"])
+        return lantern_parts(spec["lantern"]) + ([strap_part(spec["strap"])] if "strap" in spec else [])
     out = [faceted(turned(spec["body"]["profile"]), spec["body"].get("facets"))]
     out.append(foot(spec["body"]["foot"]))
     if hat := spec.get("hat"):
@@ -224,6 +301,8 @@ def parts(spec: dict) -> list[np.ndarray]:
         o = max(loops, key=lambda q: np.ptp(q[:, 0]) * np.ptp(q[:, 1]))
         o = np.vstack([o, o[:1]])
         out.append(np.stack([np.abs(o[:, 0] - pl["w"] / 2) * k, pl["y"] + (pl["h"] - o[:, 1]) * k], 1))
+    if st := spec.get("strap"):
+        out.append(strap_part(st))
     return out
 
 
@@ -311,6 +390,7 @@ def seen_frame(outlines: list[np.ndarray], height: float, eye: tuple[float, floa
         0: (np.sin(ring), np.cos(ring)),
         SQUARE: (sq[0] * math.cos(az) + sq[1] * math.sin(az), -sq[0] * math.sin(az) + sq[1] * math.cos(az)),
         FLAT: (np.array([-math.cos(az), math.cos(az)]), np.array([math.sin(az), -math.sin(az)])),
+        SEEN: (np.array([-1.0, 1.0]), np.zeros(2)),
     }
     us, vs = [], []
     for k, (sx, sz) in shapes.items():
@@ -318,6 +398,14 @@ def seen_frame(outlines: list[np.ndarray], height: float, eye: tuple[float, floa
         if not own:
             continue
         r = envelope(own, ys)
+        depth = dist - np.outer(r, sz)
+        us.append((np.outer(r, sx) / depth).ravel())
+        vs.append((-ys[:, None] / dist + (e - ys)[:, None] * (1 / depth - 1 / dist)).ravel())
+    for a in sorted({float(o[0, 3]) for o in outlines if kind(o) == RECT}):  # rectangles, each depth over width
+        own = [o for o in outlines if kind(o) == RECT and float(o[0, 3]) == a]
+        r = envelope(own, ys)
+        qx, qz = sq[0], sq[1] * a
+        sx, sz = qx * math.cos(az) + qz * math.sin(az), -qx * math.sin(az) + qz * math.cos(az)
         depth = dist - np.outer(r, sz)
         us.append((np.outer(r, sx) / depth).ravel())
         vs.append((-ys[:, None] / dist + (e - ys)[:, None] * (1 / depth - 1 / dist)).ravel())
@@ -437,6 +525,8 @@ def lamp_points(outlines: list[np.ndarray], height: float) -> np.ndarray:
     r = envelope(outlines, ys)
     if any(kind(o) == SQUARE for o in outlines):  # square sections by their corners
         r = np.maximum(r, envelope([o for o in outlines if kind(o) == SQUARE], ys) * math.sqrt(2))
+    for o in (o for o in outlines if kind(o) == RECT):  # rectangles by their corners
+        r = np.maximum(r, envelope([o], ys) * math.hypot(1, o[0, 3]))
     a = np.linspace(0, 2 * np.pi, 48, endpoint=False)
     return np.stack([np.outer(r, np.sin(a)), np.repeat(ys[:, None], a.size, 1), np.outer(r, np.cos(a))], -1).reshape(-1, 3) / 100
 
@@ -593,6 +683,11 @@ def main() -> None:
     # a finish that is another casting is fitted with its own spec (KitSpec variants)
     spec = spec.get("variants", {}).get(finish, spec)
     photo = image_path(image)
+    # an assembly (arms, off-axis heads, wall and floor lamps) is fitted by its 3D outline (assembly.py)
+    import assembly
+    if assembly.is_assembly(spec):
+        assembly.run(args, spec, product, image, finish, photo)
+        return
 
     outlines = parts(spec)
     height = float(max(o[:, 1].max() for o in outlines))

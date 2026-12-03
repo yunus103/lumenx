@@ -77,7 +77,11 @@ export function RenderTool() {
       v.resize();
       // no pull-back for narrow frames: each shot states its own camera
       v.fitAspect = 0;
-      v.setCamera(pos, target, fov);
+      // a wall or floor lamp's shots are in its own frame (KitSpec mount): moved with it into the room
+      const { Vector3 } = await import("three");
+      const frame = v.kit && v.kit.mount !== "table" ? v.kit.group.matrixWorld : null;
+      const at = (p: [number, number, number]) => (frame ? (new Vector3(...p).applyMatrix4(frame).toArray() as [number, number, number]) : p);
+      v.setCamera(at(pos), at(target), fov);
       v.apply(state);
 
       const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });

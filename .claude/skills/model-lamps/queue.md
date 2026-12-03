@@ -1,6 +1,6 @@
 # Modelling queue
 
-Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 131 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
+Ordered: the next batch is the first unchecked rows. Format: `- [ ] key | Sanity slug | note`. Tick a row when the lamp is linked with a night image; write "spec done, not linked" if a run stopped half way. Rebuilt on 2026-11-25 from Sanity (table lamps without `modelKey`); the note comes from the product copy and the cover photo, so check the photos. The 157 finished lamps are in `docs/HANDOFF.md` "Modelled lamps".
 
 Only table lamps are modelled (client, 2026-11-25). Light Design slugs can differ from the Sanity slug; the coordinator resolves them from `source.url`. Rows marked **price list** have no Light Design page: their only photo is the small one from the 2027 price list (`tools/data/ext-images/pricelist/<key>.png`, ~100–240 px wide) and there is no datasheet, so fit the proportions to that photo, take sizes from similar lamps, and say so in the HANDOFF notes (the client was asked for real photos). Newer lamps (and many price-list ones) have no datasheet: the 2027 catalogue (`arstar.com.tr/wp-content/uploads/2026/11/Lightdesign-sarjli-masa-lambasi-2027-katalog.pdf`) gives H, head Ø and base Ø, and many galleries have a labelled dimension photo (the catalogue downloads fine with `curl` and a browser User-Agent, 58 MB; read it with PyMuPDF, `fitz`: page 13–15 index, p.25 marble, p.30–33 wood, p.29 fabric, p.34 salt; the coordinator should read the batch's pages and pass the figures to the modellers, since pdf.js in the browser tab is blocked for agents). `extract.py` and `review.py` handle price-list products by slug.
 
@@ -82,23 +82,26 @@ Only table lamps are modelled (client, 2026-11-25). Light Design slugs can diffe
 - [x] solio | solio-sarjli-masa-lambasi | turned after all (no angled cut in any photo)
 - [x] garson-cagri-butonu | garson-cagri-butonu | a table call button, not a lamp: a small turned cylinder
 
-## Lanterns (`lantern` kit part since 2026-12-03: copy `enif.ts` for post frames, `azha.ts` for ring frames; strap handles, round/tapered plans and wood frames still need adding)
+## Lanterns (`lantern` kit part since 2026-12-03: copy `enif.ts` for post frames, `azha.ts` for ring frames, `lara`/`sena`/`verda` for wood, slats, salt and straps, `pico` for glowing posts)
 - [x] azha | azha-sarjli-masa-lambasi | wooden frame lantern with a handle, opal candle inside
 - [x] enif | enif-sarjli-masa-lambasi | square frame with a wire handle, candle
-- [ ] pico | pico-sarjli-masa-lambasi | white square frame lantern with a leather strap handle; datasheet 300×150 mm
-- [ ] svela | svela-sarjli-masa-lambasi | **price list**; ribbed opal cylinder on a satin-nickel base, leather strap
-- [ ] verda | verda-sarjli-masa-lambasi | **price list**; tapered wooden salt lantern, leather strap
-- [ ] lara | lara-sarjli-masa-lambasi | **price list**; square wooden salt lantern, leather strap
-- [ ] sena | sena-sarjli-masa-lambasi | **price list**; cylindrical wooden salt lantern, leather strap
+- [x] pico | pico-sarjli-masa-lambasi | white square frame lantern with a leather strap handle; datasheet 300×150 mm
+- [x] svela | svela-sarjli-masa-lambasi | **price list**; ribbed opal cylinder on a satin-nickel base, leather strap
+- [x] verda | verda-sarjli-masa-lambasi | **price list**; tapered wooden salt lantern, leather strap
+- [x] lara | lara-sarjli-masa-lambasi | **price list**; square wooden salt lantern, leather strap
+- [x] sena | sena-sarjli-masa-lambasi | **price list**; cylindrical wooden salt lantern, leather strap
 
-## Waiting on the client (not in the 2027 price list; maybe discontinued)
-- [ ] arya | arya-sarjli-masa-lambasi | small swivelling spot head: needs a tilted part
-- [ ] bilham | bilham-sarjli-masa-lambasi | two uprights and a handle bar, glass cylinder, candle
-- [ ] denep | denep-sarjli-masa-lambasi | pleated white shade, cylinder body
-- [ ] vega | vega-sarjli-masa-lambasi | transparent cone shade
-- [ ] dubhe | dubhe-sarjli-masa-lambasi | coloured mosaic glass globe; datasheet image-only
+## Not in the 2027 price list (modelled anyway on 2026-12-04; maybe discontinued)
+- [x] arya | arya-sarjli-masa-lambasi | small swivelling spot head: needs a tilted part
+- [x] bilham | bilham-sarjli-masa-lambasi | two uprights and a handle bar, glass cylinder, candle
+- [x] denep | denep-sarjli-masa-lambasi | pleated white shade, cylinder body
+- [x] vega | vega-sarjli-masa-lambasi | transparent cone shade
+- [x] dubhe | dubhe-sarjli-masa-lambasi | coloured mosaic glass globe; datasheet image-only
+
+## Also done on 2026-12-04 (Yunus: "hiç kalmasın")
+- [x] lina, gaye, neva: mosaic cubes (`mosaicBox`)
+- [x] wall lamps: alpha-aplik, balsam, hebe, berfin, anemon, idil, cam-aplik, metal-aplik (assemblies, `mount: "wall"`)
+- [x] floor lamps: linden, alpina, kose, evren, vanda (`mount: "floor"`)
 
 ## Not modelled
-- Mosaic cubes Lina, Gaye, Neva (client: not worth it).
-- Wall and floor lamps (Alpha, Cam, Metal aplik, Balsam, Hebe, Anemon, İdil, Berfin; Köşe, Alpina, Vanda, Linden, Evren lambader) until the client asks: table lamps come first.
-- Charging stations, accessories, armatures and outdoor fittings: photo only.
+- Charging stations, modules, accessories, armatures and outdoor fittings: photo only.

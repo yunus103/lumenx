@@ -47,6 +47,11 @@ const FINISHES: Record<string, Finish3D> = {
   gumus: { hex: "#D9DADC", metal: 1, rough: 0.2 },
   "princ-eskitme": { hex: "#8A7448", metal: 1, rough: 0.42 },
   siyah: { hex: "#141415", metal: 0, rough: 0.46 },
+  // the Sanity swatches as paint (what finish3D gives them unknown), listed so a kit lamp can tell them apart by slug
+  // (Lina's and Gaye's mosaic colours, MosaicBox byFinish) and the render tool can draw them
+  turuncu: { hex: "#E07A2E", metal: 0, rough: 0.46 },
+  mavi: { hex: "#2F5D9B", metal: 0, rough: 0.46 },
+  mor: { hex: "#6B3F7A", metal: 0, rough: 0.46 },
   beyaz: { hex: "#EDECE6", metal: 0, rough: 0.5 },
   // oiled, satin: a thin clearcoat, never 0 (that would switch the program on a finish change)
   kayin: { hex: "#C98A45", metal: 0, rough: 0.42, wood: { early: "#c97f3b", late: "#94501f", rough: 0.55, clearcoat: 0.12 } },

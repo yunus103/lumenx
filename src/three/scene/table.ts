@@ -6,6 +6,7 @@ import type { Variant } from "../types";
 import type { Viewer } from "../Viewer";
 import { forkGeometry, knifeGeometry } from "./cutlery";
 import { kitLamp } from "./lamps";
+import { mountScene, placeMounted } from "./mount";
 import { sceneMaterials, type SceneMaterials } from "./materials";
 import { pointLight } from "../geometry";
 import { roomData } from "./room";
@@ -123,7 +124,9 @@ export function buildTableScene(v: Viewer, variant: Variant) {
       placeSetting(v, M, 0.38, 0, Math.PI / 2);
     }
   }
-  const info = kitLamp(v, v.root, false);
+  // a wall or floor lamp (KitSpec mount) is moved to its place first
+  const mounted = !!v.lampSpec?.mount && v.lampSpec.mount !== "table";
+  const info = kitLamp(v, v.root, false, mounted ? placeMounted : undefined);
   if (kitTop) v.kit!.receive(topMat);
   v.probe.set(0, 0.07, 0.09);
   v.probeHide = [];
@@ -158,4 +161,6 @@ export function buildTableScene(v: Viewer, variant: Variant) {
   if (v.placeholder.length || v.room_) v.sun.position.set(2.7, 1.75, 1.3);
   else v.sun.position.set(2.2, 2.8, 1.6);
   v.sun.target.position.set(0, 0, 0);
+  // its own surroundings, camera, orbit range and probe
+  if (mounted) mountScene(v, info.lamp, variant);
 }
