@@ -6,7 +6,7 @@ import { rgbStr } from "@/lib/light";
 import type { HomePage } from "@/types";
 
 // Pre-rendered frames of the 3D scene, cross-faded (the demo's hero). Frames live in public/renders.
-const KS = [2700, 3000, 4000] as const;
+const K = 2700; // table lamps are 2700 K only
 const LEVELS = [0, 0.38, 0.68, 1];
 const LEVEL_NAMES = ["Kapalı", "Düşük", "Orta", "Yüksek"];
 
@@ -26,13 +26,12 @@ function Frame({ k, on, eager }: { k: string; on: boolean; eager: boolean }) {
 }
 
 export function Hero(props: HeroProps) {
-  const [k, setK] = useState<number>(2700);
   const [lv, setLv] = useState(3);
   const [loadAll, setLoadAll] = useState(false);
 
   useEffect(() => {
-    document.documentElement.style.setProperty("--glow", rgbStr(k));
-  }, [k]);
+    document.documentElement.style.setProperty("--glow", rgbStr(K));
+  }, []);
 
   useEffect(() => {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -41,27 +40,20 @@ export function Hero(props: HeroProps) {
     return () => clearTimeout(t);
   }, []);
 
-  const pickK = (v: number) => {
-    setLoadAll(true);
-    setK(v);
-    if (!lv) setLv(3);
-  };
   const pickL = (v: number) => {
     setLoadAll(true);
     setLv(v);
   };
 
   const caption = lv
-    ? `${props.heroCaption}, ${k} K, ${LEVEL_NAMES[lv].toLocaleLowerCase("tr")}`
+    ? `${props.heroCaption}, ${K} K, ${LEVEL_NAMES[lv].toLocaleLowerCase("tr")}`
     : `${props.heroCaption}, kapalı`;
 
   return (
     <section className="hero" id="top" aria-label="Giriş">
       <div className="hero-media" style={{ "--lv": LEVELS[lv] } as React.CSSProperties}>
         <Frame k="off" on={false} eager={loadAll} />
-        {KS.map((x) => (
-          <Frame key={x} k={String(x)} on={x === k} eager={x === 2700 || loadAll} />
-        ))}
+        <Frame k={String(K)} on eager />
         <button className="hero-hit" type="button" aria-label="Lambaya dokunun: ışık seviyesini değiştirir" onClick={() => pickL((lv + 3) % 4)} />
       </div>
       <div className="wrap hero-in">
@@ -82,14 +74,6 @@ export function Hero(props: HeroProps) {
           </div>
         </div>
         <div className="hero-ctl" role="group" aria-label="Işık denemesi">
-          <div className="seg seg-k">
-            {KS.map((x) => (
-              <button key={x} type="button" aria-pressed={x === k} onClick={() => pickK(x)}>
-                <i style={{ "--c": rgbStr(x) } as React.CSSProperties} />
-                {x} K
-              </button>
-            ))}
-          </div>
           <div className="seg seg-l" role="group" aria-label="Işık seviyesi">
             {LEVEL_NAMES.map((n, i) => (
               <button key={n} type="button" aria-pressed={i === lv} onClick={() => pickL(i)}>
