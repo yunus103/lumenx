@@ -13,20 +13,38 @@ import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { kLinear, luminance } from "./color";
 import { coarse } from "./env";
-import { kitSpec, loadKitSpec, type KitSpec } from "./kit/specs";
+import { kitSpec, loadKitSpec, usesLinenMap, type KitSpec } from "./kit/specs";
 import type { KitLamp } from "./kit/build";
 import { mosaicsReady } from "./kit/mosaic";
 import type { Mode } from "./models";
 import { CLAMP, FINISH, FocusedRoomPass, KNEE, StillFrame } from "./passes";
 import { KIT_OUTPUT, kitLamp } from "./scene/lamps";
 import { buildLuminaireScene } from "./scene/luminaire";
-import { ROOM_FX, ROOM_LAMP_MIX, loadRoom, preloadRoom, type RoomData } from "./scene/room";
+import { ROOM_FX, ROOM_LAMP_MIX, loadRoom, preloadRoom, roomData, type RoomData } from "./scene/room";
 import { buildTableScene } from "./scene/table";
 import { tableware, type Tableware } from "./scene/tableware";
+import { loadTextures } from "./textures";
 import type { Variant, ViewerModel, ViewerState } from "./types";
 
 export { loadTextures } from "./textures";
 export { preloadRoom } from "./scene/room";
+
+// What a product page's first build needs, and only that: for a kit lamp its spec and the baked room; the maps its
+// scene draws. Napkins (table scene) are woven linen, a fabric shade adds linen's colour map; the plaster wall is
+// drawn only by the placeholder room and the luminaire scene, so a kit lamp in the baked room never fetches it.
+export async function preload(model: ViewerModel, mode: Mode) {
+  const kit = model.family === "kit";
+  const common = loadTextures({ weave: model.family !== "luminaire", plaster: !kit });
+  if (!kit) return common;
+  await Promise.all([common, preloadRoom(mode), loadKitSpec(model.key).then(() => (usesLinenMap(model.key) ? loadTextures({ linenMap: true }) : undefined))]);
+  // the room failed to load: the lamp opens in the placeholder
+  if (!roomData) await loadTextures({ plaster: true });
+}
+
+// Background warm-up before a product page (home, catalogue): the engine, the room and the maps every kit lamp uses.
+export function warmup() {
+  return Promise.all([loadTextures({ weave: true }), preloadRoom("aksam")]);
+}
 
 RectAreaLightUniformsLib.init();
 
@@ -197,6 +215,8 @@ export class Viewer {
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.shadowMap.autoUpdate = false;
+    // reading every program's info log costs 60-145 ms per open; shader errors only matter while developing
+    r.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
     host.prepend(r.domElement);
     // iOS drops the GL context of background tabs; shadows and the probe must be rebuilt afterwards
     r.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault());

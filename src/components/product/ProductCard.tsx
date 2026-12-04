@@ -7,6 +7,7 @@ import { BulbIcon } from "@/components/quote/icons";
 import { finishKind, finishWord, photoFor, shortName } from "@/lib/catalog";
 import { swatchBg } from "@/lib/light";
 import { usePrice } from "@/components/product/PriceProvider";
+import { warmViewer } from "@/components/product/ViewerWarmup";
 import type { ProductCardData } from "@/types";
 
 const SIZES = "(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 400px";
@@ -24,11 +25,15 @@ export function ProductCard({ p, sizes = SIZES }: { p: ProductCardData; sizes?: 
   const word = finishWord(p.finishes);
   const { image } = photoFor(p.variantPhotos, p.cover, finishId);
   const nextImage = nextFinishId && photoFor(p.variantPhotos, p.cover, nextFinishId).image;
-  const warm = () => p.night && setWantNight(true);
+  // interest in a card also starts the 3D viewer's download (once per visit), ahead of the product page
+  const warm = () => {
+    if (p.night) setWantNight(true);
+    warmViewer();
+  };
   const price = usePrice(p.priceUsd, p.premiumPriceUsd);
 
   return (
-    <div className={`card${lit ? " lit" : ""}`} onPointerEnter={warm} onFocus={warm}>
+    <div className={`card${lit ? " lit" : ""}`} onPointerEnter={warm} onFocus={warm} onTouchStart={warm}>
       <div className="card-media" data-loading={image && !loaded ? "" : undefined}>
         <Link className="card-cover" href={href} tabIndex={-1} aria-hidden="true" />
         {image && <SanityImage image={image} alt={p.name} fill sizes={sizes} objectFit="cover" className="ph" onLoad={() => setLoaded(true)} />}

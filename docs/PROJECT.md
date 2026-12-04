@@ -95,6 +95,7 @@ Read this first in every session. It holds the client, the agreed scope, the dec
 - `tools/link-models.mjs` sets `modelKey` and shades on Defne (Keten), Avior and Alderamin (Krem, Kırmızı; Light Design lists these as Alderamin body colours, the demo has them as shades), Capella. Rerun it after an import with `--overwrite`.
 - Kelvin options follow the category default (2700 K for table lamps); to offer 3000/4000 K like the demo, fill the product's Kelvin options in the Studio.
 - Static 3D assets (room, textures) go in `public/` with the code; product photos go to Sanity.
+- **3D asset cache (2026-12-05):** asset URLs go through `ASSETS = "/3d/v1"` (`src/three/env.ts`); `next.config.ts` rewrites the version away and serves it `immutable` for a year. Any change in `public/3d` must bump that version, or browsers keep the old file. The catalogue pages warm up the engine too, and a card hover/touch starts it; `linen-diff` loads only for lamps with a fabric shade; touch devices get `-lo` linen and plaster; shader error checks are off in production.
 - The boilerplate's own section designs are placeholders; replacing them with the demo's design is expected.
 - Keep the demo's performance work: one-step open with the room preloaded, `Viewer.compile()` with the composer target bound, shadows updated only after a build, touch devices get `-lo` maps and fewer samples.
 

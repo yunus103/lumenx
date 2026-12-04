@@ -33,7 +33,7 @@ export function ProductViewer({ model, state, onReady, onFail, onInteract }: Pro
       const m = await import("@/three/Viewer");
       // let the product page paint before the scene is built
       await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
-      await Promise.all([m.loadTextures(), model.family === "kit" && m.preloadRoom(stateRef.current.mode)]);
+      await m.preload(model, stateRef.current.mode);
       if (cancelled || !host.current) return;
       const s = stateRef.current;
       v = new m.Viewer(host.current, { onInteract: () => callbacks.current.onInteract() });

@@ -2,19 +2,27 @@
 
 import { useEffect } from "react";
 
-// Warms up the 3D code and the restaurant room in the background so the first product page opens fast (the
-// room is most of a kit lamp page's download). Skipped on data saver, as in the demo.
+let started = false;
+
+// Starts the 3D code, the restaurant room and the shared maps downloading (the room is most of a kit lamp page's
+// download), once per visit. Skipped on data saver, as in the demo.
+export function warmViewer() {
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (started || saveData) return;
+  started = true;
+  import("@/three/Viewer")
+    .then((m) => m.warmup())
+    .catch(() => {
+      started = false;
+    });
+}
+
+// Warms the viewer up in the background after the page has settled, so the first product page opens fast.
 export function ViewerWarmup() {
   useEffect(() => {
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (saveData) return;
     const t = setTimeout(() => {
       const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1));
-      idle(() => {
-        import("@/three/Viewer")
-          .then((m) => Promise.all([m.loadTextures(), m.preloadRoom("aksam")]))
-          .catch(() => {});
-      });
+      idle(warmViewer);
     }, 2500);
     return () => clearTimeout(t);
   }, []);

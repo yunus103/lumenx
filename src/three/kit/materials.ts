@@ -1,34 +1,16 @@
 // Kit materials: turned wood, backlit fabric, and the two shader patches that light the lamp's parts from its
 // lit liner and shade the table from its whole exit ring. Shader text is the demo's, unchanged.
 import * as THREE from "three";
-import { ASSETS, coarse } from "../env";
+import { coarse } from "../env";
+import { linenTex } from "../textures";
 import type { Decal, DecalArt, Mosaic, Print, ProfilePoint, Relief } from "./specs";
 
 export const CM = 0.01;
 
 /* ---------- textures ---------- */
 
-// Loaded once before any lamp is built (a lamp built before its maps arrive renders without them); each use
-// is a clone with its own repeat, sharing the uploaded image.
-const LINEN = ["linen-diff", "linen-nor-gl", "linen-rough"] as const;
-const base: Partial<Record<(typeof LINEN)[number], THREE.Texture>> = {};
-let kitLoad: Promise<void[]> | null = null;
-export function loadKitTextures() {
-  const loader = new THREE.TextureLoader();
-  return (kitLoad ||= Promise.all(
-    LINEN.map((f, i) =>
-      loader.loadAsync(`${ASSETS}/tex/${f}.webp`).then((t) => {
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
-        t.anisotropy = 8;
-        if (i === 0) t.colorSpace = THREE.SRGBColorSpace;
-        base[f] = t;
-      })
-    )
-  ).catch((err) => {
-    kitLoad = null;
-    throw err;
-  }));
-}
+// Loaded by loadTextures (../textures.ts) before a lamp that uses them is built (a lamp built before its maps arrive
+// renders without them); each use is a clone with its own repeat, sharing the uploaded image.
 
 // one linen tile covers this many centimetres (threads ~0.6 mm apart); mean light blocking of the tile, as
 // printed by the demo's tools/make-linen.py
@@ -43,13 +25,24 @@ export interface LinenSet {
   roughnessMap: THREE.Texture;
 }
 
+// Needs loadTextures' `linenMap`.
 export function linenSet(repeat: [number, number]): LinenSet {
-  const [map, normalMap, roughnessMap] = LINEN.map((f) => {
-    const t = base[f]!.clone();
+  const [map, normalMap, roughnessMap] = [linenTex.map!, linenTex.normal!, linenTex.rough!].map((b) => {
+    const t = b.clone();
     t.repeat.set(...repeat);
     return t;
   });
   return { map, normalMap, roughnessMap };
+}
+
+// The weave alone, without the diffuse map (napkins); needs loadTextures' `weave`.
+export function linenWeave(repeat: [number, number]): Omit<LinenSet, "map"> {
+  const [normalMap, roughnessMap] = [linenTex.normal!, linenTex.rough!].map((b) => {
+    const t = b.clone();
+    t.repeat.set(...repeat);
+    return t;
+  });
+  return { normalMap, roughnessMap };
 }
 
 // A flat herringbone (gimp) braid's tile (ShadeSpec cord style "gimp"): u along the braid, four strand pitches; v

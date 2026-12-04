@@ -1,7 +1,7 @@
 // Table lamp scene: a laid restaurant table under the lamp, in the baked restaurant (a closed placeholder room until
 // it has loaded).
 import * as THREE from "three";
-import { linenSet, tableWood } from "../kit/materials";
+import { linenWeave, tableWood } from "../kit/materials";
 import type { Variant } from "../types";
 import type { Viewer } from "../Viewer";
 import { forkGeometry, knifeGeometry } from "./cutlery";
@@ -114,7 +114,7 @@ export function buildTableScene(v: Viewer, variant: Variant) {
       M.linen.color.set("#2f2c29");
       M.linen.sheenColor.set("#6b655d");
       // the shade's weave, so they read as cloth rather than a painted slab
-      const weave = linenSet([1.3, 2.2]);
+      const weave = linenWeave([1.3, 2.2]);
       v.texs.push(weave.normalMap, weave.roughnessMap);
       Object.assign(M.linen, { normalMap: weave.normalMap, roughnessMap: weave.roughnessMap, normalScale: new THREE.Vector2(0.8, 0.8) });
     }

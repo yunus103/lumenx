@@ -688,3 +688,14 @@ export function kitSpec(key: string, finish: Finish3D): KitSpec {
 export async function loadKitSpec(key: string) {
   loaded[key] ||= (await import(`./${key}`)).default as KitSpec;
 }
+
+// Whether a loaded lamp may build a linen shade (wall, tape or cap: build.ts linenSet), which needs linen's diffuse
+// map. Every shade counts, its own, its heads' and its variants' (a finish can switch to one without reloading), so
+// anything not opal or smooth answers yes.
+export function usesLinenMap(key: string) {
+  const walk = (o: unknown): boolean =>
+    !!o &&
+    typeof o === "object" &&
+    Object.entries(o).some(([k, v]) => (k === "shade" && !!v && typeof v === "object" && !(v as ShadeSpec).opal && (v as ShadeSpec).fabric !== "smooth") || walk(v));
+  return walk(loaded[key]);
+}

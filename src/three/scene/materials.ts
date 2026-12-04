@@ -48,10 +48,11 @@ export function sceneMaterials(v: Viewer) {
     v.texs.push(a, b);
     return v.mat({ map: a, bumpMap: b, bumpScale: 0.25, roughnessMap: b, roughness: 0.58, clearcoat: 0.35, clearcoatRoughness: 0.28 }, true);
   };
-  const plaster = texCache.plaster!;
+  // loaded only for scenes that show the wall (see Viewer preload): a kit lamp in the baked room never draws it
+  const plaster = texCache.plaster;
   return {
     woodMat,
-    wall: v.mat({ color: "#6a625a", roughness: 0.95, bumpMap: plaster, bumpScale: 2 }),
+    wall: v.mat({ color: "#6a625a", roughness: 0.95, ...(plaster && { bumpMap: plaster, bumpScale: 2 }) }),
     // well under paper white and a soft glaze: a plate a hand from the lamp stays porcelain instead of a blooming disc
     ceramic: v.mat({ color: "#b0aba2", roughness: 0.62, specularIntensity: 0.45, clearcoat: 0.15, clearcoatRoughness: 0.45 }, true),
     glass: thinGlass(v),
