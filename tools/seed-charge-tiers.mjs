@@ -23,8 +23,8 @@ const defaults = Object.fromEntries(
 );
 
 const PHOTOS = [
-  { field: "premiumTier", file: "charge-premium.webp", alt: "Premium bataryalı lambanın alttan görünümü, şarj kaseti kontakları ile" },
-  { field: "ekonomikTier", file: "charge-ekonomik.webp", alt: "Ekonomik bataryalı lambanın alttan görünümü, Type-C şarj girişi ile" },
+  { field: "premiumTier", file: "charge-premium.webp", alt: "Premium bataryalı lambanın alt yüzü: şarj kontakları" },
+  { field: "ekonomikTier", file: "charge-ekonomik.webp", alt: "Ekonomik bataryalı lambanın alt yüzü: Type-C şarj girişi ve kontrol butonu" },
 ];
 
 const exists = await client.fetch(`count(*[_id == "productsPage"])`);

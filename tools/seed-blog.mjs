@@ -1,6 +1,6 @@
 // Seeds the blog: categories and posts written here as data, replacing the boilerplate's sample post.
 // Rerunnable: deterministic _ids (blogCategory-<slug>, blogPost-<slug>), createOrReplace, so Studio edits
-// to these documents are overwritten on a rerun. Cover images reuse existing product image assets.
+// to these documents are overwritten on a rerun. Cover images are the Flow covers in tools/data/ai/blog-<slug>.webp (uploaded; IMG holds their asset ids).
 // Body markup: "## " h2, "### " h3, "- " bullet, "1. " numbered, otherwise a paragraph;
 // inline [text](/path) links and **bold**.
 // Usage: node --env-file=.env.local tools/seed-blog.mjs [--dry]
@@ -39,12 +39,13 @@ const CATEGORIES = ["Seçim Rehberi", "Mekân Aydınlatması", "Şarj ve Bakım"
 const cat = (title) => CATEGORIES.find((c) => c.title === title)._id;
 
 const IMG = {
-  avior: "image-78398a0d948c0d311fffc9db52d63ddc95edfe11-800x1000-webp",
-  capella: "image-2fe96d788b9f1b28efb2c615e1ca577c35bf886d-800x1000-webp",
-  station27: "image-1ad9212f4d21926d9cf07456b4638c8726d451a6-1080x1297-webp",
-  olena: "image-0324af6b42e4f212998fcca5d06bb2cbc05bb1e5-800x1000-webp",
-  alpina: "image-424ff8bdf3e0493ee13f8edd7f9eaa5cd1e30f6d-800x1000-webp",
-  amore: "image-b482da8db8ee571de00136a0bb920a23ae609a3d-800x1000-webp",
+  // Flow-generated covers, tools/data/ai/blog-<slug>.webp (asset ids are content hashes, so a re-upload keeps them)
+  avior: "image-79aef57d2ddedb3a5addb3828ce01a37ac38b9cd-1024x1024-webp",
+  capella: "image-64f496a1ef562bd962713c63ee04559ca17d23ce-1024x1024-webp",
+  station27: "image-e7c024ce12fdd65f2965cb1df4cc4c4213031767-1024x1024-webp",
+  olena: "image-8745bf6a720acaf73214df823341b4f54e9818f0-1024x1024-webp",
+  alpina: "image-b531c7167f399f3166c4db00f754bf907f5a6324-1024x1024-webp",
+  amore: "image-4500bcd596c0972c1e0acf8d7c10d3a1f1edda6a-1024x1024-webp",
 };
 
 const POSTS = [
@@ -54,7 +55,7 @@ const POSTS = [
     publishedAt: "2026-10-24T09:00:00.000Z",
     category: "Seçim Rehberi",
     image: IMG.avior,
-    alt: "Akşam yemeği masasında yanan pliseli abajurlu Avior şarjlı masa lambası",
+    alt: "Restoran salonunda her masada yanan pliseli abajurlu ve mantar başlıklı şarjlı masa lambaları",
     excerpt:
       "Masa sayısından ışık rengine, gövde malzemesinden şarj düzenine kadar restoranınız için doğru şarjlı masa lambasını seçerken bakmanız gereken her şey.",
     seoTags: ["şarjlı masa lambası", "restoran masa lambası", "kablosuz masa lambası", "restoran aydınlatması", "şarjlı lamba seçimi"],
@@ -119,7 +120,7 @@ const POSTS = [
     publishedAt: "2026-11-02T09:00:00.000Z",
     category: "Seçim Rehberi",
     image: IMG.capella,
-    alt: "Restoran masasında sıcak beyaz ışık veren Capella şarjlı masa lambası",
+    alt: "2700 K, 3000 K ve 4000 K ışıkla aydınlatılmış üç restoran masası",
     excerpt:
       "Kelvin değeri bir mekânın havasını belirler. 2700 K, 3000 K ve 4000 K ışığın farkını, restoran, kafe, otel ve mağazada hangisinin nerede kullanılacağını anlatıyoruz.",
     seoTags: ["renk sıcaklığı", "kelvin nedir", "2700k", "3000k", "4000k", "restoran aydınlatması", "otel aydınlatması"],
@@ -180,7 +181,7 @@ const POSTS = [
     publishedAt: "2026-11-10T09:00:00.000Z",
     category: "Şarj ve Bakım",
     image: IMG.station27,
-    alt: "Üç katlı, 27 lambalık Premium şarj istasyonu",
+    alt: "Şarj istasyonunda şarj olan altın rengi şarjlı masa lambaları",
     excerpt:
       "Premium ve Ekonomik serinin kullanım ve şarj süreleri, kaset ile Type-C farkı ve masa sayısına göre 9, 18, 27 ya da 36'lı şarj istasyonu seçimi.",
     seoTags: ["şarjlı masa lambası kaç saat yanar", "şarjlı lamba batarya süresi", "şarj istasyonu", "masa lambası şarj istasyonu", "type-c şarjlı lamba"],
@@ -247,7 +248,7 @@ const POSTS = [
     publishedAt: "2026-11-18T09:00:00.000Z",
     category: "Mekân Aydınlatması",
     image: IMG.olena,
-    alt: "Akşam masasında yanan ince gövdeli Olena şarjlı masa lambası",
+    alt: "Terasa açılan kafe kapısının önünde, iç mekândaki masada yanan şarjlı lambalar",
     excerpt:
       "Kafe ve restoran teraslarında masa ışığı nasıl planlanır? Kapalı teras, kış bahçesi ve açık teras için doğru çözümler ve IP koruma sınıfının önemi.",
     seoTags: ["teras aydınlatması", "kafe teras aydınlatması", "dış mekan masa lambası", "ip koruma sınıfı", "restoran bahçe aydınlatması"],
@@ -306,7 +307,7 @@ const POSTS = [
     publishedAt: "2026-11-26T09:00:00.000Z",
     category: "Mekân Aydınlatması",
     image: IMG.alpina,
-    alt: "Loş bir salonda yanan Alpina kablosuz lambader ve arkada masa lambaları",
+    alt: "Otel lobisinde mermer yan sehpalarda yanan şarjlı masa lambaları",
     excerpt:
       "Lobi, restoran, lounge ve odalarda otel aydınlatması nasıl planlanır? Katmanlı ışık, doğru ışık rengi ve şarjlı, kablosuz ürünlerin otelde kullanımı.",
     seoTags: ["otel aydınlatması", "otel lobi aydınlatması", "otel odası aydınlatması", "kablosuz lambader", "şarjlı aplik"],
@@ -361,7 +362,7 @@ const POSTS = [
     publishedAt: "2026-12-03T09:00:00.000Z",
     category: "Şarj ve Bakım",
     image: IMG.amore,
-    alt: "Restoran masasında yanan mantar başlıklı Amore şarjlı masa lambası",
+    alt: "Mikrofiber bezle silinen altın rengi şarjlı masa lambası",
     excerpt:
       "Şarj alışkanlıkları, temizlik, depolama ve garanti: işletmenizdeki şarjlı masa lambalarının bataryasını ve görünümünü yıllarca korumak için pratik öneriler.",
     seoTags: ["şarjlı masa lambası bakımı", "batarya ömrü", "li-ion batarya bakımı", "şarjlı lamba temizliği", "şarjlı lamba şarj etme"],
