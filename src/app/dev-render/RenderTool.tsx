@@ -56,6 +56,12 @@ async function hangLuminaire(v: Viewer, { y, ceil, gain = 1, glow = 5 }: Luminai
   v.root.traverse((o) => {
     if (o instanceof Mesh && o.material === diff) v.probeHide.push(o);
   });
+  // where the lamp stood: a low stoneware vase on a charcoal linen runner across the table, between the two places
+  const { BoxGeometry } = await import("three");
+  const { lathe } = await import("@/three/geometry");
+  v.mesh(new BoxGeometry(0.24, 0.003, 0.9), v.mat({ color: "#181614", roughness: 0.9 })).position.y = 0.0015;
+  const vase = v.mesh(lathe([[0, 0], [0.045, 0], [0.058, 0.025], [0.06, 0.06], [0.05, 0.095], [0.032, 0.115], [0.028, 0.13], [0.031, 0.138], [0.025, 0.138], [0.022, 0.12], [0, 0.12]]), v.mat({ color: "#b9ae9c", roughness: 0.7 }));
+  vase.position.y = 0.003;
 }
 
 // Each frame averages renders shifted by less than a pixel, in linear light: antialiasing no real-time frame can
