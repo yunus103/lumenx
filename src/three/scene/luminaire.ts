@@ -74,7 +74,42 @@ export function buildLuminaireScene(v: Viewer, model: ViewerModel, s: ViewerStat
   const runner = v.mesh(new THREE.BoxGeometry(tW * 0.8, 0.003, 0.3), M.linen);
   runner.position.set(0, 0.7765, 0);
 
-  // luminaire
+  const { frame, hexagon, wireM, diff } = luminaireParts(v, prof, ceilY);
+  let center: [number, number, number];
+  v.fitAspect = 1.3; // before setCamera, see buildTableScene
+  if (model.key === "altigen") {
+    const y = 1.52;
+    hexagon(y);
+    center = [0, y, 0];
+    v.setCamera([1.5, 1.12, 2.55], [0, 1.16, 0], 40);
+  } else {
+    const S = 0.62;
+    const R = S / Math.SQRT2;
+    const d = 0.2;
+    const gap = prof + 0.012;
+    const topY = ceilY - 0.09;
+    for (const [x, z, lvl] of [[-d, -d, 0], [d, -d, 1], [d, d, 2], [-d, d, 3]]) {
+      const y = topY - lvl * gap;
+      frame(4, R, Math.PI / 4, y, x, z);
+      const rod = v.mesh(new THREE.CylinderGeometry(0.004, 0.004, ceilY - y - prof, 8), wireM, { cast: false });
+      rod.position.set(x - S / 2 + 0.04, (ceilY + y + prof) / 2, z - S / 2 + 0.04);
+    }
+    center = [0, topY - 2 * gap, 0];
+    v.setCamera([2.1, 1.22, 3.1], [0, 1.6, 0], 42);
+  }
+  downlight(v, center);
+  v.probe.set(0.4, 1.7, 1.2);
+  v.root.traverse((o) => {
+    if (o instanceof THREE.Mesh && o.material === diff) v.probeHide.push(o);
+  });
+  if (v.ctl) Object.assign(v.ctl, { minDistance: 1.2, maxDistance: 5.5, maxPolarAngle: 1.75, minPolarAngle: 0.45 });
+  v.sun.position.set(2.5, 4, 3);
+  v.sun.target.position.set(0, 0.7, 0);
+}
+
+// The luminaire itself: LED diffuser frames under black profiles, with their area lights, and the wires they hang from.
+// Also hung over the restaurant table by the render tool (src/app/dev-render).
+export function luminaireParts(v: Viewer, prof: number, ceilY: number) {
   // Lambert: three.js RectAreaLights emit from both faces and would light the profiles from inside
   const body = (v.bodyMat = new THREE.MeshLambertMaterial({ color: "#111111" }));
   v.mats.push(body);
@@ -121,34 +156,20 @@ export function buildLuminaireScene(v: Viewer, model: ViewerModel, s: ViewerStat
     c.position.set(x, y0 + len / 2, z);
     v.mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.012, 24), body, { cast: false }).position.set(x, ceilY - 0.006, z);
   };
-  let center: [number, number, number];
-  v.fitAspect = 1.3; // before setCamera, see buildTableScene
-  if (model.key === "altigen") {
+  // the hexagonal one (altigen), its diffuser at y
+  const hexagon = (y: number) => {
     const R = 0.46;
-    const y = 1.52;
     frame(6, R, 0, y);
     for (const i of [0, 2, 3, 5]) {
       const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
       wire(Math.cos(a) * (R - 0.06), y + prof, -Math.sin(a) * (R - 0.06));
     }
-    center = [0, y, 0];
-    v.setCamera([1.5, 1.12, 2.55], [0, 1.16, 0], 40);
-  } else {
-    const S = 0.62;
-    const R = S / Math.SQRT2;
-    const d = 0.2;
-    const gap = prof + 0.012;
-    const topY = ceilY - 0.09;
-    for (const [x, z, lvl] of [[-d, -d, 0], [d, -d, 1], [d, d, 2], [-d, d, 3]]) {
-      const y = topY - lvl * gap;
-      frame(4, R, Math.PI / 4, y, x, z);
-      const rod = v.mesh(new THREE.CylinderGeometry(0.004, 0.004, ceilY - y - prof, 8), wireM, { cast: false });
-      rod.position.set(x - S / 2 + 0.04, (ceilY + y + prof) / 2, z - S / 2 + 0.04);
-    }
-    center = [0, topY - 2 * gap, 0];
-    v.setCamera([2.1, 1.22, 3.1], [0, 1.6, 0], 42);
-  }
-  // a soft shadow-casting downlight so objects on the table ground themselves
+  };
+  return { frame, hexagon, wireM, diff };
+}
+
+// a soft shadow-casting downlight so objects on the table ground themselves
+export function downlight(v: Viewer, center: [number, number, number]) {
   const spot = new THREE.SpotLight(0xffffff, 0, 6, 1.25, 1, 2);
   spot.position.set(center[0], center[1] - 0.02, center[2]);
   spot.target.position.set(center[0], 0, center[2]);
@@ -159,11 +180,4 @@ export function buildLuminaireScene(v: Viewer, model: ViewerModel, s: ViewerStat
   spot.shadow.camera.near = 0.05;
   spot.shadow.camera.far = 6;
   v.addLight(spot, 12, "main");
-  v.probe.set(0.4, 1.7, 1.2);
-  v.root.traverse((o) => {
-    if (o instanceof THREE.Mesh && o.material === diff) v.probeHide.push(o);
-  });
-  if (v.ctl) Object.assign(v.ctl, { minDistance: 1.2, maxDistance: 5.5, maxPolarAngle: 1.75, minPolarAngle: 0.45 });
-  v.sun.position.set(2.5, 4, 3);
-  v.sun.target.position.set(0, 0.7, 0);
 }

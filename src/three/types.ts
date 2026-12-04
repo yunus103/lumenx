@@ -14,6 +14,9 @@ export interface ViewerState {
   mode: Mode;
   // armature profile height (rebuilds the geometry)
   prof?: string;
+  // the restaurant's other table lamps' colour temperature when it isn't the product's (the render tool's luminaire
+  // over the table)
+  roomK?: number;
 }
 
 export interface ViewerModel {

@@ -22,6 +22,40 @@ interface Shot {
   model?: string;
   // the Sanity shade option's slug (finishes.ts SHADES), for lamps whose shade follows it (ShadeSpec optionColor)
   shade?: string;
+  // the Kelvin scene: the table's lamp replaced by the hexagonal luminaire overhead
+  luminaire?: Luminaire;
+  // the other tables' lamps' colour temperature (ViewerState roomK)
+  roomK?: number;
+}
+
+interface Luminaire {
+  // heights over the table top (m): the diffuser, the ceiling the wires go up to
+  y: number;
+  ceil: number;
+  // its light and its diffuser's glow, against the product viewer's (scene/luminaire.ts)
+  gain?: number;
+  glow?: number;
+}
+
+// The restaurant table without its lamp, under the hexagonal LED luminaire (altigen). The kit lamp's lights go with it.
+async function hangLuminaire(v: Viewer, { y, ceil, gain = 1, glow = 5 }: Luminaire) {
+  const { Mesh, SpotLight } = await import("three");
+  const { downlight, luminaireParts } = await import("@/three/scene/luminaire");
+  for (const l of v.lamps) {
+    l.removeFromParent();
+    if (l instanceof SpotLight) l.target.removeFromParent();
+  }
+  v.lamps = [];
+  v.kit?.group.removeFromParent();
+  v.kit = null;
+  const { hexagon, diff } = luminaireParts(v, 0.075, ceil);
+  hexagon(y);
+  downlight(v, [0, y, 0]);
+  for (const l of v.lamps) l.userData.base *= gain;
+  v.emitters.find((e) => e.m === diff)!.gain = glow;
+  v.root.traverse((o) => {
+    if (o instanceof Mesh && o.material === diff) v.probeHide.push(o);
+  });
 }
 
 // Each frame averages renders shifted by less than a pixel, in linear light: antialiasing no real-time frame can
@@ -48,7 +82,7 @@ export function RenderTool() {
     let viewer: Viewer | null = null;
     let opened = "";
 
-    const shot = async ({ out, size: [w, h], pos, target, fov, k = 2700, on = true, lvl = 2, mode = "gece", finish = "ceviz", samples = 24, quality = 0.86, model = "defne", shade = "keten" }: Shot) => {
+    const shot = async ({ out, size: [w, h], pos, target, fov, k = 2700, on = true, lvl = 2, mode = "gece", finish = "ceviz", samples = 24, quality = 0.86, model = "defne", shade = "keten", luminaire, roomK }: Shot) => {
       const m = await import("@/three/Viewer");
       const { loadRoom } = await import("@/three/scene/room");
       await m.loadTextures();
@@ -64,12 +98,15 @@ export function RenderTool() {
         lvl,
         power: "premium",
         mode,
+        roomK,
       };
       viewer ||= new m.Viewer(host.current!, { interactive: false, preserve: true, maxDpr: 1 });
-      if (opened !== model) {
+      const scene = JSON.stringify([model, luminaire]);
+      if (opened !== scene) {
         const lamp: ViewerModel = { key: model, family: "kit" };
         await viewer.open(lamp, state);
-        opened = model;
+        if (luminaire) await hangLuminaire(viewer, luminaire);
+        opened = scene;
       }
       // a mosaic lamp's maps are built off the main thread: every frame shows them finished
       await (await import("@/three/kit/mosaic")).mosaicsReady();

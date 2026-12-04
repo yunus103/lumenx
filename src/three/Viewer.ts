@@ -612,8 +612,10 @@ export class Viewer {
     add(w.farGlass, this.glassMat, 0);
   }
 
-  private applyRoom(key: Mode, s: ViewerState, f: number, lc: THREE.Color) {
+  private applyRoom(key: Mode, s: ViewerState, f: number, productLc: THREE.Color) {
     const R = this.room_!;
+    const lc = s.roomK ? kLinear(s.roomK) : productLc;
+    if (s.roomK) lc.multiplyScalar(REF_LUM / luminance(lc));
     // a mode whose maps are still loading keeps the previous mode's until they arrive
     const lm = R.lm[key];
     if (lm) {
