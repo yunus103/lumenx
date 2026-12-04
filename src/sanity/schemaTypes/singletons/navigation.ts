@@ -3,7 +3,7 @@ import { defineField, defineType } from "sanity";
 // Description and image only show in the header's mega menu; plain label + href still works.
 const subLinkFields = [
   defineField({ name: "label", title: "Etiket", type: "string", validation: (Rule) => Rule.required() }),
-  defineField({ name: "href", title: "Link / Path", type: "string", description: "Örn: /urunler/sarjli-masa-lambasi" }),
+  defineField({ name: "href", title: "Link / Path", type: "string", description: "Örn: /urunler/sarjli-urunler. Bir ürün kategorisine giden linkte, açılır menü o kategorinin alt kategorilerini kendiliğinden listeler." }),
   defineField({ name: "openInNewTab", title: "Yeni Sekmede Aç", type: "boolean", initialValue: false }),
   defineField({ name: "description", title: "Kısa Açıklama", type: "string", description: "İsteğe bağlı. Header açılır menüsünde etiketin altında görünür." }),
   defineField({
@@ -11,7 +11,7 @@ const subLinkFields = [
     title: "Görsel",
     type: "image",
     options: { hotspot: true },
-    description: "İsteğe bağlı. Header açılır menüsünde kart görseli olur (yatay, 4:3).",
+    description: "İsteğe bağlı. Header açılır menüsünde kart görseli olur (yatay). Boşsa ve link bir ürün kategorisine gidiyorsa, ana sayfadaki o kategorinin kart görseli kullanılır.",
     fields: [defineField({ name: "alt", title: "Alt Metni", type: "string" })],
   }),
 ];

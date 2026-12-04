@@ -157,6 +157,17 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
                                   {s.label}
                                   {s.description && <small>{s.description}</small>}
                                 </Link>
+                                {!!s.subcategories?.length && (
+                                  <ul className="mnav-kids">
+                                    {s.subcategories.map((c) => (
+                                      <li key={c.href}>
+                                        <Link href={c.href} onClick={close}>
+                                          {c.title}
+                                        </Link>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
                               </li>
                             ))}
                           </motion.ul>

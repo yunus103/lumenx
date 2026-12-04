@@ -31,7 +31,8 @@ export interface LayoutData {
 
 export const getLayoutData = cache(
   (): Promise<LayoutData> =>
-    cachedFetch<LayoutData>(layoutQuery, {}, { next: { tags: ["layout"] } })
+    // the header menu also reads the category tree and the home page category card images
+    cachedFetch<LayoutData>(layoutQuery, {}, { next: { tags: ["layout", "product:all", "home"] } })
 );
 
 export async function buildMetadata(params: BuildMetadataParams = {}): Promise<Metadata> {

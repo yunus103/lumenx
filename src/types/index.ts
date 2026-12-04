@@ -96,7 +96,10 @@ export interface NavSubLink {
   href?: string;
   openInNewTab?: boolean;
   description?: string;
+  /** Own image, or the home page category card's image when the link opens a product category. */
   image?: SanityImage;
+  /** Child categories (with products) when the link opens a product category; the mega menu lists them. */
+  subcategories?: { title: string; href: string }[];
 }
 
 export interface NavItem {

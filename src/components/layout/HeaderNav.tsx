@@ -113,6 +113,8 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
   const item = open !== null ? links?.[open] : undefined;
   const subs = item ? subLinksOf(item) : [];
   const withMedia = subs.some((s) => s.image?.asset);
+  // Sub links that open a product category become columns listing its subcategories.
+  const asTree = subs.some((s) => s.subcategories?.length);
 
   const onEnter = (i: number) => (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
@@ -204,6 +206,34 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
                 </Link>
                 {item.description && <p>{item.description}</p>}
               </div>
+              {asTree ? (
+                <div className="mega-cols">
+                  {subs.map((s, j) => (
+                    <div className="mega-col" key={`${s.href}-${j}`} style={{ "--i": j } as React.CSSProperties}>
+                      <Link className="mega-col-head" href={s.href} onClick={() => onOpenChange(null)}>
+                        {withMedia && (
+                          <span className="mega-ph">{s.image?.asset && <SanityImage image={s.image} alt="" fill sizes="(max-width: 1280px) 22vw, 300px" noBlur />}</span>
+                        )}
+                        <span className="mega-label">
+                          {s.label}
+                          <ArrowIcon />
+                        </span>
+                      </Link>
+                      {!!s.subcategories?.length && (
+                        <ul className="mega-sub">
+                          {s.subcategories.map((c) => (
+                            <li key={c.href}>
+                              <Link href={c.href} onClick={() => onOpenChange(null)}>
+                                {c.title}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
               <ul className={`mega-list${withMedia ? " with-media" : ""}`}>
                 {subs.map((s, j) => (
                   <li key={`${s.href}-${j}`} style={{ "--i": j } as React.CSSProperties}>
@@ -226,6 +256,7 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
                   </li>
                 ))}
               </ul>
+              )}
             </div>
           </motion.div>
         )}

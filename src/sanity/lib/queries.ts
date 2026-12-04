@@ -30,6 +30,12 @@ export const productCardFields = /* groq */ `{
   "variantPhotos": variantPhotos[]{ "finish": finish->{ _id }, "shade": shade->{ _id }, image ${lightImageFields} }
 }`;
 
+// A header sub link that opens a category borrows the image of the home page card for that category or one of
+// its children, so the mega menu needs no second copy of it.
+const categoryCardImage = /* groq */ `*[_type == "homePage"][0].categoryCards[
+  "/urunler/" + category->slug.current == ^.href || "/urunler/" + category->parent->slug.current == ^.href
+][0].image`;
+
 // ─── Layout ────────────────────────────────────────────────────────────────────
 // Her sayfada bir kez çekilir — header, footer, global ayarlar
 export const layoutQuery = groq`{
@@ -48,7 +54,12 @@ export const layoutQuery = groq`{
     defaultOgImage ${imageFields}
   },
   "navigation": *[_type == "navigation"][0] {
-    headerLinks[] { label, href, openInNewTab, description, subLinks[] { label, href, openInNewTab, description, image ${lightImageFields} } },
+    headerLinks[] { label, href, openInNewTab, description, subLinks[] {
+      label, href, openInNewTab, description,
+      "image": coalesce(image, ${categoryCardImage}) ${lightImageFields},
+      "subcategories": *[_type == "productCategory" && "/urunler/" + parent->slug.current == ^.href
+        && count(*[_type == "product" && category._ref == ^._id]) > 0] | order(order asc) { title, "href": "/urunler/" + slug.current }
+    } },
     footerLinks[] { label, href, openInNewTab, subLinks[] { label, href, openInNewTab } },
     "legalLinks": *[_type == "legalPage" && defined(slug.current)] | order(_createdAt asc, title asc) { linkLabel, "slug": slug.current }
   }

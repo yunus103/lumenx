@@ -1,10 +1,11 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CategoryTree, type TreeItem } from "@/components/product/CategoryTree";
 import { ProductGrid } from "@/components/product/ProductCard";
 import { CloseIcon, SearchIcon } from "@/components/quote/icons";
+import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { haystack, matches, queryWords } from "@/lib/search";
 import type { CategoryListItem, ProductCardData, ProductsPage } from "@/types";
 
@@ -28,8 +29,8 @@ const fromBrowser = (slug: string | undefined) => {
   return { q, limit: Math.max(saved, PAGE_SIZE) };
 };
 
-// Two rows: the tabs are the top-level groups (Şarjlı Ürünler, Armatürler, Dış Mekân), and the active group's
-// subcategories show as chips under them. Fifteen leaf tabs in one row was three screens wide.
+// The tree is always open: the top-level groups (Şarjlı Ürünler, Armatürler, Dış Mekân) with all their
+// subcategories under them, so a subcategory never hides behind its group.
 const topLevel = (categories: CategoryListItem[]) => categories.filter((c) => !c.parent && c.count > 0);
 const childrenOf = (categories: CategoryListItem[], id: string) => categories.filter((c) => c.parent?._id === id && c.count > 0);
 
@@ -144,39 +145,24 @@ export function Catalog({ page, categories, products }: CatalogProps) {
     return () => io.disconnect();
   }, []);
 
-  const tabs = [
+  const tree: TreeItem[] = [
     { id: "all", href: BASE, title: page?.allLabel, n: searched.length, current: !activeSlug },
-    ...topLevel(categories).map((c) => ({
-      id: c._id,
-      href: `${BASE}/${c.slug.current}`,
-      title: c.title,
-      n: countFor(c._id),
-      current: c._id === group?._id,
+    ...topLevel(categories).map((g) => ({
+      id: g._id,
+      href: `${BASE}/${g.slug.current}`,
+      title: g.title,
+      n: countFor(g._id),
+      current: g._id === active?._id,
+      inside: g._id === group?._id,
+      children: childrenOf(categories, g._id).map((c) => ({
+        id: c._id,
+        href: `${BASE}/${c.slug.current}`,
+        title: c.title,
+        n: countFor(c._id),
+        current: c._id === active?._id,
+      })),
     })),
   ];
-  const subs = group ? childrenOf(categories, group._id) : [];
-  const subChips =
-    group && subs.length > 1
-      ? [
-          { id: group._id, href: `${BASE}/${group.slug.current}`, title: page?.allLabel, n: countFor(group._id), current: active?._id === group._id },
-          ...subs.map((c) => ({ id: c._id, href: `${BASE}/${c.slug.current}`, title: c.title, n: countFor(c._id), current: c._id === active?._id })),
-        ]
-      : [];
-
-  // On a phone both rows scroll sideways: bring the current tab and chip into view, or "Armatürler" sits
-  // cut off at the edge. The rows are scrolled, not the page.
-  const tabsRef = useRef<HTMLElement>(null);
-  const subsRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    for (const row of [tabsRef.current, subsRef.current]) {
-      const el = row?.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!row || !el) continue;
-      const left = el.offsetLeft - row.offsetLeft;
-      if (left < row.scrollLeft || left + el.offsetWidth > row.scrollLeft + row.clientWidth) {
-        row.scrollTo({ left: Math.max(0, left - 16), behavior: "smooth" });
-      }
-    }
-  }, [activeSlug]);
 
   const heading = active?.title ?? page?.pageTitle ?? "";
   const intro = active ? active.description : page?.pageSubtitle;
@@ -192,12 +178,34 @@ export function Catalog({ page, categories, products }: CatalogProps) {
     document.title = `${heading}${suffix.current}`;
   }, [heading]);
 
-  const onChip = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const onPick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    setSheetOpen(false);
     if (e.currentTarget.pathname === location.pathname) return;
     history.pushState(null, "", `${e.currentTarget.pathname}${location.search}`);
   };
+
+  const search = (
+    <label className={`cat-search${query ? " filled" : ""}`}>
+      <SearchIcon />
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={page?.searchPlaceholder}
+        aria-label={page?.searchPlaceholder}
+        enterKeyHint="search"
+        autoComplete="off"
+      />
+      {query && (
+        <button type="button" aria-label={page?.clearLabel} onClick={() => setQuery("")}>
+          <CloseIcon />
+        </button>
+      )}
+    </label>
+  );
 
   return (
     <section className="band paper catalog" aria-labelledby="catH">
@@ -210,72 +218,64 @@ export function Catalog({ page, categories, products }: CatalogProps) {
         {intro && <p>{intro}</p>}
       </div>
       <div className="cat-anchor" ref={anchorRef} />
-      <div className={`cat-bar${stuck ? " stuck" : ""}`}>
-        <div className="wrap cat-bar-in">
-          <nav className="cat-tabs" aria-label="Kategoriler" ref={tabsRef}>
-            {tabs.map((t) => (
-              <a key={t.id} href={t.href} onClick={onChip} aria-current={t.current ? "page" : undefined} data-empty={t.n ? undefined : ""}>
-                {t.title}
-                <sup>{t.n}</sup>
-                {t.current && <motion.span className="cat-tab-line" layoutId="cat-tab-line" transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
-              </a>
-            ))}
-          </nav>
-          <label className={`cat-search${query ? " filled" : ""}`}>
-            <SearchIcon />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={page?.searchPlaceholder}
-              aria-label={page?.searchPlaceholder}
-              enterKeyHint="search"
-              autoComplete="off"
-            />
-            {query && (
-              <button type="button" aria-label={page?.clearLabel} onClick={() => setQuery("")}>
-                <CloseIcon />
-              </button>
-            )}
-          </label>
-        </div>
-        {subChips.length > 0 && (
-          <div className="wrap">
-            <nav className="cat-subs" aria-label={group?.title} key={group?._id} ref={subsRef}>
-              {subChips.map((t) => (
-                <a key={t.id} href={t.href} onClick={onChip} aria-current={t.current ? "page" : undefined} data-empty={t.n ? undefined : ""}>
-                  {t.title}
-                  <span>{t.n}</span>
-                </a>
-              ))}
-            </nav>
-          </div>
-        )}
-      </div>
-      <div className="wrap">
-        <p className="cat-count" aria-live="polite">
-          {shown.length} {page?.countLabel}
-        </p>
-        {shown.length ? (
-          <ProductGrid key={activeSlug ?? ""} products={shown.slice(0, limit)} />
-        ) : (
-          <div className="cat-empty">
-            <p>{page?.emptyText}</p>
-            {query && (
-              <button className="btn btn-paper" type="button" onClick={() => setQuery("")}>
-                {page?.clearLabel}
-              </button>
-            )}
-          </div>
-        )}
-        {hasMore && (
-          <div className="cat-more">
-            <button ref={moreRef} className="btn btn-paper" type="button" onClick={loadMore}>
-              {page?.loadMoreLabel}
+      {/* Desktop: a sticky sidebar with search and the category tree. Below 1024px the same column is a sticky
+          bar with the search and a button that opens the tree in a sheet. */}
+      <div className="wrap cat-layout">
+        <aside className={`cat-side${stuck ? " stuck" : ""}`}>
+          <div className="cat-side-bar">
+            <button type="button" className="cat-pick" aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>
+              <FilterIcon />
+              <span>Kategoriler</span>
+              <b>{active?.title ?? page?.allLabel}</b>
             </button>
+            {search}
           </div>
-        )}
+          <CategoryTree className="cat-side-tree" items={tree} onPick={onPick} markId="cat-mark" />
+        </aside>
+        <div className="cat-main">
+          <p className="cat-count" aria-live="polite">
+            {shown.length} {page?.countLabel}
+          </p>
+          {shown.length ? (
+            <ProductGrid key={activeSlug ?? ""} products={shown.slice(0, limit)} />
+          ) : (
+            <div className="cat-empty">
+              <p>{page?.emptyText}</p>
+              {query && (
+                <button className="btn btn-paper" type="button" onClick={() => setQuery("")}>
+                  {page?.clearLabel}
+                </button>
+              )}
+            </div>
+          )}
+          {hasMore && (
+            <div className="cat-more">
+              <button ref={moreRef} className="btn btn-paper" type="button" onClick={loadMore}>
+                {page?.loadMoreLabel}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="left" showCloseButton={false} className="cat-sheet gap-0 bg-paper text-paper-ink data-[side=left]:w-[min(86vw,360px)]">
+          <div className="cat-sheet-head">
+            <SheetTitle className="text-[.74rem] font-medium tracking-[.16em] text-paper-muted uppercase">Kategoriler</SheetTitle>
+            <SheetClose className="cat-sheet-close" aria-label="Kapat">
+              <CloseIcon />
+            </SheetClose>
+          </div>
+          <CategoryTree className="cat-sheet-tree" items={tree} onPick={onPick} markId="cat-sheet-mark" />
+        </SheetContent>
+      </Sheet>
     </section>
+  );
+}
+
+function FilterIcon() {
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M3 5h12M5.5 9h7M8 13h2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
   );
 }
