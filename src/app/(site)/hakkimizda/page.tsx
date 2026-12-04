@@ -23,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const data = await getPage();
   const product = data?.featuredProduct;
+  const photo = data?.image?.asset ? data.image : product?.image;
+  const photoAlt = data?.image?.asset ? undefined : product?.name;
 
   return (
     <div className="paper ab">
@@ -31,9 +33,9 @@ export default async function AboutPage() {
         <div className="ab-text">
           <RichText value={data?.body} />
         </div>
-        {product?.image?.asset && (
+        {photo?.asset && (
           <div className="ab-photo">
-            <SanityImage image={product.image} alt={product.name} fill sizes="(max-width: 960px) 90vw, 40vw" quality={85} priority />
+            <SanityImage image={photo} alt={photoAlt} fill sizes="(max-width: 960px) 90vw, 40vw" quality={85} priority />
           </div>
         )}
       </section>

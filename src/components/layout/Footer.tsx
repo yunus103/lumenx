@@ -53,7 +53,7 @@ export function Footer({ settings, navigation }: FooterProps) {
         </div>
         <div className="foot-bot">
           <span>
-            © {new Date().getFullYear()} {settings?.legalName}
+            © {new Date().getFullYear()} {settings?.siteName}
           </span>
           {!!navigation?.legalLinks?.length && (
             <nav aria-label="Yasal metinler" className="foot-legal">
@@ -64,7 +64,12 @@ export function Footer({ settings, navigation }: FooterProps) {
               ))}
             </nav>
           )}
-          <span>Tasarım ve geliştirme: YayTech Studio</span>
+          <span>
+            Tasarım ve geliştirme:{" "}
+            <a href="https://yaytechstudio.com" target="_blank" rel="noopener">
+              YayTech Studio
+            </a>
+          </span>
         </div>
       </div>
     </footer>

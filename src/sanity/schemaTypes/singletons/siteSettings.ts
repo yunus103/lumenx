@@ -7,7 +7,7 @@ export const siteSettingsType = defineType({
   fields: [
     defineField({ name: "siteName", title: "Site Adı", type: "string", validation: (Rule) => Rule.required() }),
     defineField({ name: "siteTagline", title: "Slogan", type: "string" }),
-    defineField({ name: "legalName", title: "Firma Unvanı", type: "string", description: "Footer telif satırında görünür.", initialValue: "Frekans Elektrik Aydınlatma" }),
+    defineField({ name: "legalName", title: "Firma Unvanı", type: "string", description: "Yasal metinlerde kullanılır; footer telif satırında marka adı görünür.", initialValue: "Frekans Elektrik Aydınlatma" }),
     defineField({
       name: "footerText",
       title: "Footer Metni",

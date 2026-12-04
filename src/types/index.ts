@@ -268,6 +268,7 @@ export interface AboutPage {
   body?: PortableTextBlock[];
   /** Plain text of the first paragraph, the fallback meta description. */
   summary?: string;
+  image?: SanityImage;
   featuredProduct?: { name: string; image?: SanityImage };
   seo?: SeoSettings;
 }

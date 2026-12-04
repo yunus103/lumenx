@@ -112,6 +112,7 @@ export const homeMaterialsQuery = groq`*[_type == "finish" && count(*[_type == "
 
 export const aboutPageQuery = groq`*[_type == "aboutPage"][0] {
   heroTitle, pageTitle, body, "summary": pt::text(body[0]),
+  image ${imageFields},
   featuredProduct->{ name, "image": gallery[0] ${imageFields} },
   seo
 }`;

@@ -12,6 +12,15 @@ export const aboutPageType = defineType({
     defineField({ name: "heroTitle", title: "Başlık", type: "string", group: "content", description: "Sayfanın büyük başlığı. Boş bırakılırsa Sayfa Adı kullanılır.", initialValue: "Hakkımızda" }),
     defineField({ name: "pageTitle", title: "Sayfa Adı", type: "string", group: "content", description: "Tarayıcı sekmesi ve arama sonuçlarında görünen sayfa adı.", initialValue: "Hakkımızda", validation: (Rule) => Rule.required() }),
     defineField({
+      name: "image",
+      title: "Görsel",
+      type: "image",
+      options: { hotspot: true },
+      group: "content",
+      description: "Metnin yanında gösterilir. Boşsa Görseldeki Ürünün fotoğrafı kullanılır.",
+      fields: [defineField({ name: "alt", title: "Alternatif Metin", type: "string" })],
+    }),
+    defineField({
       name: "featuredProduct",
       title: "Görseldeki Ürün",
       type: "reference",
