@@ -2,14 +2,15 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cachedFetch } from "@/sanity/lib/client";
-import { productBySlugQuery, productSlugsQuery, productsPageQuery, relatedProductsQuery } from "@/sanity/lib/queries";
+import { productBySlugQuery, productDetailPageQuery, productSlugsQuery, relatedProductsQuery } from "@/sanity/lib/queries";
 import { buildMetadata, getLayoutData, portableTextToPlainText } from "@/lib/seo";
 import { mergeSpecs, shortName } from "@/lib/catalog";
+import { ChargeCompare } from "@/components/product/ChargeCompare";
 import { Configurator } from "@/components/product/Configurator";
 import { RichText } from "@/components/ui/RichText";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { JsonLd, breadcrumbListJsonLd, productJsonLd } from "@/components/seo/JsonLd";
-import type { Product, ProductsPage, RelatedProduct } from "@/types";
+import type { Product, ProductDetailPage, RelatedProduct } from "@/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -41,7 +42,7 @@ export default async function ProductPage({ params }: Props) {
 
   const [related, page, { settings }] = await Promise.all([
     cachedFetch<RelatedProduct[]>(relatedProductsQuery, { categoryId: p.category._id, id: p._id }, { next: { tags: ["product:list", "product:all"] } }),
-    cachedFetch<ProductsPage | null>(productsPageQuery, {}, { next: { tags: ["productsPage"] } }),
+    cachedFetch<ProductDetailPage | null>(productDetailPageQuery, {}, { next: { tags: ["productsPage"] } }),
     getLayoutData(),
   ]);
 
@@ -66,7 +67,7 @@ export default async function ProductPage({ params }: Props) {
         <span style={{ color: "var(--fg)" }}>{shortName(p.name, p.category.title)}</span>
       </nav>
 
-      <Configurator product={p} />
+      <Configurator product={p} tiers={page?.chargeTiers} />
 
       {(hasAbout || specs.length > 0) && (
         <div className="p-info">
@@ -100,6 +101,8 @@ export default async function ProductPage({ params }: Props) {
           )}
         </div>
       )}
+
+      {p.chargeOptions && page?.chargeTiers && <ChargeCompare tiers={page.chargeTiers} />}
 
       {!!related?.length && (
         <section className="related" aria-labelledby="relH">

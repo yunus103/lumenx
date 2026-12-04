@@ -10,6 +10,7 @@ import type { CategoryListItem, ProductCardData, ProductsPage } from "@/types";
 
 const BASE = "/urunler";
 const PAGE_SIZE = 24;
+const LIMIT_KEY = "catalog-limit:";
 
 interface CatalogProps {
   page: ProductsPage | null;
@@ -19,6 +20,13 @@ interface CatalogProps {
 
 // The anchor's scroll-margin is the fixed header's height, so CSS stays the one place that knows it.
 const hdrOffset = (el: HTMLElement) => parseFloat(getComputedStyle(el).scrollMarginTop);
+
+let hydrated = false;
+const fromBrowser = (slug: string | undefined) => {
+  const q = new URLSearchParams(location.search).get("q") ?? "";
+  const saved = Number(sessionStorage.getItem(`${LIMIT_KEY}${slug ?? ""}|${q}`));
+  return { q, limit: Math.max(saved, PAGE_SIZE) };
+};
 
 // Two rows: the tabs are the top-level groups (Şarjlı Ürünler, Armatürler, Dış Mekân), and the active group's
 // subcategories show as chips under them. Fifteen leaf tabs in one row was three screens wide.
@@ -39,8 +47,12 @@ export function Catalog({ page, categories, products }: CatalogProps) {
   const activeSlug = pathname.startsWith(`${BASE}/`) ? decodeURIComponent(pathname.slice(BASE.length + 1)) : undefined;
   const active = categories.find((c) => c.slug.current === activeSlug);
 
-  const [query, setQuery] = useState("");
-  const written = useRef("");
+  // A client-side mount (back from a product) starts from the URL and the remembered count, so its very first
+  // commit already has the old height: Chrome may restore the scroll right after it. The server render and
+  // hydration can't read either, so a hard load restores them in the layout effect below instead.
+  const [initial] = useState(() => (hydrated ? fromBrowser(activeSlug) : { q: "", limit: PAGE_SIZE }));
+  const [query, setQuery] = useState(initial.q);
+  const written = useRef(initial.q);
   const syncFromUrl = useCallback((q: string) => {
     if (q === written.current) return;
     written.current = q;
@@ -72,31 +84,53 @@ export function Catalog({ page, categories, products }: CatalogProps) {
   const group = active?.parent ? categories.find((c) => c._id === active.parent!._id) : active;
 
   const filterKey = `${activeSlug ?? ""}|${query}`;
-  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [limit, setLimit] = useState(initial.limit);
+  // Set only when the reader changes the filter (the restore below sets prevKey with the query, so it never lands here).
+  const [pinKey, setPinKey] = useState<string | null>(null);
   const [prevKey, setPrevKey] = useState(filterKey);
   if (filterKey !== prevKey) {
     setPrevKey(filterKey);
     setLimit(PAGE_SIZE);
+    setPinKey(filterKey);
   }
   const hasMore = shown.length > limit;
+
+  // The loaded count is remembered per URL, so coming back from a product rebuilds the same height before the
+  // browser restores the scroll position; otherwise the page is 24 cards long and the scroll clamps upward.
+  const loadMore = () => {
+    setLimit(limit + PAGE_SIZE);
+    sessionStorage.setItem(`${LIMIT_KEY}${filterKey}`, String(limit + PAGE_SIZE));
+  };
 
   // The button stays as the visible fallback; reaching it loads the next batch on its own.
   const moreRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const el = moreRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setLimit((n) => n + PAGE_SIZE), { rootMargin: "0px 0px 400px" });
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && loadMore(), { rootMargin: "0px 0px 400px" });
     io.observe(el);
     return () => io.disconnect();
-  }, [limit, filterKey, hasMore]);
+  });
 
   // While the bar is stuck, a shorter result list would leave the reader in the footer: pin the results' start
-  // under the bar instead. Above that point the scroll position is left alone.
+  // under the bar instead. Above that point the scroll position is left alone. Never on mount or back navigation:
+  // there the scroll belongs to the browser.
   const anchorRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = anchorRef.current;
-    if (el && el.getBoundingClientRect().top < hdrOffset(el)) el.scrollIntoView({ block: "start", behavior: "instant" });
-  }, [filterKey]);
+    if (pinKey !== null && el && el.getBoundingClientRect().top < hdrOffset(el)) el.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [pinKey]);
+
+  // After hydration: restores query and loaded count before paint. A no-op when the initial state already had them.
+  useLayoutEffect(() => {
+    const { q, limit } = fromBrowser(activeSlug);
+    hydrated = true;
+    written.current = q;
+    setQuery(q);
+    setPrevKey(`${activeSlug ?? ""}|${q}`);
+    setLimit(limit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only; later URL changes go through QueryFromUrl
+  }, []);
 
   // The bar only gets its backdrop and shadow once it is stuck under the header.
   const [stuck, setStuck] = useState(false);
@@ -236,7 +270,7 @@ export function Catalog({ page, categories, products }: CatalogProps) {
         )}
         {hasMore && (
           <div className="cat-more">
-            <button ref={moreRef} className="btn btn-paper" type="button" onClick={() => setLimit((n) => n + PAGE_SIZE)}>
+            <button ref={moreRef} className="btn btn-paper" type="button" onClick={loadMore}>
               {page?.loadMoreLabel}
             </button>
           </div>

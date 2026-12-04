@@ -1033,3 +1033,19 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
   .ref-play svg { width: 30px; height: 30px; padding: 8px; }
 }
 }
+/* Premium / Ekonomik comparison under the spec table (charging lamps); the tier picked in the configurator is lit */
+.tiers { margin-top: 72px; }
+.tiers h2 { font-size: var(--s-3); font-weight: 400; margin-bottom: 22px; }
+.tier-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.tier { display: grid; align-content: start; gap: 14px; padding: 0 24px 6px; border: 1px solid var(--line); border-radius: var(--r); background: var(--ink-2); overflow: hidden; transition: border-color .3s; }
+.tier-img { position: relative; margin: 0 -24px 6px; aspect-ratio: 4 / 3; background: var(--photo); }
+.tier-img figcaption { position: absolute; left: 14px; bottom: 12px; font-size: .78rem; color: var(--paper-muted); }
+.tier-head { padding-top: 18px; }
+.tier-head h3 { font-size: 1.6rem; font-weight: 300; font-stretch: 118%; }
+.tier-head p { margin-top: 4px; font-size: .85rem; letter-spacing: .04em; color: var(--amber); }
+.tier-sum { font-size: .95rem; color: var(--fg-2); }
+.tier .spec-table { grid-template-columns: 1fr; }
+.tier .spec-row:last-child { border-bottom: 0; }
+.pv:has(.chips [data-tier="premium"][aria-pressed="true"]) .tier[data-tier="premium"],
+.pv:has(.chips [data-tier="ekonomik"][aria-pressed="true"]) .tier[data-tier="ekonomik"] { border-color: var(--amber); }
+@media (max-width: 820px) { .tier-cols { grid-template-columns: 1fr; } }

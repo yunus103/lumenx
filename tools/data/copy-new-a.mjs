@@ -1,4 +1,6 @@
 // LUMENX copy for the Light Design products added in 2026-11 (part a), same format and rules as product-copy.mjs.
+import { MODULE_SPECS } from "./product-copy.mjs";
+
 export const COPY = {
   "pera-ahsap-sarjli-masa-lambasi-1-1-1-1": {
     options: [],
@@ -137,21 +139,21 @@ export const COPY = {
       "Vanda, üst kenarı eğik kesilmiş beyaz silindir bir gövdeden oluşan, tek parça görünümlü modern bir lambaderdir. İç yüzeyi parlak, dış yüzeyi mattır.",
       "Işık eğik açıklıktan yukarı ve öne doğru yayılır, köşe ve duvar diplerinde yumuşak bir ambiyans yaratır. Kablosuz modülüyle otel, restoran ve kafelerde serbestçe yerleştirilir.",
     ],
-    specs: [["Malzeme", "Metal gövde"], ["Ağırlık", "2-3 kg"]],
+    specs: [["Malzeme", "Metal gövde"], ["Ağırlık", "2-3 kg"], ...MODULE_SPECS],
   },
   "linden-lambader-kablosuz-modullu-1-1": {
     d: [
       "Linden, bronz renkli, dik açılı kolu ve kare tabanıyla modern bir lambaderdir. Kolun ucunda kahverengi silindir bir kumaş abajur taşır.",
       "Abajur kolun ucunda öne uzanır; bir koltuğun veya yatağın yanında okuma ışığı sağlar. Kablosuz modülü sayesinde otel odası, lobi ve restoranda serbestçe konumlandırılır.",
     ],
-    specs: [["Malzeme", "Metal gövde, kumaş abajur"], ["Ağırlık", "2-3 kg"]],
+    specs: [["Malzeme", "Metal gövde, kumaş abajur"], ["Ağırlık", "2-3 kg"], ...MODULE_SPECS],
   },
   "evren-lambader-kablosuz-modullu-1-1": {
     d: [
       "Evren, pirinç tonlu ince bir direğin iki yana açılan kollarında krem rengi iki silindir kumaş abajur taşıyan kablosuz bir lambaderdir. Kare tabanı üzerinde dik durur.",
       "İki abajur geniş bir alana yumuşak ışık yayar. Otel lobisi, restoran ve kafelerde oturma gruplarının yanında hem aydınlatma hem dekor görevi görür.",
     ],
-    specs: [["Malzeme", "Metal gövde, kumaş abajur"], ["Ağırlık", "2-3 kg"]],
+    specs: [["Malzeme", "Metal gövde, kumaş abajur"], ["Ağırlık", "2-3 kg"], ...MODULE_SPECS],
   },
   "viola-ahsap-mozaik-sarjli-masa-lambasi": {
     options: [],

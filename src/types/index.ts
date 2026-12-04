@@ -352,6 +352,28 @@ export interface ProductsPage {
   seo?: SeoSettings;
 }
 
+export type ChargeTierKey = "premium" | "ekonomik";
+
+export interface ChargeTier {
+  label: string;
+  tagline?: string;
+  summary?: string;
+  image?: SanityImage;
+  imageNote?: string;
+}
+
+export interface ChargeTiers {
+  title?: string;
+  premium?: ChargeTier;
+  ekonomik?: ChargeTier;
+  rows?: Array<{ _key: string; label: string; premium?: string; ekonomik?: string }>;
+}
+
+export interface ProductDetailPage {
+  pageTitle: string;
+  chargeTiers: ChargeTiers;
+}
+
 export interface CategoryCard {
   _key: string;
   title: string;

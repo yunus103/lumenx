@@ -11,10 +11,10 @@ import { usePrice } from "@/components/product/PriceProvider";
 import { finish3D, shade3D } from "@/three/finishes";
 import { MODELS, MODE_LABELS, hasModel, type Mode } from "@/three/models";
 import type { ViewerState } from "@/three/types";
-import type { Product } from "@/types";
+import type { ChargeTierKey, ChargeTiers, Product } from "@/types";
 import { ProductViewer } from "./ProductViewer";
 
-type Power = "ekonomik" | "premium";
+type Power = ChargeTierKey;
 const POWER: Record<Power, { label: string; detail: string }> = {
   ekonomik: { label: "Ekonomik 3 W", detail: "27 saate kadar, Type-C şarj" },
   premium: { label: "Premium 5 W", detail: "48 saate kadar, şarj kaseti" },
@@ -89,7 +89,7 @@ function Qty({ id, value, onChange }: { id: string; value: number; onChange: (v:
   );
 }
 
-export function Configurator({ product: p }: { product: Product }) {
+export function Configurator({ product: p, tiers }: { product: Product; tiers?: ChargeTiers }) {
   const { add, whatsappNumber } = useQuote();
   const finishes = p.finishes ?? [];
   const shades = p.shades ?? [];
@@ -165,11 +165,14 @@ export function Configurator({ product: p }: { product: Product }) {
   const name = shortName(p.name, p.category?.title);
   const word = finish && finishKind(finish) === "wood" ? "gövde" : "kasa";
 
+  // charging lamps end the gallery with the chosen battery tier's underside photo, which swaps with the tier
+  const tier = p.chargeOptions ? tiers?.[power] : undefined;
+  const photos = useMemo(() => [...(p.gallery ?? []), ...(tier?.image?.asset ? [tier.image] : [])], [p.gallery, tier]);
   const variant = photoFor(p.variantPhotos, gallery[0], finishId, shadeId);
-  const shownImage = galleryIndex !== null ? gallery[galleryIndex] : variant.image;
+  const shownImage = (galleryIndex !== null && photos[galleryIndex]) || variant.image;
   // the finish photo is usually one of the gallery images, so arrows continue from it
   const shownIndex = galleryIndex ?? gallery.findIndex((g) => g.asset._id === variant.image?.asset._id);
-  const step = (d: number) => setGalleryIndex((Math.max(shownIndex, 0) + d + gallery.length) % gallery.length);
+  const step = (d: number) => setGalleryIndex((Math.max(shownIndex, 0) + d + photos.length) % photos.length);
   const closeZoom = useCallback(() => setZoom(null), []);
 
   // a contained photo leaves bands beside it; fill them with the colour of the photo's own side edges
@@ -181,7 +184,9 @@ export function Configurator({ product: p }: { product: Product }) {
   }, [lqip, edges]);
   const caption =
     galleryIndex !== null
-      ? null
+      ? galleryIndex === gallery.length
+        ? tier?.imageNote
+        : null
       : variant.exact && finish
         ? `${finish.name}${shade ? `, ${shade.name.toLocaleLowerCase("tr")} abajur` : ""}`
         : finishes.length > 1
@@ -265,7 +270,7 @@ export function Configurator({ product: p }: { product: Product }) {
             onTouchStart={(e) => (swipeX.current = e.touches[0].clientX)}
             onTouchEnd={(e) => {
               const dx = e.changedTouches[0].clientX - (swipeX.current ?? e.changedTouches[0].clientX);
-              if (gallery.length > 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+              if (photos.length > 1 && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
               swipeX.current = null;
             }}
           >
@@ -337,10 +342,10 @@ export function Configurator({ product: p }: { product: Product }) {
               <span className="v-hint">Sürükleyerek çevirin, tekerlekle yakınlaştırın</span>
             </div>
           ) : (
-            gallery.length > 1 && (
+            photos.length > 1 && (
               <>
                 <div className="v-thumbs" role="group" aria-label="Fotoğraflar">
-                  {gallery.map((img, i) => (
+                  {photos.map((img, i) => (
                     <button key={img.asset._id ?? i} type="button" aria-label={`Fotoğraf ${i + 1}`} aria-pressed={shownIndex === i} onClick={() => setGalleryIndex(i)}>
                       <SanityImage image={img} width={112} height={134} sizes="56px" objectFit="cover" noBlur />
                     </button>
@@ -359,7 +364,7 @@ export function Configurator({ product: p }: { product: Product }) {
           )}
         </div>
         <Lightbox
-          images={gallery}
+          images={photos}
           index={zoom}
           onIndexChange={(i) => {
             setZoom(i);
@@ -490,12 +495,13 @@ export function Configurator({ product: p }: { product: Product }) {
               </div>
               <div className="chips">
                 {(Object.keys(POWER) as Power[]).map((key) => (
-                  <button key={key} type="button" aria-pressed={power === key} onClick={() => setPower(key)}>
+                  <button key={key} type="button" data-tier={key} aria-pressed={power === key} onClick={() => setPower(key)}>
                     {POWER[key].label}
                     <small>{POWER[key].detail}</small>
                   </button>
                 ))}
               </div>
+              {tier?.summary && <p className="kdesc">{tier.summary}</p>}
             </div>
           )}
 

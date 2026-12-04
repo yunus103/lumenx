@@ -11,23 +11,25 @@ const MOSAIC = ["Malzeme", "Metal gövde, mozaik cam"];
 const GLASS = ["Malzeme", "Metal gövde, cam abajur"];
 const STATION = [["Uyumluluk", "Şarjlı masa lambaları"], ["Kullanım", "İç mekân"], ["Menşei", "Türkiye"]];
 
-// Premium and Ekonomik battery units, from the client's comparison sheet (PREMİUM VS EKONOMİK, 2026-11).
+// What both battery units share. Their differences (power, run time, charging, housing, weight) are the
+// Premium / Ekonomik comparison on the product page (productsPage singleton, from the client's sheet
+// "PREMİUM VS EKONOMİK", 2026-11), so they are not repeated in the category tables.
 const BATTERY = [
-  ["Işık ayarı", "3 kademe; Premium dokunmatik, Ekonomik buton"],
-  ["Güç", "Premium 1-3-5 W, Ekonomik 1-2-3 W"],
-  ["Batarya", "Li-ion 3,7 V; Premium 2 × 2200 mAh, Ekonomik 2200 mAh"],
-  ["Kullanım süresi", "Premium 48 / 24 / 11 saat, Ekonomik 27 / 16 / 10 saat (düşük / orta / yüksek)"],
-  ["Şarj süresi", "Premium 8 saat, Ekonomik 10 saat"],
-  ["Şarj", "Premium şarj kaseti ve 5 V adaptör, Ekonomik Type-C kablo"],
-  ["Pil gövdesi", "Premium N66 yanmaz plastik, Ekonomik ABS"],
+  ["Işık ayarı", "3 kademe"],
+  ["Batarya", "Şarjlı Li-ion, 3,7 V"],
 ];
+// the modular wall and floor lamps: a wireless LED module instead of a battery unit
+const MODULE = [
+  ["Işık ayarı", "Dokunmatik, 3 kademe dimmer"],
+  ["Bağlantı", "Kablosuz, şarjlı LED modül"],
+];
+export const MODULE_SPECS = MODULE;
 
 export const CATEGORY_SPECS = {
   "sarjli-masa-lambasi": [
     ["Işık kaynağı", "Samsung 2835 SMD LED"],
     ...BATTERY,
     ["Malzeme", "Alüminyum ve DKP sac, boya veya kaplama"],
-    ["Ağırlık", "Ortalama 0,95 kg (Premium), 0,75 kg (Ekonomik)"],
     ["Koruma sınıfı", "IP20, iç mekân"],
     ["Sertifikalar", "CE, ISO, RoHS, MSDS"],
     ["Şarj seçenekleri", "Tekli kaset veya 9 / 18 / 27 / 36'lı istasyon"],
@@ -39,19 +41,26 @@ export const CATEGORY_SPECS = {
     ["Işık kaynağı", "Samsung 2835 SMD LED"],
     ...BATTERY,
     ["Malzeme", "Alüminyum ve DKP sac, boya veya kaplama"],
-    ["Ağırlık", "Ortalama 0,95 kg (Premium), 0,75 kg (Ekonomik)"],
     ["Koruma sınıfı", "IP20, iç mekân"],
     ["Sertifikalar", "CE, ISO, RoHS, MSDS"],
     ["Şarj seçenekleri", "Tekli kaset veya 9 / 18 / 27 / 36'lı istasyon"],
     ["Garanti", "Elektronik aksamda 2 yıl"],
     ["Menşei", "Türkiye"],
   ],
-  "aplik-ve-lambader": [
+  aplik: [
     ["Işık kaynağı", "Samsung 2835 SMD LED"],
-    ["Işık ayarı", "Dokunmatik, 3 kademe dimmer"],
-    ["Bağlantı", "Kablosuz, şarjlı LED modül"],
+    ...MODULE,
     ["Malzeme", "Alüminyum ve DKP sac, boya veya kaplama"],
     ["Ağırlık", "Yaklaşık 1 kg"],
+    ["Koruma sınıfı", "IP20, iç mekân"],
+    ["Sertifikalar", "CE, ISO, RoHS, MSDS"],
+    ["Menşei", "Türkiye"],
+  ],
+  // modular floor lamps and the large charging lanterns: only the shared rows; the floor lamps add MODULE,
+  // the lanterns (chargeOptions) get the Premium / Ekonomik comparison
+  lambader: [
+    ["Işık kaynağı", "Samsung 2835 SMD LED"],
+    ["Malzeme", "Alüminyum ve DKP sac, boya veya kaplama"],
     ["Koruma sınıfı", "IP20, iç mekân"],
     ["Sertifikalar", "CE, ISO, RoHS, MSDS"],
     ["Menşei", "Türkiye"],
@@ -154,7 +163,7 @@ export const COPY = {
       "Pliseli kumaş abajurlu, kablosuz bir köşe lambaderi. Şarjlı modülü sayesinde priz arama derdi olmadan salonun herhangi bir köşesine taşınabilir.",
       "Lobi, bekleme alanı ve oturma gruplarında sıcak bir ortam ışığı oluşturur.",
     ],
-    specs: [["Ağırlık", "2–3 kg"]],
+    specs: [["Ağırlık", "2–3 kg"], ...MODULE],
   },
 
   // ─── Waiter call ───────────────────────────────────────────────────────────

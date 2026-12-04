@@ -41,16 +41,23 @@ const ROOT_CATEGORY = { slug: "sarjli-urunler", title: "Şarjlı Ürünler", ord
 const CATEGORIES = [
   { slug: "sarjli-masa-lambasi", title: "Şarjlı Masa Lambası", order: 1, kelvin: [2700], specs: TABLE_SPECS },
   { slug: "garson-cagirma", title: "Garson Çağırma", order: 2, kelvin: [2700] },
-  { slug: "aplik-ve-lambader", title: "Aplik ve Lambader", order: 3, kelvin: [2700] },
-  { slug: "sarj-istasyonlari", title: "Şarj İstasyonları", order: 4, kelvin: [] },
+  { slug: "lambader", title: "Lambader", order: 3, kelvin: [2700] },
+  { slug: "aplik", title: "Aplik", order: 4, kelvin: [2700] },
+  { slug: "sarj-istasyonlari", title: "Şarj İstasyonları", order: 5, kelvin: [] },
 ];
+
+// Charging lanterns 40 cm and taller (kit model heights): Light Design lists them as table lamps; the client wants
+// such large products under Lambader. First word of the Light Design name ("Biham" is Bilham).
+const LARGE_LANTERNS = new Set(["azha", "enif", "biham", "bilham", "zelal", "bagonvil"]);
 
 function categoryOf(p) {
   // Lowercased with the Turkish locale: the /i flag doesn't fold "İ" to "i".
   const text = `${p.name} ${p.categories.map((c) => c.path.join(" ")).join(" ")}`.toLocaleLowerCase("tr-TR");
   if (/şarj (istasyonu|kaseti|modülü)/.test(text)) return "sarj-istasyonlari";
   if (/garson|çağrı/.test(text)) return "garson-cagirma";
-  if (/aplik|lambader/.test(text)) return "aplik-ve-lambader";
+  if (/lambader/.test(text)) return "lambader";
+  if (/aplik/.test(text)) return "aplik";
+  if (LARGE_LANTERNS.has(text.split(" ")[0])) return "lambader";
   return "sarjli-masa-lambasi";
 }
 

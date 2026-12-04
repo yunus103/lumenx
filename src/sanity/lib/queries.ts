@@ -135,6 +135,19 @@ export const productsPageQuery = groq`*[_type == "productsPage"][0] {
   pageTitle, pageSubtitle, allLabel, searchPlaceholder, countLabel, loadMoreLabel, emptyText, clearLabel, seo
 }`;
 
+const chargeTierFields = /* groq */ `{ label, tagline, summary, imageNote, image ${imageFields} }`;
+
+// the product page's share of the products page: the breadcrumb title and the Premium / Ekonomik comparison
+export const productDetailPageQuery = groq`*[_type == "productsPage"][0] {
+  pageTitle,
+  "chargeTiers": {
+    "title": tiersTitle,
+    "premium": premiumTier ${chargeTierFields},
+    "ekonomik": ekonomikTier ${chargeTierFields},
+    "rows": tierRows[] { _key, label, premium, ekonomik }
+  }
+}`;
+
 const productOrder = /* groq */ `order(category->order asc, name asc)`;
 
 export const productListQuery = groq`*[_type == "product" && defined(slug.current)] | ${productOrder} ${productCardFields}`;

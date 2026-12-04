@@ -79,7 +79,7 @@ export const homePageType = defineType({
       ],
       initialValue: [
         { _key: "masa", _type: "categoryCard", title: "Şarjlı Masa Lambaları", category: { _type: "reference", _ref: "productCategory-sarjli-masa-lambasi" } },
-        { _key: "aplik", _type: "categoryCard", title: "Aplik ve Lambaderler", category: { _type: "reference", _ref: "productCategory-aplik-ve-lambader" } },
+        { _key: "lambader", _type: "categoryCard", title: "Lambaderler", category: { _type: "reference", _ref: "productCategory-lambader" } },
         { _key: "istasyon", _type: "categoryCard", title: "Şarj İstasyonları", category: { _type: "reference", _ref: "productCategory-sarj-istasyonlari" } },
       ],
     }),

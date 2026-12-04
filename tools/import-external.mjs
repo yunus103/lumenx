@@ -64,7 +64,7 @@ export const CATEGORIES = [
   { slug: "bollard-ve-set-ustu", title: "Bollard ve Set Üstü", parent: "dis-mekan", order: 22, kelvin: [3000] },
   { slug: "dis-mekan-aplik", title: "Dış Mekân Aplik", parent: "dis-mekan", order: 23, kelvin: [3000] },
 ];
-const EXISTING_CATEGORIES = ["sarjli-masa-lambasi", "garson-cagirma", "aplik-ve-lambader", "sarj-istasyonlari"];
+const EXISTING_CATEGORIES = ["sarjli-masa-lambasi", "garson-cagirma", "lambader", "aplik", "sarj-istasyonlari"];
 
 const KELVINS = new Set([2700, 3000, 4000, 6500]);
 // Source sites and their product codes must never reach the site; component brands (Osram, Samsung) may.
