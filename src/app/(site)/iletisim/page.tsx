@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { cachedFetch } from "@/sanity/lib/client";
 import { contactPageQuery } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
-import { waLink } from "@/lib/catalog";
+import { telHref, waLink } from "@/lib/catalog";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { PageHero } from "@/components/layout/PageHero";
 import { WaIcon } from "@/components/quote/icons";
@@ -36,7 +36,7 @@ export default async function ContactPage() {
               <dt className="ct-label">{data?.phoneLabel}</dt>
               <dd>
                 {c?.phone && (
-                  <a className="ct-val num" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>
+                  <a className="ct-val num" href={telHref(c.phone)}>
                     {c.phone}
                   </a>
                 )}

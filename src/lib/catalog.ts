@@ -79,3 +79,12 @@ export function photoFor(
 
 export const waLink = (number: string | undefined, text: string) =>
   `https://wa.me/${(number ?? "").replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+
+/** tel: link in international form; a local Turkish number ("0552 …") becomes +90552…. */
+export const telHref = (phone: string) => {
+  const n = phone.replace(/[^\d+]/g, "");
+  if (n.startsWith("+")) return `tel:${n}`;
+  if (n.startsWith("00")) return `tel:+${n.slice(2)}`;
+  if (n.startsWith("0")) return `tel:+90${n.slice(1)}`;
+  return `tel:+${n.length === 10 ? `90${n}` : n}`;
+};

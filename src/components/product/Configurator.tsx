@@ -170,6 +170,8 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
   const photos = useMemo(() => [...(p.gallery ?? []), ...(tier?.image?.asset ? [tier.image] : [])], [p.gallery, tier]);
   const variant = photoFor(p.variantPhotos, gallery[0], finishId, shadeId);
   const shownImage = (galleryIndex !== null && photos[galleryIndex]) || variant.image;
+  // the underside photo is framed with backdrop to spare, so on desktop it fills the slot (components.css)
+  const tierShown = !!tier?.image?.asset && galleryIndex === gallery.length;
   // the finish photo is usually one of the gallery images, so arrows continue from it
   const shownIndex = galleryIndex ?? gallery.findIndex((g) => g.asset._id === variant.image?.asset._id);
   const step = (d: number) => setGalleryIndex((Math.max(shownIndex, 0) + d + photos.length) % photos.length);
@@ -198,6 +200,8 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
   // the chosen tier's price; if only the other tier has one, that one
   const tierPrice = p.chargeOptions ? (power === "premium" ? p.premiumPriceUsd : p.priceUsd) : undefined;
   const price = usePrice(tierPrice || p.priceUsd, tierPrice ? undefined : p.premiumPriceUsd);
+  // the headline quotes the lowest tier, as the catalogue card does
+  const fromPrice = usePrice(p.priceUsd, p.premiumPriceUsd);
 
   const detailParts = [
     finish && `${finish.name} ${word === "gövde" ? "ahşap gövde" : "kasa"}`,
@@ -263,7 +267,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
             </>
           )}
           <figure
-            className="v-photo"
+            className={`v-photo${tierShown ? " tier-shot" : ""}`}
             hidden={view !== "photo"}
             style={lqip && edges[lqip] ? { background: edges[lqip] } : undefined}
             onClick={() => setZoom(Math.max(shownIndex, 0))}
@@ -304,13 +308,15 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
                   Fotoğraf
                 </button>
               </div>
-              <div className="seg" role="group" aria-label="Ortam">
-                {(Object.keys(MODE_LABELS) as Mode[]).map((m) => (
-                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
-                    {MODE_LABELS[m]}
-                  </button>
-                ))}
-              </div>
+              {view === "3d" && (
+                <div className="seg" role="group" aria-label="Ortam">
+                  {(Object.keys(MODE_LABELS) as Mode[]).map((m) => (
+                    <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+                      {MODE_LABELS[m]}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
           {view === "3d" && model ? (
@@ -377,10 +383,10 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
           <div className="cfg-head">
             <h1>{name}</h1>
             <span className="meta">{p.summary || p.category?.title}</span>
-            <div className={`price${price.pending ? " wait" : ""}`}>
-              {price.text ? (
+            <div className={`price${fromPrice.pending ? " wait" : ""}`}>
+              {fromPrice.text ? (
                 <>
-                  Başlangıç fiyatı {price.text}
+                  Başlangıç fiyatı {fromPrice.text}
                   <span>, adet ve kaplamaya göre değişir</span>
                 </>
               ) : (

@@ -17,7 +17,7 @@ export const navHref = (href: string, isHome: boolean) => (isHome && href.starts
 
 export const subLinksOf = (item: NavItem) => item.subLinks?.filter((s): s is NavSubLink & { href: string } => !!s.href) ?? [];
 
-const pathOf = (href: string) => href.split(/[?#]/)[0].replace(/\/$/, "");
+export const pathOf = (href: string) => href.split(/[?#]/)[0].replace(/\/$/, "");
 
 /** The link the current page belongs to: the longest internal href (own or a sub link's) that prefixes the path. */
 function activeIndex(links: NavItem[] | undefined, pathname: string) {
@@ -65,7 +65,7 @@ interface HeaderNavProps {
 }
 
 // Desktop nav. Links with sub links open a full-width panel under the header: on hover (with a short intent
-// delay, mouse only), on click, or from the keyboard (Enter/Space, ArrowDown moves into the panel).
+// delay, mouse only), on click, or from the keyboard (Enter/Space; Tab or ArrowDown moves into the panel).
 export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps) {
   const active = activeIndex(links, usePathname());
   const rootRef = useRef<HTMLDivElement>(null);
@@ -126,6 +126,25 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
     else schedule(null, CLOSE_DELAY);
   };
 
+  // Tab order continues as if the panel sat right after its trigger: Shift+Tab from the first link returns to
+  // the trigger, Tab from the last one goes on to the next nav item (closing the panel).
+  const onPanelKey = (e: React.KeyboardEvent) => {
+    if (e.key !== "Tab" || open === null) return;
+    const links = Array.from(panelRef.current?.querySelectorAll<HTMLElement>("a") ?? []);
+    const trigger = triggers.current[open];
+    if (e.shiftKey && e.target === links[0]) {
+      e.preventDefault();
+      trigger?.focus();
+    } else if (!e.shiftKey && e.target === links[links.length - 1]) {
+      const items = Array.from(trigger?.closest("nav")?.querySelectorAll<HTMLElement>("a, button") ?? []);
+      const next = trigger ? items[items.indexOf(trigger) + 1] : undefined;
+      if (next) {
+        e.preventDefault();
+        next.focus();
+      } else onOpenChange(null);
+    }
+  };
+
   return (
     // display: contents, so the nav stays a flex item of the header row while focus and pointer checks
     // treat nav and panel as one region
@@ -137,7 +156,14 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
         if (open !== null && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) onOpenChange(null);
       }}
     >
-      <nav className="nav" aria-label="Ana menü">
+      <nav
+        className="nav"
+        aria-label="Ana menü"
+        // focus reaching another nav item leaves the open panel behind
+        onFocus={(e) => {
+          if (open !== null && e.target !== triggers.current[open]) onOpenChange(null);
+        }}
+      >
         {links?.map((l, i) =>
           subLinksOf(l).length ? (
             <div className="nav-item" key={`${l.href}-${i}`} onPointerEnter={onEnter(i)} onPointerLeave={onLeave}>
@@ -155,6 +181,15 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
                   onOpenChange(open === i ? null : i);
                 }}
                 onKeyDown={(e) => {
+                  // the panel comes after the whole nav in the DOM, so Tab from its open trigger is sent into it
+                  if (e.key === "Tab" && !e.shiftKey && open === i) {
+                    const first = panelRef.current?.querySelector<HTMLElement>("a");
+                    if (first) {
+                      e.preventDefault();
+                      first.focus();
+                    }
+                    return;
+                  }
                   if (e.key !== "ArrowDown") return;
                   e.preventDefault();
                   focusFirst.current = true;
@@ -196,6 +231,7 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
             transition={{ duration: 0.32, ease: [0.2, 0.7, 0.2, 1] }}
             onPointerEnter={(e) => e.pointerType === "mouse" && clearTimeout(timer.current)}
             onPointerLeave={onLeave}
+            onKeyDown={onPanelKey}
           >
             {/* keyed, so switching between two menus replays the entrance instead of swapping in place */}
             <div className="wrap mega-in" key={open}>

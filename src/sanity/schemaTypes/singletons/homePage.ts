@@ -245,7 +245,7 @@ export const homePageType = defineType({
         { _key: "gonderin", _type: "ctaStep", title: "Bize gönderin", text: "Liste tek bir WhatsApp mesajıyla bize ulaşır, fiyatı projenize göre hazırlayalım." },
       ],
     }),
-    defineField({ name: "ctaNote", title: "Alt Not", type: "string", group: "cta", initialValue: "Masa lambaları ortalama 8 saatte şarj olur; elektronik aksamda 2 yıl garanti vardır." }),
+    defineField({ name: "ctaNote", title: "Alt Not", type: "string", group: "cta", initialValue: "Masa lambaları 8–10 saatte şarj olur; elektronik aksamda 2 yıl garanti vardır." }),
     defineField({ name: "ctaQuoteLabel", title: "Teklif Listesi Butonu", type: "string", group: "cta", initialValue: "Teklif listesini aç" }),
     defineField({ name: "ctaWhatsappLabel", title: "WhatsApp Butonu", type: "string", group: "cta", initialValue: "WhatsApp'tan yazın" }),
 

@@ -18,7 +18,7 @@ export function ChargeCompare({ tiers }: { tiers: ChargeTiers }) {
             <article className="tier" data-tier={key} key={key}>
               {t.image?.asset && (
                 <figure className="tier-img">
-                  <SanityImage image={t.image} alt={t.imageNote ?? t.label} fill sizes="(max-width: 820px) 100vw, 45vw" objectFit="contain" />
+                  <SanityImage image={t.image} alt={t.imageNote ?? t.label} fill sizes="(max-width: 640px) 50vw, (max-width: 820px) 100vw, 45vw" objectFit="cover" />
                   {t.imageNote && <figcaption>{t.imageNote}</figcaption>}
                 </figure>
               )}
@@ -41,6 +41,25 @@ export function ChargeCompare({ tiers }: { tiers: ChargeTiers }) {
           );
         })}
       </div>
+      {/* Phones: one table with a column per tier instead of two tables stacked far apart (CSS picks one) */}
+      {rows.length > 0 && (
+        <table className="tier-table">
+          <thead>
+            <tr>
+              <td />
+              {KEYS.map((key) => tiers[key] && <th key={key} scope="col">{tiers[key]?.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r._key}>
+                <th scope="row">{r.label}</th>
+                {KEYS.map((key) => tiers[key] && <td key={key}>{r[key]}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </section>
   );
 }

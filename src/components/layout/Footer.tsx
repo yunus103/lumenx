@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { telHref } from "@/lib/catalog";
 import type { Navigation, SiteSettings } from "@/types";
 
 interface FooterProps {
@@ -9,7 +10,6 @@ interface FooterProps {
 
 export function Footer({ settings, navigation }: FooterProps) {
   const contact = settings?.contactInfo;
-  const tel = contact?.phone?.replace(/[^\d+]/g, "");
 
   return (
     <footer className="foot" id="iletisim" data-inert-when-modal>
@@ -24,7 +24,7 @@ export function Footer({ settings, navigation }: FooterProps) {
               <div>
                 <dt>Telefon ve WhatsApp</dt>
                 <dd>
-                  <a href={`tel:${tel}`}>{contact.phone}</a>
+                  <a href={telHref(contact.phone)}>{contact.phone}</a>
                 </dd>
               </div>
             )}

@@ -2,9 +2,10 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronIcon, navHref, subLinksOf } from "@/components/layout/HeaderNav";
-import { waLink } from "@/lib/catalog";
+import { ChevronIcon, navHref, pathOf, subLinksOf } from "@/components/layout/HeaderNav";
+import { telHref, waLink } from "@/lib/catalog";
 import type { ContactInfo, NavItem } from "@/types";
 
 const EASE = [0.2, 0.7, 0.2, 1] as const;
@@ -25,6 +26,8 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
   const btnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
+  const pathname = usePathname();
+  const current = (href: string) => (href.startsWith("/") && pathOf(href) === pathname ? "page" : undefined);
 
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
@@ -72,7 +75,6 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
 
   if (!links?.length) return null;
   const close = () => onOpenChange(false);
-  const tel = contact?.phone?.replace(/[^\d+]/g, "");
   const hasContact = contact?.phone || contact?.whatsappNumber || contact?.email;
 
   return (
@@ -119,6 +121,7 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
                           href={navHref(l.href, isHome)}
                           target={l.openInNewTab ? "_blank" : undefined}
                           rel={l.openInNewTab ? "noopener" : undefined}
+                          aria-current={current(l.href)}
                           onClick={close}
                         >
                           {l.label}
@@ -152,6 +155,7 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
                                   href={navHref(s.href, isHome)}
                                   target={s.openInNewTab ? "_blank" : undefined}
                                   rel={s.openInNewTab ? "noopener" : undefined}
+                                  aria-current={current(s.href)}
                                   onClick={close}
                                 >
                                   {s.label}
@@ -161,7 +165,7 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
                                   <ul className="mnav-kids">
                                     {s.subcategories.map((c) => (
                                       <li key={c.href}>
-                                        <Link href={c.href} onClick={close}>
+                                        <Link href={c.href} aria-current={current(c.href)} onClick={close}>
                                           {c.title}
                                         </Link>
                                       </li>
@@ -190,7 +194,7 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
                   <div>
                     <dt>Telefon</dt>
                     <dd>
-                      <a className="num" href={`tel:${tel}`}>
+                      <a className="num" href={telHref(contact.phone)}>
                         {contact.phone}
                       </a>
                     </dd>

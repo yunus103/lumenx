@@ -185,6 +185,8 @@ export function Catalog({ page, categories, products }: CatalogProps) {
     setSheetOpen(false);
     if (e.currentTarget.pathname === location.pathname) return;
     history.pushState(null, "", `${e.currentTarget.pathname}${location.search}`);
+    // a new category opens like a new page: at the top, with its heading and description in view
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const search = (
@@ -198,6 +200,7 @@ export function Catalog({ page, categories, products }: CatalogProps) {
         aria-label={page?.searchPlaceholder}
         enterKeyHint="search"
         autoComplete="off"
+        spellCheck={false}
       />
       {query && (
         <button type="button" aria-label={page?.clearLabel} onClick={() => setQuery("")}>
