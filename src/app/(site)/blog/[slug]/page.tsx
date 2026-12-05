@@ -31,6 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ogImage: post.mainImage,
     canonicalPath: `/blog/${slug}`,
     pageSeo: post.seo,
+    type: "article",
   });
   if (post.seoTags?.length) baseSeo.keywords = post.seoTags;
   return baseSeo;

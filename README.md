@@ -83,8 +83,7 @@ _type in [
   "finish",
   "shade",
   "reference",
-  "legalPage",
-  "faq"
+  "legalPage"
 ]
 ```
 

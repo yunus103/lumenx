@@ -57,7 +57,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="wrap pv">
-      <JsonLd data={productJsonLd(p, settings?.siteName)} />
+      <JsonLd data={productJsonLd(p, settings)} />
       <JsonLd data={breadcrumbListJsonLd(crumbs)} />
       <nav className="crumbs" aria-label="Konum">
         <Link href={crumbs[0].href}>{crumbs[0].label}</Link>

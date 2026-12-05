@@ -1,3 +1,4 @@
+import { toPlainText } from "@portabletext/react";
 import { getSiteUrl } from "@/lib/utils";
 import { SiteSettings, BlogPost, SocialLink, Product } from "@/types";
 
@@ -5,7 +6,7 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\u003c") }}
     />
   );
 }
@@ -16,10 +17,17 @@ export function organizationJsonLd(settings?: SiteSettings) {
     "@type": "Organization",
     name: settings?.siteName,
     url: getSiteUrl(),
+    logo: settings?.logo?.asset?.url ?? `${getSiteUrl()}/brand/lumenx.svg`,
     ...(settings?.contactInfo?.phone && { telephone: settings.contactInfo.phone }),
     ...(settings?.contactInfo?.email && { email: settings.contactInfo.email }),
     ...(settings?.contactInfo?.address && {
-      address: { "@type": "PostalAddress", streetAddress: settings.contactInfo.address },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: settings.contactInfo.address,
+        addressLocality: "Beyoğlu",
+        addressRegion: "İstanbul",
+        addressCountry: "TR",
+      },
     }),
     sameAs: settings?.socialLinks?.map((s: SocialLink) => s.url).filter(Boolean) || [],
   };
@@ -41,7 +49,7 @@ export function articleJsonLd(post?: BlogPost, settings?: SiteSettings) {
 
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: post?.title,
     datePublished: post?.publishedAt,
     dateModified: post?._updatedAt || post?.publishedAt,
@@ -86,9 +94,14 @@ export function faqPageJsonLd(faqs: { question: string; answer: string }[]) {
 
 export function breadcrumbListJsonLd(items: { label: string; href: string }[]) {
   const siteUrl = getSiteUrl();
+  // an empty CMS label falls back to the URL's last segment
+  const fallbackLabel = (href: string) => {
+    const slug = decodeURIComponent(href.split(/[?#]/)[0].split("/").filter(Boolean).pop() ?? "");
+    return slug.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toLocaleUpperCase("tr-TR"));
+  };
   const allItems = [
     { label: "Ana Sayfa", href: "/" },
-    ...items.filter((item) => item.href !== "/"),
+    ...items.filter((item) => item.href !== "/").map((item) => ({ ...item, label: item.label || fallbackLabel(item.href) })),
   ];
 
   return {
@@ -103,15 +116,30 @@ export function breadcrumbListJsonLd(items: { label: string; href: string }[]) {
   };
 }
 
-export function productJsonLd(product: Product, brand?: string) {
+export function productJsonLd(product: Product, settings?: SiteSettings) {
   const image = product.gallery?.map((g) => g.asset?.url).filter(Boolean);
+  const url = `${getSiteUrl()}/urun/${product.slug.current}`;
+  const plain = (product.summary || (product.description?.length ? toPlainText(product.description) : "")).replace(/\s+/g, " ").trim();
+  const description = plain.length > 300 ? `${plain.slice(0, 297).trimEnd()}...` : plain;
+  const prices = [product.priceUsd, product.premiumPriceUsd].filter((p): p is number => typeof p === "number" && p > 0);
+  const showOffer = !!settings?.priceMode && settings.priceMode !== "hidden" && prices.length > 0;
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    url: `${getSiteUrl()}/urun/${product.slug.current}`,
+    url,
     category: product.category?.title,
+    ...(description && { description }),
     ...(image?.length && { image }),
-    ...(brand && { brand: { "@type": "Brand", name: brand } }),
+    ...(settings?.siteName && { brand: { "@type": "Brand", name: settings.siteName } }),
+    ...(showOffer && {
+      offers: {
+        "@type": "Offer",
+        price: Math.min(...prices),
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStock",
+        url,
+      },
+    }),
   };
 }

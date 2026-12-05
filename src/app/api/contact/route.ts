@@ -47,11 +47,11 @@ function escapeHtml(str: string): string {
 // Zod Şeması
 // ---------------------------------------------------------------------------
 const schema = z.object({
-  name: z.string().min(2, "İsim en az 2 karakter olmalı"),
-  email: z.string().email("Geçerli bir e-posta girin"),
-  phone: z.string().optional(),
-  subject: z.string().optional(),
-  message: z.string().min(10, "Mesaj en az 10 karakter olmalı"),
+  name: z.string().min(2, "İsim en az 2 karakter olmalı").max(100),
+  email: z.string().email("Geçerli bir e-posta girin").max(254),
+  phone: z.string().max(30).optional(),
+  subject: z.string().max(150).optional(),
+  message: z.string().min(10, "Mesaj en az 10 karakter olmalı").max(5000),
   consent: z.literal(true), // KVKK consent; the form cannot submit without it
   honeypot: z.string().max(0), // Bot tuzağı — dolu gelirse spam
 });
@@ -92,7 +92,12 @@ export async function POST(request: NextRequest) {
   }
 
   // 4. Zod validasyonu (honeypot dahil)
-  const body = await request.json();
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Geçersiz istek" }, { status: 400 });
+  }
   const result = schema.safeParse(body);
 
   if (!result.success) {
@@ -109,10 +114,11 @@ export async function POST(request: NextRequest) {
   const safeMessage = escapeHtml(message).replace(/\n/g, "<br/>");
 
   // 6. Mail gönderimi
+  const port = Number(process.env.SMTP_PORT);
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    secure: false,
+    port,
+    secure: port === 465,
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
   });
 
@@ -121,7 +127,9 @@ export async function POST(request: NextRequest) {
     await transporter.sendMail({
       from: `"Site İletişim Formu" <${process.env.SMTP_USER}>`,
       to: process.env.CONTACT_FORM_TO,
-      subject: `Yeni Mesaj: ${safeSubject || safeName}`,
+      replyTo: email,
+      // header, not HTML: the raw value is right (escaping would show entities); strip newlines against header injection
+      subject: `Yeni Mesaj: ${subject || name}`.replace(/[\r\n]+/g, " "),
       html: `
         <h2>Yeni Form Mesajı</h2>
         <p><strong>İsim:</strong> ${safeName}</p>
@@ -132,14 +140,6 @@ export async function POST(request: NextRequest) {
         <p>${safeMessage}</p>
         <p><strong>KVKK onayı:</strong> Verildi</p>
       `,
-    });
-
-    // Kullanıcıya otomatik yanıt maili
-    await transporter.sendMail({
-      from: `<${process.env.SMTP_USER}>`,
-      to: email,
-      subject: "Mesajınız alındı",
-      html: `<p>Sayın ${safeName},</p><p>Mesajınız başarıyla alındı. En kısa sürede sizinle iletişime geçeceğiz.</p>`,
     });
 
     return NextResponse.json({ success: true });

@@ -1,16 +1,17 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { DocumentActionComponent, DocumentActionsContext, NewDocumentOptionsContext, TemplateItem } from "sanity";
+
 export const singletonPlugin = (types: string[]) => ({
   name: "singletonPlugin",
   document: {
-    newDocumentOptions: (prev: any, { creationContext }: any) => {
+    newDocumentOptions: (prev: TemplateItem[], { creationContext }: NewDocumentOptionsContext) => {
       if (creationContext.type === "global") {
-        return prev.filter((templateItem: any) => !types.includes(templateItem.templateId));
+        return prev.filter((templateItem) => !types.includes(templateItem.templateId));
       }
       return prev;
     },
-    actions: (prev: any, { schemaType }: any) => {
+    actions: (prev: DocumentActionComponent[], { schemaType }: DocumentActionsContext) => {
       if (types.includes(schemaType)) {
-        return prev.filter(({ action }: any) => action !== "duplicate" && action !== "delete");
+        return prev.filter(({ action }) => action !== "duplicate" && action !== "delete");
       }
       return prev;
     },

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { cachedFetch } from "@/sanity/lib/client";
-import { blogListQuery, homeMaterialsQuery, homePageQuery, productFallbackQuery, referenceListQuery } from "@/sanity/lib/queries";
+import { blogFallbackQuery, homeMaterialsQuery, homePageQuery, productFallbackQuery, referenceListQuery } from "@/sanity/lib/queries";
 import { buildMetadata, getLayoutData } from "@/lib/seo";
 import { Hero } from "@/components/home/Hero";
 import { CategoryCards } from "@/components/home/CategoryCards";
@@ -26,7 +26,7 @@ export default async function HomePage() {
   const [data, { settings }, posts, finishes] = await Promise.all([
     getHome(),
     getLayoutData(),
-    cachedFetch<BlogPost[]>(blogListQuery, {}, { next: { tags: ["blog:list", "blog:categories"] } }),
+    cachedFetch<BlogPost[]>(blogFallbackQuery, {}, { next: { tags: ["blog:list", "blog:categories"] } }),
     cachedFetch<MaterialFinish[]>(homeMaterialsQuery, {}, { next: { tags: ["home:products"] } }),
   ]);
 
@@ -65,7 +65,7 @@ export default async function HomePage() {
           cover={referenceCover}
         />
       )}
-      {!!posts?.length && <HomeBlog title={data?.blogTitle} linkLabel={data?.blogLinkLabel} posts={posts.slice(0, 3)} />}
+      {!!posts?.length && <HomeBlog title={data?.blogTitle} linkLabel={data?.blogLinkLabel} posts={posts} />}
       <CtaBand
         ctaTitle={data?.ctaTitle}
         ctaSteps={data?.ctaSteps}

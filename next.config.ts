@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -15,7 +23,11 @@ const nextConfig: NextConfig = {
     return [{ source: "/3d/:version(v[0-9]+)/:path*", destination: "/3d/:path*" }];
   },
   async headers() {
-    return [{ source: "/3d/:version(v[0-9]+)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+    return [
+      // Studio keeps default headers: it embeds itself and Sanity's own origins
+      { source: "/((?!studio).*)", headers: securityHeaders },
+      { source: "/3d/:version(v[0-9]+)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    ];
   },
 };
 

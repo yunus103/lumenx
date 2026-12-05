@@ -13,6 +13,7 @@ type BuildMetadataParams = {
   canonicalPath?: string;
   noIndex?: boolean;
   pageSeo?: SeoSettings;
+  type?: "website" | "article";
 };
 
 import { toPlainText, type PortableTextBlock } from "@portabletext/react";
@@ -34,6 +35,9 @@ export const getLayoutData = cache(
     // the header menu also reads the category tree and the home page category card images
     cachedFetch<LayoutData>(layoutQuery, {}, { next: { tags: ["layout", "product:all", "home"] } })
 );
+
+// Last resort when neither the page nor the site settings have an OG image
+const FALLBACK_OG_IMAGE = "/renders/og.jpg";
 
 export async function buildMetadata(params: BuildMetadataParams = {}): Promise<Metadata> {
   const { settings } = await getLayoutData();
@@ -72,27 +76,27 @@ export async function buildMetadata(params: BuildMetadataParams = {}): Promise<M
     (params.canonicalPath ? `${siteUrl}${params.canonicalPath}` : undefined);
   const noIndex = params.pageSeo?.noIndex || params.noIndex || false;
 
-  const faviconUrl = settings?.favicon?.asset?.url || "/favicon.ico";
+  const faviconUrl = settings?.favicon?.asset?.url;
   const ogImageUrl = ogImageSource
     ? urlForImage(ogImageSource)?.width(1200).height(630).url()
-    : undefined;
+    : `${siteUrl}${FALLBACK_OG_IMAGE}`;
 
   return {
+    metadataBase: new URL(siteUrl),
     title,
     description,
-    icons: {
-      icon: faviconUrl,
-      shortcut: faviconUrl,
-      apple: faviconUrl,
-    },
+    // without a Sanity favicon the app/icon.svg and app/apple-icon.png file conventions apply
+    ...(faviconUrl && { icons: { icon: faviconUrl, shortcut: faviconUrl, apple: faviconUrl } }),
     robots: noIndex ? "noindex, nofollow" : "index, follow",
     ...(canonicalUrl && { alternates: { canonical: canonicalUrl } }),
     openGraph: {
       title: title || "",
       description: description || "",
+      ...(canonicalUrl && { url: canonicalUrl }),
+      siteName,
       ...(ogImageUrl && { images: [{ url: ogImageUrl, width: 1200, height: 630 }] }),
       locale: "tr_TR",
-      type: "website",
+      type: params.type ?? "website",
     },
     twitter: {
       card: "summary_large_image",

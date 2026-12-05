@@ -573,7 +573,6 @@ export class Viewer {
     this.placeholder = [];
     this.scene.add(R.group);
     this.room_ = R;
-    const model = this.model!;
     // a wall lamp's copies would hang in the air: none; a floor lamp's stand on the floor beside each table
     const mount = this.lampSpec?.mount ?? "table";
     this.bgKits = (mount === "wall" ? [] : R.meta.tables).map(([x, z], i) => {
