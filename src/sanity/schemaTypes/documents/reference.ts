@@ -1,9 +1,10 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { turkishSlugify } from "../../lib/slugify";
 
+// Not named "reference": that is a reserved Sanity type name and breaks the production Studio.
 // No detail page: every reference is a section on /referanslar, the slug is its anchor (/referanslar#slug).
 export const referenceType = defineType({
-  name: "reference",
+  name: "clientReference",
   title: "Referans",
   type: "document",
   fields: [

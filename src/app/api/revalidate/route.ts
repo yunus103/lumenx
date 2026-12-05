@@ -25,7 +25,7 @@ const collectionConfig: Record<string, CollectionConfig> = {
   blogPost: { detailPrefix: "blog:detail", listTag: "blog:list" },
   product: { detailPrefix: "product:detail", listTag: "product:list" },
   // No detail page; the detail tag is unused but harmless.
-  reference: { detailPrefix: "reference:detail", listTag: "reference:list" },
+  clientReference: { detailPrefix: "reference:detail", listTag: "reference:list" },
 };
 
 // Shared catalogue data embedded in every product page and listing, so a change touches all of them.

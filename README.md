@@ -82,7 +82,7 @@ _type in [
   "productCategory",
   "finish",
   "shade",
-  "reference",
+  "clientReference",
   "legalPage"
 ]
 ```

@@ -39,7 +39,7 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("finish").title("🎨 Gövde Renkleri"),
       S.documentTypeListItem("shade").title("🎨 Abajur Renkleri"),
       S.divider(),
-      S.documentTypeListItem("reference").title("🏛 Referanslar"),
+      S.documentTypeListItem("clientReference").title("🏛 Referanslar"),
       S.divider(),
       S.documentTypeListItem("blogCategory").title("📝 Blog Kategorileri"),
       S.documentTypeListItem("blogPost").title("📝 Blog Yazıları"),

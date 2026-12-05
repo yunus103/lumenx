@@ -285,7 +285,7 @@ export const referencesPageQuery = groq`*[_type == "referencesPage"][0] {
 }`;
 
 // Only covers carry the blur placeholder; gallery items are thumbnails until the viewer opens them.
-export const referenceListQuery = groq`*[_type == "reference" && defined(cover.asset)] | order(order asc, _createdAt desc) {
+export const referenceListQuery = groq`*[_type == "clientReference" && defined(cover.asset)] | order(order asc, _createdAt desc) {
   _id, title, "slug": slug.current, location, year, summary,
   logo ${lightImageFields},
   cover ${imageFields},
