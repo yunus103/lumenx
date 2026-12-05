@@ -78,7 +78,8 @@ export async function buildMetadata(params: BuildMetadataParams = {}): Promise<M
 
   const faviconUrl = settings?.favicon?.asset?.url;
   const ogImageUrl = ogImageSource
-    ? urlForImage(ogImageSource)?.width(1200).height(630).url()
+    ? // JPG: some link previews reject the WebP that product photos are uploaded as
+      urlForImage(ogImageSource)?.width(1200).height(630).fit("crop").format("jpg").url()
     : `${siteUrl}${FALLBACK_OG_IMAGE}`;
 
   return {

@@ -29,14 +29,27 @@ export function Collection({ title, text, linkLabel, tabs }: CollectionProps) {
     if (el && el.getBoundingClientRect().top < hdrOffset(el)) el.scrollIntoView({ block: "start", behavior: "instant" });
   }, [activeKey]);
 
+  // Read from the anchor on every scroll, not an IntersectionObserver: a jump straight past the anchor
+  // (scroll restore, instant scrollTo) crosses no threshold the observer reports, and the bar stayed transparent.
   useEffect(() => {
     const el = anchorRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setStuck(e.boundingClientRect.top < hdrOffset(el)), {
-      rootMargin: `-${hdrOffset(el)}px 0px 0px`,
-    });
-    io.observe(el);
-    return () => io.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setStuck(el.getBoundingClientRect().top < hdrOffset(el));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   return (

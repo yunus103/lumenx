@@ -25,7 +25,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProduct(slug);
-  if (!p) return {};
+  if (!p) notFound();
   return buildMetadata({
     title: p.name,
     description: p.summary || portableTextToPlainText(p.description),

@@ -105,10 +105,18 @@
 /* Narrow desktops and tablets: the cover crop brings the lamp and the front plates under the text column and the
    controls, so the copy narrows and the controls stack under the buttons, on the dark left side. */
 @media (min-width: 760px) and (max-width: 1180px) {
-  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  /* one column shrinks to its text and .wrap's auto margins then centre it onto the lamp, so hold it at full width */
+  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 28px; width: 100%; }
   .lede { max-width: 34ch; }
   .hero-ctl { justify-items: start; }
   .hero-cap { left: 0; right: auto; }
+}
+/* Portrait tablets: the height-bound 16:9 cover puts the lamp under the copy. Its shade (centre at 62.9% of the image,
+   half-width 8.5%, image width 177.8svh) is pinned 24px from the right edge instead, and the copy narrows a little more. */
+@media (min-width: 760px) and (max-width: 1180px) and (max-aspect-ratio: 1/1) {
+  .hero-frame img { object-position: calc(100vw - 24px - 127svh) 50%; }
+  .hero-hit { left: calc(100vw - 24px - 30svh); width: 30svh; }
+  .lede { max-width: 30ch; }
 }
 /* the light buttons stay 36px to the eye; the hit area grows to 44px for fingers */
 .seg-l button { position: relative; }
@@ -615,7 +623,7 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
   .viewer .seg button { min-width: 40px; justify-content: center; }
   .viewer .dim button::before { inset: -4px -1px; } /* 38px + the 2px gap */
   .actions-main { display: none; }
-  .pbar { display: flex; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; gap: 10px; align-items: center; padding: 10px max(12px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(74, 14, 31, .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
+  .pbar { display: flex; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; gap: 10px; align-items: center; padding: 10px max(12px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); background: rgb(74, 14, 31); border-top: 1px solid var(--line); }
   .pbar .qty { height: 48px; flex-shrink: 0; }
   .pbar .qty button { width: 40px; }
   .pbar .qty input { width: 44px; }

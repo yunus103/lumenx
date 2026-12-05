@@ -27,7 +27,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { kategori } = await params;
   const cat = await getCategory(kategori);
-  if (!cat) return {};
+  if (!cat) notFound();
   return buildMetadata({ title: cat.title, description: cat.description, canonicalPath: `/urunler/${kategori}`, pageSeo: cat.seo });
 }
 

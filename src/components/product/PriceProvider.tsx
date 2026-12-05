@@ -21,14 +21,15 @@ export function PriceProvider({ mode, children }: { mode: PriceMode; children: R
   return <PriceContext.Provider value={{ mode, rate }}>{children}</PriceContext.Provider>;
 }
 
-// The lowest of the prices entered. While the rate is on its way, `pending` text of a typical width holds the line's place.
+// The lowest of the prices entered. While the rate is on its way, `pending` blank text holds the line's place.
 export function usePrice(...prices: (number | undefined)[]) {
   const { mode, rate } = useContext(PriceContext);
   const entered = prices.filter((v): v is number => !!v && v > 0);
   if (!entered.length || mode === "hidden" || rate === null) return { text: null, pending: false, total: () => null };
   const usd = Math.min(...entered);
   const format = (v: number) => (mode === "usd" ? `${v.toLocaleString("tr-TR")} USD` : `₺${v.toLocaleString("tr-TR")}`);
-  if (mode === "tl" && rate === undefined) return { text: "₺0.000", pending: true, total: () => "₺00.000" };
+  // figure spaces are digit-wide, so the hidden line keeps its width without a made-up figure in the HTML
+  if (mode === "tl" && rate === undefined) return { text: " ".repeat(6), pending: true, total: () => null };
   // the total multiplies the rounded unit price, so the two figures on the page always agree
   const unit = mode === "usd" ? usd : Math.round((usd * rate!) / 10) * 10;
   return { text: format(unit), pending: false, total: (qty: number) => format(unit * qty) };
