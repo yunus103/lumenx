@@ -204,8 +204,10 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
                   <div>
                     <dt>WhatsApp</dt>
                     <dd>
-                      <a className="num" href={waLink(contact.whatsappNumber, "")} target="_blank" rel="noopener">
-                        {contact.phone ?? contact.whatsappNumber}
+                      {/* the number repeats the phone row, so the action leads and the number follows */}
+                      <a href={waLink(contact.whatsappNumber, "")} target="_blank" rel="noopener">
+                        Mesaj yazın
+                        <small className="num">{contact.phone ?? contact.whatsappNumber}</small>
                       </a>
                     </dd>
                   </div>

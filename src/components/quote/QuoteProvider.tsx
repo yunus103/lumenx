@@ -104,7 +104,13 @@ export function QuoteProvider({ children, whatsappNumber }: { children: React.Re
   const close = useCallback(() => {
     setVisible(false);
     setTimeout(() => setIsOpen(false), 400);
-    lastFocus.current?.focus();
+    // the page stays inert until the drawer unmounts, and an inert element can't take focus: lift it now. A click on
+    // the header button doesn't focus it in every browser, and the toast hides once the list opens, so both fall
+    // back to the header button.
+    document.querySelectorAll<HTMLElement>("[data-inert-when-modal]").forEach((el) => (el.inert = false));
+    const last = lastFocus.current;
+    const back = last?.isConnected && last !== document.body && !last.closest(".toast") ? last : null;
+    (back ?? document.querySelector<HTMLElement>("[data-quote-trigger]"))?.focus();
   }, []);
 
   // Slide in after mount, lock the page behind it and keep focus inside.
@@ -174,7 +180,7 @@ export function QuoteProvider({ children, whatsappNumber }: { children: React.Re
     setTimeout(() => setCopyLabel("Talep metnini kopyala"), 2200);
   };
 
-  const count = items.reduce((s, x) => s + x.qty, 0);
+  const count = items.length;
   const field = (key: keyof typeof emptyForm) => ({
     value: form[key],
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [key]: e.target.value })),

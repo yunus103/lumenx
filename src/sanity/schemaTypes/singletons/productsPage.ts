@@ -36,7 +36,7 @@ export const productsPageType = defineType({
       title: "Giriş Metni",
       type: "text",
       rows: 3,
-      initialValue: "Şarjlı masa lambaları, garson çağırma lambaları, aplikler ve şarj istasyonları. Renk noktalarıyla kasa renklerini görün; ürüne dokunarak seçenekleri açın.",
+      initialValue: "Şarjlı masa lambaları, garson çağırma lambaları, aplikler ve şarj istasyonları. Renk noktalarıyla kasa renklerini görün; ürünü seçerek seçenekleri açın.",
     }),
     defineField({ name: "allLabel", title: "Tümü Filtresi Metni", type: "string", initialValue: "Tümü" }),
     defineField({ name: "searchPlaceholder", title: "Arama Kutusu Metni", type: "string", initialValue: "Bu listede ara" }),

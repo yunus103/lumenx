@@ -12,7 +12,7 @@ import type { ProductCardData } from "@/types";
 
 const SIZES = "(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 400px";
 
-export function ProductCard({ p, sizes = SIZES }: { p: ProductCardData; sizes?: string }) {
+export function ProductCard({ p, sizes = SIZES, priority }: { p: ProductCardData; sizes?: string; priority?: boolean }) {
   const [finishId, setFinishId] = useState(p.finishes?.[0]?._id);
   const [loaded, setLoaded] = useState(false);
   // Hovered swatch: its photo is rendered hidden with the same sizes, so the click swaps to a cached image.
@@ -36,7 +36,7 @@ export function ProductCard({ p, sizes = SIZES }: { p: ProductCardData; sizes?: 
     <div className={`card${lit ? " lit" : ""}`} onPointerEnter={warm} onFocus={warm} onTouchStart={warm}>
       <div className="card-media" data-loading={image && !loaded ? "" : undefined}>
         <Link className="card-cover" href={href} tabIndex={-1} aria-hidden="true" />
-        {image && <SanityImage image={image} alt={p.name} fill sizes={sizes} objectFit="cover" className="ph" onLoad={() => setLoaded(true)} />}
+        {image && <SanityImage image={image} alt={p.name} fill sizes={sizes} objectFit="cover" className="ph" priority={priority} onLoad={() => setLoaded(true)} />}
         {nextImage && nextImage !== image && <SanityImage image={nextImage} alt="" fill sizes={sizes} objectFit="cover" className="ph preload" />}
         {p.night && (
           <>
@@ -88,11 +88,12 @@ export function ProductCard({ p, sizes = SIZES }: { p: ProductCardData; sizes?: 
   );
 }
 
-export function ProductGrid({ products, sizes }: { products: ProductCardData[]; sizes?: string }) {
+// `priority`: how many leading cards load eagerly (the first row is the page's largest paint)
+export function ProductGrid({ products, sizes, priority = 0 }: { products: ProductCardData[]; sizes?: string; priority?: number }) {
   return (
     <div className="pgrid">
-      {products.map((p) => (
-        <ProductCard key={p._id} p={p} sizes={sizes} />
+      {products.map((p, i) => (
+        <ProductCard key={p._id} p={p} sizes={sizes} priority={i < priority} />
       ))}
     </div>
   );

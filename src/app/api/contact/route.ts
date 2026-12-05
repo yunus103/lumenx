@@ -49,7 +49,12 @@ function escapeHtml(str: string): string {
 const schema = z.object({
   name: z.string().min(2, "İsim en az 2 karakter olmalı").max(100),
   email: z.string().email("Geçerli bir e-posta girin").max(254),
-  phone: z.string().max(30).optional(),
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .refine((v) => !v || (/^[\d\s+()-]+$/.test(v) && v.replace(/\D/g, "").length >= 10), "Geçerli bir telefon numarası yazın (en az 10 rakam).")
+    .optional(),
   subject: z.string().max(150).optional(),
   message: z.string().min(10, "Mesaj en az 10 karakter olmalı").max(5000),
   consent: z.literal(true), // KVKK consent; the form cannot submit without it

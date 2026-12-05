@@ -97,7 +97,7 @@ export const siteSettingsType = defineType({
       title: "404 Sayfası: Metin",
       type: "text",
       rows: 2,
-      initialValue: "Aradığınız sayfa taşınmış ya da kaldırılmış olabilir. Koleksiyon ve ana sayfa yerinde duruyor.",
+      initialValue: "Aradığınız sayfa taşınmış ya da kaldırılmış olabilir. Ürünler ve ana sayfa yerinde duruyor.",
     }),
     defineField({ name: "notFoundHomeLabel", title: "404 Sayfası: Ana Sayfa Butonu", type: "string", initialValue: "Ana sayfaya dön" }),
     defineField({ name: "notFoundCatalogLabel", title: "404 Sayfası: Ürünler Butonu", type: "string", initialValue: "Ürünleri incele" }),

@@ -240,7 +240,7 @@ export function Catalog({ page, categories, products }: CatalogProps) {
             {shown.length} {page?.countLabel}
           </p>
           {shown.length ? (
-            <ProductGrid key={activeSlug ?? ""} products={shown.slice(0, limit)} />
+            <ProductGrid key={activeSlug ?? ""} products={shown.slice(0, limit)} priority={4} />
           ) : (
             <div className="cat-empty">
               <p>{page?.emptyText}</p>
@@ -256,6 +256,9 @@ export function Catalog({ page, categories, products }: CatalogProps) {
               <button ref={moreRef} className="btn btn-paper" type="button" onClick={loadMore}>
                 {page?.loadMoreLabel}
               </button>
+              <p className="cat-progress">
+                {limit} / {shown.length} {page?.countLabel}
+              </p>
             </div>
           )}
         </div>

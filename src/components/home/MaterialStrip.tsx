@@ -9,7 +9,7 @@ import type { Finish, MaterialFinish } from "@/types";
 
 const KINDS: FinishKind[] = ["metal", "wood", "paint"];
 
-// finishInfo's headline for a painted finish is its RAL code, which the caption shows next to the finish name.
+// finishInfo's line for a painted finish leaves out its RAL code, so the caption puts it in front.
 function detail(f: Finish) {
   const { line } = finishInfo(f);
   return finishKind(f) === "paint" && f.ral ? `RAL ${f.ral}, ${line}` : line;

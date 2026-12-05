@@ -60,7 +60,7 @@ const CEREZ = [
   h2("1. Çerez kullanımı"),
   p("Sitemiz reklam, pazarlama, istatistik veya izleme amaçlı çerez ve benzeri teknolojiler kullanmaz. Zorunlu olmayan hiçbir çerez yerleştirilmez; bu nedenle onay veya tercih penceresi gösterilmez."),
   h2("2. Cihazınızda saklanan bilgi"),
-  p("Site yalnızca bir tarayıcı depolama kaydı kullanır: \"lumenx-quote\". Bu kayıt tarayıcınızın yerel depolamasında (localStorage) durur ve teklif listenize eklediğiniz ürünleri hatırlamak için gereklidir. Yalnızca sizin cihazınızda kalır, tarafımıza veya üçüncü kişilere gönderilmez; listeyi WhatsApp ile göndermeyi seçerseniz mesaj sizin onayınızla iletilir."),
+  p("Site, tarayıcınızda iki küçük kayıt kullanır. Birincisi \"lumenx-quote\": tarayıcınızın yerel depolamasında (localStorage) durur ve teklif listenize eklediğiniz ürünleri hatırlamak için gereklidir. İkincisi, adı \"catalog-limit:\" ile başlayan kayıtlardır: tarayıcının oturum depolamasında (sessionStorage) durur, ürün listesinde her filtre için yüklenen ürün sayısını tutar ve bir ürüne girip geri döndüğünüzde listede kaldığınız yere dönmenizi sağlar; sekmeyi kapattığınızda kendiliğinden silinir. Bu kayıtlar yalnızca sizin cihazınızda kalır, tarafımıza veya üçüncü kişilere gönderilmez; listeyi WhatsApp ile göndermeyi seçerseniz mesaj sizin onayınızla iletilir."),
   h2("3. Harita"),
   p("İletişim sayfasında Google Haritalar'ın gömülü haritası yer alır. Bu sayfayı açtığınızda Google, kendi çerez ve benzeri teknolojilerini kullanabilir; bu kayıtlar Google'ın sorumluluğundadır ve Google'ın gizlilik ve çerez politikalarına tabidir. Diğer sayfalarda harita yüklenmez."),
   h2("4. Teknik kayıtlar"),

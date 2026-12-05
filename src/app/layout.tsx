@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { settings } = await getLayoutData();
 
   return (
-    <html lang="tr" className={saira.variable} suppressHydrationWarning>
+    <html lang="tr" className={saira.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
         <noscript>
           <style>{`[data-fade-in]{opacity:1!important;transform:none!important}`}</style>

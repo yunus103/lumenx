@@ -3,9 +3,10 @@ import { notFoundQuery } from "@/sanity/lib/queries";
 import { NotFoundScene } from "@/components/notfound/NotFoundScene";
 import type { NotFoundTexts } from "@/types";
 
-// The root not-found renders inside the root layout only (no header, footer or quote list, for unmatched URLs
-// and notFound() alike), so the scene carries its own logo link.
+// Site URLs, unknown ones included (the (site)/[...slug] catch-all), get (site)/not-found.tsx with the header and
+// footer. This one only covers what is left outside the site layout, inside the root layout alone, so the scene
+// carries its own logo link.
 export default async function NotFound() {
   const texts = await cachedFetch<NotFoundTexts | null>(notFoundQuery, {}, { next: { tags: ["layout"] } });
-  return <NotFoundScene texts={texts} />;
+  return <NotFoundScene texts={texts} standalone />;
 }

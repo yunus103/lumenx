@@ -5,7 +5,7 @@ import { Lightbox } from "@/components/ui/Lightbox";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { useQuote } from "@/components/quote/QuoteProvider";
 import { WaIcon } from "@/components/quote/icons";
-import { finishInfo, finishKind, photoFor, shortName, waLink } from "@/lib/catalog";
+import { finishInfo, finishKind, isPerTable, isTableLamp, photoFor, shortName, waLink } from "@/lib/catalog";
 import { KINFO, nearestKelvin, rgbStr, swatchBg } from "@/lib/light";
 import { usePrice } from "@/components/product/PriceProvider";
 import { finish3D, shade3D } from "@/three/finishes";
@@ -103,7 +103,9 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
   const [options, setOptions] = useState<Record<string, string>>(() =>
     Object.fromEntries((p.options ?? []).filter((o) => o.values?.length).map((o) => [o.name, o.values![0]]))
   );
-  const [qty, setQty] = useState(10);
+  // per-table products are ordered by the table; stations, poles and fittings usually one at a time
+  const tableLamp = isTableLamp(p);
+  const [qty, setQty] = useState(isPerTable(p) ? 10 : 1);
 
   // An option value that is also a finish name (Amore: Gövde "Ahşap" and the Ahşap finish) is one choice, so the
   // two stay in step: picking either selects the other, and leaving it falls back to the other side's first entry.
@@ -145,18 +147,16 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
   const finish = finishes.find((f) => f._id === finishId);
   const shade = shades.find((s) => s._id === shadeId);
 
-  const viewerState = useMemo<ViewerState>(
-    () => ({
-      finish: finish3D(finish ?? {}),
-      shade: shade ? shade3D(shade) : null,
-      k: k ?? 2700,
-      on,
-      lvl,
-      power: p.chargeOptions ? power : "premium",
-      mode,
-    }),
-    [finish, shade, k, on, lvl, power, mode, p.chargeOptions]
-  );
+  // not memoized by hand: the React Compiler does it, and ProductViewer skips a state it has already applied
+  const viewerState: ViewerState = {
+    finish: finish3D(finish ?? {}),
+    shade: shade ? shade3D(shade) : null,
+    k: k ?? 2700,
+    on,
+    lvl,
+    power: p.chargeOptions ? power : "premium",
+    mode,
+  };
 
   // the light colour of the power button's glow follows the chosen Kelvin, as in the demo
   useEffect(() => {
@@ -235,7 +235,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
 
   const info = finish && finishInfo(finish);
   const copyCode = async () => {
-    if (!info) return;
+    if (!info?.copy) return;
     try {
       await navigator.clipboard.writeText(info.copy);
       setCopied("Kopyalandı");
@@ -387,7 +387,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
               {fromPrice.text ? (
                 <>
                   Başlangıç fiyatı {fromPrice.text}
-                  <span>, adet ve kaplamaya göre değişir</span>
+                  <span>{finishes.length > 1 ? ", adet ve kaplamaya göre değişir" : ", adede göre değişir"}</span>
                 </>
               ) : (
                 <span>Adet ve seçeneklere göre projeye özel fiyatlandırılır</span>
@@ -420,13 +420,18 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
               <div className="code-card">
                 <i style={{ background: swatchBg(finish.hex ?? "#888888", finishKind(finish) === "metal") }} />
                 <div>
-                  <b>{info.title}</b>
+                  <b>
+                    {finish.name}
+                    {info.code && <span className="code">{info.code}</span>}
+                  </b>
                   <p>{info.line}</p>
                   <small>{info.note}</small>
                 </div>
-                <button className="copy" type="button" onClick={copyCode}>
-                  {copied ?? "Kodu kopyala"}
-                </button>
+                {info.copy && (
+                  <button className="copy" type="button" onClick={copyCode}>
+                    {copied ?? "Kodu kopyala"}
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -490,7 +495,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
                   ))
                 )}
               </div>
-              <p className="kdesc">Önerilen kullanım: {kUse(k)}.</p>
+              {tableLamp && <p className="kdesc">Önerilen kullanım: {kUse(k)}.</p>}
             </div>
           )}
 
@@ -540,7 +545,8 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
             </dl>
             {price.text && (
               <div className={`summary-price${price.pending ? " wait" : ""}`}>
-                <span>Başlangıç adet fiyatı</span>
+                {/* the headline quotes the cheaper tier, so with both tiers this names the chosen one */}
+                <span>{p.chargeOptions ? `${power === "premium" ? "Premium" : "Ekonomik"} ile adet fiyatı` : "Başlangıç adet fiyatı"}</span>
                 <b>{price.text}</b>
                 <span>Toplam, {qty} adet</span>
                 <b className="total">{price.total(qty)}</b>

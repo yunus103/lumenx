@@ -31,36 +31,45 @@ export function finishKind(f: Pick<Finish, "finishType">): FinishKind {
 export const finishWord = (finishes?: Pick<Finish, "finishType">[]) => (finishes?.[0] && finishKind(finishes[0]) === "wood" ? "gövde" : "kasa");
 
 export interface FinishInfo {
-  title: string;
+  /** "RAL 9016", shown beside the finish name; only finishes with a RAL reference have one */
+  code?: string;
   line: string;
   note: string;
-  copy: string;
+  /** what "Kodu kopyala" copies; set only with a RAL code */
+  copy?: string;
 }
+
+const SCREEN_NOTE = "Ekrandaki renk yaklaşık değerdir; üretim fiziksel kartelaya göre yapılır.";
 
 export function finishInfo(f: Finish): FinishInfo {
   const kind = finishKind(f);
   if (kind === "wood")
     return {
-      title: `${f.name} ahşap`,
       line: f.finishType ?? "Masif ahşap",
       note: "Ahşap doğal bir malzemedir; damar ve ton her üründe biraz farklıdır.",
-      copy: `${f.name} ahşap`,
     };
+  const code = f.ral ? `RAL ${f.ral}` : undefined;
   // Plated metals are not RAL colours: show the nearest reference without pretending to a hex value.
   if (kind === "metal")
     return {
-      title: f.name,
+      code,
       line: f.ral ? `${f.finishType}, en yakın referans RAL ${f.ral} ${f.ralName ?? ""}`.trim() : `${f.finishType}, RAL karşılığı yok`,
-      note: "Kaplama tonu ekranda tam yansımaz; numune kartelayla doğrulanır.",
-      copy: f.ral ? `${f.name} (en yakın RAL ${f.ral})` : `${f.name} kaplama`,
+      note: SCREEN_NOTE,
+      copy: f.ral ? `${f.name} (en yakın RAL ${f.ral})` : undefined,
     };
   return {
-    title: f.ral ? `RAL ${f.ral}` : f.name,
+    code,
     line: [f.ral ? f.ralName ?? f.name : null, f.finishType].filter(Boolean).join(", "),
-    note: "Ekran rengi yaklaşık değerdir; üretim fiziksel kartelaya göre yapılır.",
-    copy: f.ral ? `RAL ${f.ral}` : f.name,
+    note: SCREEN_NOTE,
+    copy: code,
   };
 }
+
+type WithCategory = { category?: { slug?: { current?: string } } };
+// The Kelvin usage notes (KINFO) describe tables, rooms and dinners, so they only fit table lamps.
+export const isTableLamp = (p: WithCategory) => p.category?.slug?.current === "sarjli-masa-lambasi";
+// Table lamps and waiter-call buttons are ordered one per table.
+export const isPerTable = (p: WithCategory) => isTableLamp(p) || p.category?.slug?.current === "garson-cagirma";
 
 // The demo's photoFor: exact finish+shade photo, else one of the same finish, else the cover.
 export function photoFor(

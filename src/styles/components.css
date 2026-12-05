@@ -10,6 +10,8 @@
 /* ---------- header ---------- */
 .hdr { position: fixed; inset: 0 0 auto; z-index: 50; padding-top: env(safe-area-inset-top, 0px); transition: background .35s, border-color .35s, backdrop-filter .35s; border-bottom: 1px solid transparent; }
 .hdr.solid { background: rgba(74, 14, 31, .86); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-bottom-color: var(--line); }
+/* phones: page text scrolling under a see-through bar competes with the logo and buttons */
+@media (max-width: 900px) { .hdr.solid { background: rgb(74, 14, 31); } }
 .hdr-in { display: flex; align-items: center; gap: 36px; height: var(--hdr); }
 .logo { flex-shrink: 0; display: block; }
 .logo img { height: 38px; width: auto; }
@@ -100,6 +102,17 @@
 /* The caption's length changes with the light; out of the flow, it can't resize this column and move the text beside it. */
 .hero-ctl { --cap-line: calc(.82rem * 1.3); position: relative; display: grid; gap: 10px; justify-items: end; padding-bottom: calc(var(--cap-line) + 10px); }
 .hero-cap { position: absolute; right: 0; bottom: 0; font-size: .82rem; line-height: 1.3; color: var(--muted-c); font-stretch: 104%; white-space: nowrap; }
+/* Narrow desktops and tablets: the cover crop brings the lamp and the front plates under the text column and the
+   controls, so the copy narrows and the controls stack under the buttons, on the dark left side. */
+@media (min-width: 760px) and (max-width: 1180px) {
+  .hero-in { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .lede { max-width: 34ch; }
+  .hero-ctl { justify-items: start; }
+  .hero-cap { left: 0; right: auto; }
+}
+/* the light buttons stay 36px to the eye; the hit area grows to 44px for fingers */
+.seg-l button { position: relative; }
+.seg-l button::after { content: ""; position: absolute; inset: -4px 0; }
 /* Phones: the render is its own 4:5 block with the light controls on its lower edge, the text follows. */
 @media (max-width: 759px) {
   /* the photo takes whatever the text leaves of the screen */
@@ -146,7 +159,7 @@
 /* sits where the bar starts, so results can be pinned right under the stuck bar */
 .cat-anchor { scroll-margin-top: calc(var(--hdr) + env(safe-area-inset-top, 0px)); }
 .cat-bar { position: sticky; top: calc(var(--hdr) + env(safe-area-inset-top, 0px)); z-index: 20; border-top: 1px solid var(--paper-line); transition: background .3s, box-shadow .3s, border-color .3s; }
-.cat-bar.stuck { background: rgba(239, 233, 224, .88); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); border-top-color: transparent; box-shadow: 0 1px 0 var(--paper-line), 0 18px 32px -28px rgba(30, 21, 23, .5); }
+.cat-bar.stuck { background: var(--paper); border-top-color: transparent; box-shadow: 0 1px 0 var(--paper-line), 0 18px 32px -28px rgba(30, 21, 23, .5); }
 .cat-bar-in { position: relative; display: flex; align-items: center; gap: 24px; height: 60px; }
 .cat-tabs { display: flex; gap: clamp(20px, 3vw, 40px); height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .cat-tabs::-webkit-scrollbar { display: none; }
@@ -166,7 +179,8 @@
 .cat-search button svg { width: 12px; height: 12px; }
 .cat-count { margin: 20px 0 24px; font-size: .84rem; font-stretch: 104%; letter-spacing: .02em; color: var(--paper-muted); font-variant-numeric: tabular-nums; }
 .cat-empty { display: flex; flex-direction: column; align-items: center; gap: 20px; padding-block: 72px; text-align: center; color: var(--paper-muted); }
-.cat-more { display: flex; justify-content: center; margin-top: 48px; }
+.cat-more { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 48px; }
+.cat-progress { margin: 0; font-size: .84rem; font-stretch: 104%; letter-spacing: .02em; color: var(--paper-muted); font-variant-numeric: tabular-nums; }
 .catalog .pgrid { animation: fade-in .35s var(--ease); }
 .catalog .card { animation: rise .5s var(--ease) both; }
 /* photos arrive without a blur placeholder; the frame shimmers until the image has loaded, then it fades in */
@@ -210,6 +224,11 @@
 .dots button:hover i { transform: scale(1.15); }
 .dots button[aria-pressed="true"] i { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14), 0 0 0 2px var(--paper), 0 0 0 3px var(--paper-ink); }
 .dots span { font-size: .84rem; color: var(--paper-muted); margin-left: 6px; }
+/* touch: a 44px hit area around each swatch without changing its look */
+@media (pointer: coarse) {
+  .dots button { position: relative; }
+  .dots button::after { content: ""; position: absolute; inset: -8px; }
+}
 @media (max-width: 1000px) { .card, .card.wide { grid-column: span 3; } }
 @media (max-width: 620px) {
   .pgrid { grid-template-columns: 1fr; gap: 36px; }
@@ -482,6 +501,7 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 .code-card { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 12px; border-radius: var(--r); background: var(--ink-2); border: 1px solid var(--line); }
 .code-card i { width: 56px; height: 56px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
 .code-card b { display: block; font-weight: 500; font-size: 1.05rem; font-stretch: 108%; font-variant-numeric: tabular-nums; }
+.code-card b .code { margin-left: 8px; font-size: .86rem; font-weight: 400; color: var(--fg-2); }
 .code-card p { font-size: .86rem; color: var(--fg-2); }
 .code-card small { display: block; font-size: .8rem; color: var(--muted-c); margin-top: 2px; line-height: 1.4; }
 .copy { height: 34px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--line-2); font-size: .8rem; color: var(--fg-2); white-space: nowrap; }
@@ -504,6 +524,8 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 .chips button { min-height: 46px; padding: 7px 16px; border-radius: var(--r); border: 1px solid var(--line-2); font-size: .9rem; color: var(--fg-2); text-align: left; line-height: 1.25; transition: border-color .2s, color .2s; }
 .chips button small { display: block; font-size: .75rem; color: var(--muted-c); }
 .chips button[aria-pressed="true"] { border-color: var(--fg); color: var(--fg); background: rgba(243, 234, 223, .04); }
+/* the battery tier decides the price, so its choice reads at a glance; amber as on the tier cards below */
+.chips button[data-tier][aria-pressed="true"] { border-color: var(--amber); background: rgba(232, 157, 70, .12); box-shadow: inset 0 0 0 1px var(--amber); }
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--line-2); border-radius: var(--r); height: 50px; }
 .qty button { width: 46px; height: 100%; font-size: 1.2rem; color: var(--fg-2); }
 .qty button:hover { color: var(--fg); }
@@ -586,7 +608,12 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
   .pwr { padding-left: 4px; }
   .pwr i { width: 24px; height: 24px; }
   .dim, .dim button { height: 32px; }
-  .dim button { padding-bottom: 8px; width: 24px; }
+  .dim button { padding-bottom: 8px; width: 38px; }
+  /* 40px hit areas on a 32px bar: the pseudo-element reaches over the pill's own padding */
+  .viewer .seg button, .viewer .pwr, .viewer .dim button { position: relative; }
+  .viewer .seg button::before, .viewer .pwr::before, .viewer .dim button::before { content: ""; position: absolute; inset: -4px 0; }
+  .viewer .seg button { min-width: 40px; justify-content: center; }
+  .viewer .dim button::before { inset: -4px -1px; } /* 38px + the 2px gap */
   .actions-main { display: none; }
   .pbar { display: flex; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; gap: 10px; align-items: center; padding: 10px max(12px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(74, 14, 31, .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); }
   .pbar .qty { height: 48px; flex-shrink: 0; }
@@ -754,11 +781,13 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
   .post-media { order: -1; }
   .post h2 { max-width: none; }
   .nf-top .logo img { height: 30px; }
+  /* the tabs scroll sideways: both edges fade so a cut-off tab reads as "more this way" */
+  .blog-bar .cat-tabs { padding-inline: 16px 40px; mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 56px), transparent); }
   .nf .cta-row { align-self: stretch; }
   .nf .cta-row .btn { flex: 1 1 200px; }
 }
 @media (max-width: 620px) {
-  .blog-bar .cat-tabs { height: 52px; margin-left: 0; padding-inline: 16px 8px; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .blog-bar .cat-tabs { height: 52px; margin-left: 0; }
   .read-related-grid { grid-template-columns: 1fr; }
 }
 }
@@ -789,7 +818,7 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 /* the opening paragraph reads as an intro: larger, full ink */
 .read .prose > p:first-child { font-size: 1.16em; line-height: 1.62; color: var(--paper-ink); }
 .read .prose :where(h2) { margin: 2.4em 0 .75em; font-size: clamp(1.55rem, 2.3vw, 2rem); font-weight: 300; font-stretch: 115%; line-height: 1.15; letter-spacing: -.01em; }
-.read .prose :where(h3) { margin: 1.8em 0 .5em; font-size: .8rem; font-weight: 500; font-stretch: 110%; line-height: 1.4; letter-spacing: .09em; text-transform: uppercase; }
+.read .prose :where(h3) { margin: 1.8em 0 .5em; font-size: 1.12rem; font-weight: 500; font-stretch: 108%; line-height: 1.4; letter-spacing: 0; }
 .read .prose :where(h2 + h3) { margin-top: .8em; }
 .read .prose :where(ul, ol) { margin-block: 0 1.3em; padding-inline-start: 1.3em; }
 .read .prose :where(li) { margin-block: .35em; padding-inline-start: .3em; }
@@ -850,6 +879,8 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 .cf .field input:hover, .cf .field textarea:hover { border-bottom-color: rgba(30, 21, 23, .55); }
 .cf .field input:focus, .cf .field textarea:focus { border-bottom-color: var(--paper-ink); box-shadow: 0 1px 0 var(--paper-ink); }
 .cf .field textarea { min-height: 132px; }
+/* focusing a field with an error scrolls it under the fixed header; its label above must clear it too */
+.cf input, .cf textarea { scroll-margin-top: 40px; }
 .cf .field textarea::placeholder { color: var(--paper-muted); opacity: .6; }
 .cf .field [aria-invalid="true"] { border-bottom-color: #a3261e; }
 .cf-err { font-size: .84rem; color: #a3261e; }
@@ -953,6 +984,7 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 .mnav-contact dd { margin: 0; min-width: 0; text-align: right; }
 .mnav-contact a { display: inline-block; padding-block: 4px; overflow-wrap: anywhere; font-size: .98rem; color: var(--fg-2); text-decoration: none; }
 .mnav-contact a:hover { color: var(--fg); }
+.mnav-contact a small { display: block; font-size: .8rem; color: var(--muted-c); }
 .mnav-list { list-style: none; margin: 0; padding: 8px 0 0; }
 .mnav-list > li { border-bottom: 1px solid var(--line); }
 .mnav-row { display: flex; align-items: center; gap: 16px; }
@@ -1100,7 +1132,7 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 @media (max-width: 1023px) {
   .cat-layout { display: block; border-top: 0; }
   .cat-side { z-index: 20; max-height: none; overflow: visible; margin-inline: -16px; padding: 0 16px; border-top: 1px solid var(--paper-line); transition: background .3s, box-shadow .3s, border-color .3s; }
-  .cat-side.stuck { background: rgba(239, 233, 224, .88); backdrop-filter: blur(14px) saturate(1.1); -webkit-backdrop-filter: blur(14px) saturate(1.1); border-top-color: transparent; box-shadow: 0 1px 0 var(--paper-line), 0 18px 32px -28px rgba(30, 21, 23, .5); }
+  .cat-side.stuck { background: var(--paper); border-top-color: transparent; box-shadow: 0 1px 0 var(--paper-line), 0 18px 32px -28px rgba(30, 21, 23, .5); }
   .cat-side-tree { display: none; }
   .cat-side-bar { position: relative; display: flex; align-items: center; gap: 16px; height: 60px; }
   .cat-pick { display: inline-flex; align-items: center; gap: 10px; min-width: 0; height: 44px; font-size: .95rem; font-stretch: 108%; color: var(--paper-ink); }

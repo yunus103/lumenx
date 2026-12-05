@@ -41,11 +41,13 @@ function Lamp({ ref }: { ref?: React.Ref<HTMLSpanElement> }) {
 // The page is a dark room: a soft pool of light follows the pointer (drifts by itself on touch) and lights the
 // huge 404 where it passes; reaching the lamp, a tap, or a few seconds switch the lamp on and warm the page.
 // Positions are CSS variables written in rAF; the loop stops whenever the light has settled.
-export function NotFoundScene({ texts }: { texts: NotFoundTexts | null }) {
+// `standalone`: outside the site layout (no header), the scene brings its own logo and <main>.
+export function NotFoundScene({ texts, standalone = false }: { texts: NotFoundTexts | null; standalone?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
   const lampRef = useRef<HTMLSpanElement>(null);
   const [on, setOn] = useState(false);
+  const Main = standalone ? "main" : "div";
 
   useEffect(() => {
     const root = rootRef.current;
@@ -133,12 +135,15 @@ export function NotFoundScene({ texts }: { texts: NotFoundTexts | null }) {
       </noscript>
       <i className="nf-pool" aria-hidden="true" />
       <i className="nf-warm" aria-hidden="true" />
+      {/* inside the site layout this row only keeps the room under the fixed header */}
       <div className="wrap nf-top">
-        <Link className="logo" href="/" aria-label={`${texts?.siteName ?? "LUMENX"} ana sayfa`}>
-          <Image src="/brand/lumenx-light.svg" alt={texts?.siteName ?? "LUMENX"} width={158} height={50} priority unoptimized />
-        </Link>
+        {standalone && (
+          <Link className="logo" href="/" aria-label={`${texts?.siteName ?? "LUMENX"} ana sayfa`}>
+            <Image src="/brand/lumenx-light.svg" alt={texts?.siteName ?? "LUMENX"} width={158} height={50} priority unoptimized />
+          </Link>
+        )}
       </div>
-      <main className="wrap nf-in">
+      <Main className="wrap nf-in">
         <div className="nf-hero" ref={heroRef} aria-hidden="true">
           <p className="nf-code">
             <span>4</span>
@@ -161,7 +166,7 @@ export function NotFoundScene({ texts }: { texts: NotFoundTexts | null }) {
             {texts?.notFoundHomeLabel}
           </Link>
         </div>
-      </main>
+      </Main>
     </div>
   );
 }

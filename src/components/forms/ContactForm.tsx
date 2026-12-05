@@ -9,7 +9,11 @@ import type { ContactFormTexts } from "@/types";
 const schema = z.object({
   name: z.string().trim().min(2, "Adınızı ve soyadınızı yazın."),
   email: z.string().trim().email("Geçerli bir e-posta adresi yazın."),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => !v || (/^[\d\s+()-]+$/.test(v) && v.replace(/\D/g, "").length >= 10), "Geçerli bir telefon numarası yazın (en az 10 rakam).")
+    .optional(),
   subject: z.string().optional(),
   message: z.string().trim().min(10, "Mesajınız en az 10 karakter olmalı."),
   consent: z.literal(true, { error: "Devam etmek için onay vermeniz gerekiyor." }),
@@ -128,7 +132,8 @@ export function ContactForm({ texts }: { texts: ContactFormTexts }) {
           <label htmlFor="cf-phone">
             {t.phoneFieldLabel} <span className="cf-opt">({t.optionalLabel})</span>
           </label>
-          <input id="cf-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" value={values.phone} onChange={onChange} />
+          <input id="cf-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" value={values.phone} onChange={onChange} aria-invalid={!!err("phone")} aria-describedby={describe("phone")} />
+          {err("phone") && <p className="cf-err" id="cf-phone-err">{err("phone")}</p>}
         </div>
         <div className="field">
           <label htmlFor="cf-subject">

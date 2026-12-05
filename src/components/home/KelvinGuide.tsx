@@ -5,24 +5,34 @@ import { KINFO, nearestKelvin, rgbStr } from "@/lib/light";
 
 // Six rendered frames of the same table; the slider blends the two neighbours of the chosen value.
 const FRAMES = [2700, 3000, 3500, 4000, 5000, 6500];
+// The stage spans the screen up to 960px, then about 60% of the 1280px content column.
+const SIZES = "(max-width: 960px) 100vw, min(60vw, 780px)";
 const TRACK = `linear-gradient(90deg, ${FRAMES.map((k) => `rgb(${rgbStr(k)}) ${((k - 2700) / 38).toFixed(1)}%`).join(", ")})`;
 
 export function KelvinGuide({ title, text }: { title?: string; text?: string }) {
   const [k, setK] = useState(3000);
-  const [inView, setInView] = useState(false);
+  // the two frames on screen load lazily; the other four follow once the section is near and the browser idle
+  const [warm, setWarm] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Safari has no requestIdleCallback
+    const ric = window.requestIdleCallback as typeof requestIdleCallback | undefined;
+    let idle = 0;
     const io = new IntersectionObserver(
       (es) => {
         if (!es[0].isIntersecting) return;
-        setInView(true);
         io.disconnect();
+        idle = ric ? ric(() => setWarm(true), { timeout: 2000 }) : window.setTimeout(() => setWarm(true), 300);
       },
       { rootMargin: "400px" }
     );
     if (stage.current) io.observe(stage.current);
-    return () => io.disconnect();
+    return () => {
+      io.disconnect();
+      if (ric) cancelIdleCallback(idle);
+      else clearTimeout(idle);
+    };
   }, []);
 
   let i = FRAMES.findIndex((x) => x >= k);
@@ -37,19 +47,25 @@ export function KelvinGuide({ title, text }: { title?: string; text?: string }) 
       <div className="wrap kel">
         <div className="kel-stage" ref={stage}>
           <div className="kel-frames">
-            {FRAMES.map((f, j) => (
-              // eslint-disable-next-line @next/next/no-img-element -- static renders blended by opacity
-              <img
-                key={f}
-                src={j === 1 || inView ? `/renders/kelvin-${f}.webp` : undefined}
-                alt={j === 1 ? "Tavan armatürünün restoran masası üzerindeki ışığı" : ""}
-                width={1800}
-                height={1180}
-                decoding="async"
-                className={f === a ? "base" : undefined}
-                style={{ opacity: f === a ? 1 : f === b ? t : 0 }}
-              />
-            ))}
+            {FRAMES.map((f, j) => {
+              const load = warm || f === b || (f === a && t < 1);
+              return (
+                // eslint-disable-next-line @next/next/no-img-element -- static renders blended by opacity
+                <img
+                  key={f}
+                  src={load ? `/renders/kelvin-${f}.webp` : undefined}
+                  srcSet={load ? `/renders/kelvin-${f}-m.webp 900w, /renders/kelvin-${f}.webp 1800w` : undefined}
+                  sizes={SIZES}
+                  alt={j === 1 ? "Tavan armatürünün restoran masası üzerindeki ışığı" : ""}
+                  width={1800}
+                  height={1180}
+                  loading="lazy"
+                  decoding="async"
+                  className={f === a ? "base" : undefined}
+                  style={{ opacity: f === a ? 1 : f === b ? t : 0 }}
+                />
+              );
+            })}
           </div>
           <div className="kel-read">
             <span className="kel-k">

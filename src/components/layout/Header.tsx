@@ -65,6 +65,8 @@ export function Header({ siteName, links, search, contact }: HeaderProps) {
               key={bump}
               type="button"
               aria-haspopup="dialog"
+              aria-label={`Teklif listesi, ${count} ürün`}
+              data-quote-trigger
               onClick={() => {
                 setPanel(null);
                 open();
