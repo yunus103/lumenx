@@ -93,29 +93,19 @@ _type in [
 {
   "_id": coalesce(after()._id, before()._id),
   "_type": coalesce(after()._type, before()._type),
-  "operation": delta::operation(),
+  "operation": select(before() == null => "create", after() == null => "delete", "update"),
   "slug": after().slug.current,
   "previousSlug": before().slug.current,
   "categoryId": after().category._ref,
   "previousCategoryId": before().category._ref,
-  "slugChanged": select(
-    delta::operation() == "update" => delta::changedAny(slug.current),
-    false
-  ),
-  "noIndexChanged": select(
-    delta::operation() == "update" => delta::changedAny(seo.noIndex),
-    false
-  ),
-  "affectsList": select(
-    delta::operation() != "update" => true,
-    _type == "blogPost" => delta::changedAny((title, slug.current, excerpt, publishedAt, category, mainImage, seo.noIndex)),
-    _type == "product" => delta::changedAny((name, slug.current, summary, category, gallery[0], finishes, priceUsd, premiumPriceUsd, seo.noIndex)),
-    false
-  )
+  "slugChanged": before().slug.current != after().slug.current,
+  "noIndexChanged": before().seo.noIndex != after().seo.noIndex
 }
 ```
 
-Bu projection zorunludur. Delete olayında eski slug'ı, slug değişikliğinde hem eski hem yeni slug'ı endpoint'e taşır. Sitemap yalnızca create/delete, slug veya `noIndex` değişikliklerinde invalidate edilir.
+Bu projection zorunludur. Delete olayında eski slug'ı, slug değişikliğinde hem eski hem yeni slug'ı endpoint'e taşır. Sitemap yalnızca create/delete, slug veya `noIndex` değişikliklerinde invalidate edilir. `affectsList` gönderilmediği için ürün ve blog listeleri her güncellemede yenilenir.
+
+`delta::` fonksiyonlarını kullanmayın: Sanity bu projection'ı hata vermeden değerlendiremedi ve webhook hiç istek göndermedi (Attempts log boş kaldı).
 
 5. `.env.local` içinde `SANITY_WEBHOOK_SECRET` değerini güncelleyin. Uygulama `@sanity/webhook` paketi ile imzayı otomatik doğrular.
 
