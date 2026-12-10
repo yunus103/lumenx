@@ -405,7 +405,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
 
         <div className="cfg">
           <div className="cfg-head">
-            <h1>{name}</h1>
+            <h1 data-long={name.length > 18 || undefined}>{name}</h1>
             <span className="meta">{p.summary || p.category?.title}</span>
             <div className={`price${fromPrice.pending ? " wait" : ""}`}>
               {fromPrice.text ? (

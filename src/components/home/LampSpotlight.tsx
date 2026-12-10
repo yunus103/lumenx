@@ -26,7 +26,8 @@ export function LampSpotlight({ title, linkLabel, products }: LampSpotlightProps
           <div className="spot-list" role="group" aria-labelledby="spotH">
             {products.map((p, i) => (
               <button key={p._id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
-                {shortName(p.name, p.category)}
+                {/* the list reads as names only: "Pollux", not "Pollux Garson Çağırma Masa Lambası" */}
+                {p.name.split(" ")[0]}
               </button>
             ))}
           </div>

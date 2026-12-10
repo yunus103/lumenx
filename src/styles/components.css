@@ -493,7 +493,8 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 .viewer.touched .v-hint { opacity: 0; }
 
 .cfg { display: grid; gap: 26px; min-width: 0; }
-.cfg-head h1 { font-size: clamp(2.6rem, 4.6vw, 4rem); font-weight: 300; }
+.cfg-head h1 { font-size: clamp(2.6rem, 4.6vw, 4rem); font-weight: 300; text-wrap: balance; }
+.cfg-head h1[data-long] { font-size: clamp(2rem, 3vw, 2.7rem); }
 .cfg-head h1:focus { outline: none; } /* focused only to announce the new page to screen readers */
 .cfg-head .meta { display: block; margin-top: 8px; color: var(--muted-c); font-size: .9rem; }
 .cfg-head p { margin-top: 16px; color: var(--fg-2); max-width: 56ch; }
@@ -612,6 +613,7 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
   .viewer { top: calc(var(--hdr) + env(safe-area-inset-top, 0px)); height: clamp(280px, 41svh, 500px); min-height: 0; max-height: none; margin-inline: -16px; border-radius: 0; z-index: 5; box-shadow: 0 12px 28px -12px rgba(0, 0, 0, .9); }
   .cfg { padding-top: 22px; gap: 22px; }
   .cfg-head h1 { font-size: 2.3rem; }
+  .cfg-head h1[data-long] { font-size: 1.85rem; }
   .cfg-head p { font-size: .95rem; }
   .v-top { top: 10px; left: 10px; right: 10px; }
   .v-bot { bottom: 10px; left: 10px; right: 10px; }
