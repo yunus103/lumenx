@@ -8,6 +8,7 @@ import { mergeSpecs, shortName } from "@/lib/catalog";
 import { ChargeCompare } from "@/components/product/ChargeCompare";
 import { Configurator } from "@/components/product/Configurator";
 import { RichText } from "@/components/ui/RichText";
+import { CategoryVideo } from "@/components/product/CategoryVideo";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { JsonLd, breadcrumbListJsonLd, productJsonLd } from "@/components/seo/JsonLd";
 import type { Product, ProductDetailPage, RelatedProduct } from "@/types";
@@ -101,6 +102,8 @@ export default async function ProductPage({ params }: Props) {
           )}
         </div>
       )}
+
+      <CategoryVideo {...p.category} />
 
       {p.chargeOptions && page?.chargeTiers && <ChargeCompare tiers={page.chargeTiers} />}
 

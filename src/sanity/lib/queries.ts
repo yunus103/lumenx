@@ -176,13 +176,14 @@ export const productCategoriesQuery = groq`*[_type == "productCategory" && defin
 export const categoryBySlugQuery = groq`*[_type == "productCategory" && slug.current == $slug][0] {
   _id, title, slug, description,
   "parent": parent->{ _id, title, slug },
+  "videoUrl": video.asset->url, videoPoster ${imageFields}, videoTitle,
   seo
 }`;
 
 export const productBySlugQuery = groq`*[_type == "product" && slug.current == $slug][0] {
   _id, _updatedAt, name, slug, summary, description, chargeOptions, chargeOnly, priceUsd, premiumPriceUsd,
   kelvinOptions, modelKey, seo,
-  "category": category->{ _id, title, slug, kelvinOptions, defaultSpecs[]{ label, value } },
+  "category": category->{ _id, title, slug, kelvinOptions, defaultSpecs[]{ label, value }, "videoUrl": video.asset->url, videoPoster ${imageFields}, videoTitle },
   gallery[] ${imageFields},
   "finishes": finishes[]->${finishFields},
   "shades": shades[]->{ _id, name, slug, hex },

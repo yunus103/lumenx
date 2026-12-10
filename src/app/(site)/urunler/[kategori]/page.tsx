@@ -10,6 +10,7 @@ import {
 } from "@/sanity/lib/queries";
 import { buildMetadata } from "@/lib/seo";
 import { Catalog } from "@/components/product/Catalog";
+import { CategoryVideo } from "@/components/product/CategoryVideo";
 import { ViewerWarmup } from "@/components/product/ViewerWarmup";
 import { JsonLd, breadcrumbListJsonLd } from "@/components/seo/JsonLd";
 import type { CategoryListItem, ProductCardData, ProductCategory, ProductsPage } from "@/types";
@@ -51,6 +52,11 @@ export default async function CategoryPage({ params }: Props) {
         ])}
       />
       <Catalog page={page} categories={categories ?? []} products={products ?? []} />
+      {cat.videoUrl && (
+        <div className="wrap cat-video-wrap">
+          <CategoryVideo {...cat} />
+        </div>
+      )}
       <ViewerWarmup />
     </>
   );

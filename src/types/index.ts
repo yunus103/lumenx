@@ -132,6 +132,9 @@ export interface ProductCategory {
   order?: number;
   description?: string;
   image?: SanityImage;
+  videoUrl?: string;
+  videoPoster?: SanityImage;
+  videoTitle?: string;
   kelvinOptions?: number[];
   defaultSpecs?: SpecRow[];
   seo?: SeoSettings;
@@ -222,7 +225,7 @@ export interface Product {
   _updatedAt?: string;
   name: string;
   slug: SanitySlug;
-  category: Pick<ProductCategory, "_id" | "title" | "slug" | "kelvinOptions" | "defaultSpecs">;
+  category: Pick<ProductCategory, "_id" | "title" | "slug" | "kelvinOptions" | "defaultSpecs" | "videoUrl" | "videoPoster" | "videoTitle">;
   summary?: string;
   description?: PortableTextBlock[];
   gallery?: SanityImage[];

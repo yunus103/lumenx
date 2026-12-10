@@ -35,6 +35,15 @@ export const productCategoryType = defineType({
       fields: [defineField({ name: "alt", title: "Alt Metni", type: "string" })],
     }),
     defineField({
+      name: "video",
+      title: "Tanıtım Videosu",
+      type: "file",
+      options: { accept: "video/mp4" },
+      description: "MP4. Kategori sayfasında ve bu kategorideki ürün sayfalarında gösterilir. Boşsa bölüm görünmez.",
+    }),
+    defineField({ name: "videoPoster", title: "Video Kapak Görseli", type: "image", options: { hotspot: true } }),
+    defineField({ name: "videoTitle", title: "Video Başlığı", type: "string", initialValue: "Nasıl çalışır?" }),
+    defineField({
       name: "kelvinOptions",
       title: "Varsayılan Işık Renkleri (Kelvin)",
       type: "array",
