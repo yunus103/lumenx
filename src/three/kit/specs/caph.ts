@@ -33,6 +33,8 @@ const caph: KitSpec = {
     // the button and its pin; a hair step at its foot keeps the hat's flat top out of the zone
     fixed: [{ from: 24.82, to: 26, finish: "body", byFinish: { siyah: "satine-nikel" } }],
   },
+  // the waiter call button, lit red when pressed
+  call: { part: "hat", from: 24.81 },
   light: { kelvin: 2700, lumen: 550, y: 19.63, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 

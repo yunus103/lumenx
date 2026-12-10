@@ -27,6 +27,8 @@ interface Shot {
   luminaire?: Luminaire;
   // the other tables' lamps' colour temperature (ViewerState roomK)
   roomK?: number;
+  // a waiter call button lit (Viewer setCall)
+  call?: boolean;
 }
 
 interface Luminaire {
@@ -83,7 +85,7 @@ export function RenderTool() {
     let viewer: Viewer | null = null;
     let opened = "";
 
-    const shot = async ({ out, size: [w, h], pos, target, fov, k = 2700, on = true, lvl = 2, mode = "gece", finish = "ceviz", samples = 24, quality = 0.86, model = "defne", shade = "keten", luminaire, roomK }: Shot) => {
+    const shot = async ({ out, size: [w, h], pos, target, fov, k = 2700, on = true, lvl = 2, mode = "gece", finish = "ceviz", samples = 24, quality = 0.86, model = "defne", shade = "keten", luminaire, roomK, call = false }: Shot) => {
       const m = await import("@/three/Viewer");
       const { loadRoom } = await import("@/three/scene/room");
       await m.loadTextures();
@@ -120,6 +122,7 @@ export function RenderTool() {
       const frame = v.kit && v.kit.mount !== "table" ? v.kit.group.matrixWorld : null;
       const at = (p: [number, number, number]) => (frame ? (new Vector3(...p).applyMatrix4(frame).toArray() as [number, number, number]) : p);
       if (pos && target) v.setCamera(at(pos), at(target), fov);
+      v.setCall(call);
       v.apply(state);
 
       const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });

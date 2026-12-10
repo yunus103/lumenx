@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { coarse } from "../env";
 import { pointLight } from "../geometry";
 import { buildLamp, type KitLamp } from "../kit/build";
+import { callButton } from "./call";
 import type { Viewer } from "../Viewer";
 
 export interface LampInfo {
@@ -48,6 +49,11 @@ export function kitLamp(v: Viewer, parent: THREE.Object3D, dummy: boolean, place
   const info = { bulbY: lamp.lampPos.y, h: lamp.height, lamp };
   if (dummy) return info;
   v.kit = lamp;
+  const call = v.lampSpec!.call;
+  if (call) {
+    v.call = callButton(lamp, v.lampSpec!, call);
+    v.mats.push(v.call.glow);
+  }
   // Three points on the opening plane. Below it they make the pool; above it they get out through the walls (the
   // fabric casts its shadow from its outer faces only), which is the light the shade transmits into the room, so
   // no separate glow light is needed. All of them shadowed: the body must shade the table under it. Six looked

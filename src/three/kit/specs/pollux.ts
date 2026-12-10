@@ -40,6 +40,8 @@ const pollux: KitSpec = {
     profile: [[1.0, 22.28], [0.99, 22.4], [0.96, 22.55], [0.93, 22.7], [0.9, 22.8], [0.86, 22.88], [0.78, 22.94], [0.66, 22.97], [0, 22.97]],
     thickness: 0.12,
   },
+  // the waiter call button, lit red when pressed
+  call: { part: "glass", from: 22.28 },
   light: { kelvin: 2700, lumen: 550, y: 15.84, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 

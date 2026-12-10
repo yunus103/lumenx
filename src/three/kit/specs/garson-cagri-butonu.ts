@@ -4,7 +4,7 @@ import type { KitSpec } from ".";
 // from about 32 cm high and 69 cm away (the base's top face and the cap's top show): Ø105 base, Ø39 cap, where the
 // catalogue says Ø100 and Ø35. A waiter call button: a drum base with a low boss and collar, a straight tapered stem,
 // a small brass bowl holding a white opal cap with the pin showing in its top. The second photo shows the cap lit pink
-// red (the call signal): `light.color`, dim against a lamp's white, so the cap is bright and the table only tinted.
+// red (the call signal): the viewer's call button (`call`), pressed on and off; it has no white light of its own.
 const garsonCagriButonu: KitSpec = {
   body: {
     profile: [
@@ -34,8 +34,10 @@ const garsonCagriButonu: KitSpec = {
     // satin milky acrylic, as the photo shows (soft highlight)
     rough: 0.4,
   },
-  // the call signal: a red LED high in the cap (buton-2), whatever colour temperature the viewer picks
-  light: { kelvin: 2700, lumen: 550, y: 22.85, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200, color: "#a02a36" },
+  // the call signal: the whole opal cap lit red when pressed (buton-2)
+  call: { part: "opal", from: 20.75 },
+  // no light but the call signal: a black LED colour keeps the lamp's own light dark whatever the switch says
+  light: { kelvin: 2700, lumen: 550, y: 22.85, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200, color: "#000000" },
 };
 
 export default garsonCagriButonu;

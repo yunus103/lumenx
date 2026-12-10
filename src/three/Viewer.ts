@@ -20,6 +20,7 @@ import type { Mode } from "./models";
 import { CLAMP, FINISH, FocusedRoomPass, KNEE, StillFrame } from "./passes";
 import { KIT_OUTPUT, kitLamp } from "./scene/lamps";
 import { buildLuminaireScene } from "./scene/luminaire";
+import type { CallButton } from "./scene/call";
 import { ROOM_FX, ROOM_LAMP_MIX, loadRoom, preloadRoom, roomData, clearCorner, type RoomData } from "./scene/room";
 import { buildTableScene } from "./scene/table";
 import { tableware, type Tableware } from "./scene/tableware";
@@ -126,6 +127,8 @@ export interface ViewerOptions {
   tone?: "aces" | "neutral";
   // the visitor started turning the model (the hint fades)
   onInteract?: () => void;
+  // the visitor pressed a lamp's waiter call button in the scene (KitSpec call): its new state
+  onCallToggle?: (on: boolean) => void;
 }
 
 export class Viewer {
@@ -145,6 +148,8 @@ export class Viewer {
   lamps: SceneLight[] = [];
   emitters: Emitter[] = [];
   kit: KitLamp | null = null;
+  // the kit lamp's waiter call button (KitSpec call)
+  call: CallButton | null = null;
   // what the kit lamp is built from: the finish's variant spec or the lamp's own
   lampSpec: KitSpec | null = null;
   bodyMat: THREE.MeshLambertMaterial | null = null;
@@ -205,6 +210,9 @@ export class Viewer {
   private buildId = 0;
   private shadowsStale = true;
   private lastState: ViewerState | null = null;
+  // the call button's state: the visitor's, kept across rebuilds
+  private callOn = false;
+  private readonly ray = new THREE.Raycaster();
 
   constructor(host: HTMLElement, opts: ViewerOptions = {}) {
     this.host = host;
@@ -283,6 +291,23 @@ export class Viewer {
       c.addEventListener("change", () => {
         this.camMoved = true;
       });
+      // a click (not a drag) on a waiter call button presses it; the pointer shows it can be pressed
+      const el = r.domElement;
+      let down: { x: number; y: number } | null = null;
+      el.addEventListener("pointerdown", (e) => {
+        down = { x: e.clientX, y: e.clientY };
+      });
+      el.addEventListener("pointerup", (e) => {
+        const d = down;
+        down = null;
+        if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || !this.onCall(e)) return;
+        this.setCall(!this.callOn);
+        this.opts.onCallToggle?.(this.callOn);
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (e.buttons || e.pointerType === "touch") return;
+        el.style.cursor = this.onCall(e) ? "pointer" : "";
+      });
     }
 
     this.scene.add(this.root);
@@ -334,6 +359,23 @@ export class Viewer {
       prevMoved = moved;
     };
     if (this.opts.interactive) this.raf = requestAnimationFrame(loop);
+  }
+
+  // Whether the pointer is over the call button: near its middle, as seen from the camera
+  private onCall(e: PointerEvent) {
+    if (!this.call || !this.kit || !this.ready) return false;
+    const rect = this.r.domElement.getBoundingClientRect();
+    this.ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), this.cam);
+    const c = this.kit.group.localToWorld(this.call.centre.clone());
+    return this.ray.ray.distanceSqToPoint(c) < this.call.radius ** 2;
+  }
+
+  // Lights the waiter call button red, or puts it out (KitSpec call; nothing on other lamps)
+  setCall(on: boolean) {
+    if (on === this.callOn) return;
+    this.callOn = on;
+    this.call?.set(on);
+    this.dirty = true;
   }
 
   // Turning damping off for one update drops what is left of the glide.
@@ -459,6 +501,7 @@ export class Viewer {
     this.lamps = [];
     this.emitters = [];
     this.kit = null;
+    this.call = null;
     this.bodyMat = null;
     this.steelMat = null;
     this.glassMat = null;
@@ -808,6 +851,7 @@ export class Viewer {
     }
 
     if (this.room_) this.applyRoom(s.mode, s, f, lc);
+    this.call?.set(this.callOn);
     this.capture(mode, finish);
     this.dirty = true;
   }

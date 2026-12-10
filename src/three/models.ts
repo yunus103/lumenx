@@ -168,5 +168,9 @@ export const MODELS: Record<string, ModelFamily> = {
 
 export const hasModel = (key?: string): key is string => !!key && key in MODELS;
 
+// Kit lamps with a waiter call button (KitSpec call): their viewer lights it red when pressed (Viewer setCall)
+const CALL_BUTTONS = new Set(["sirius-garson", "capella-garson", "alpheca", "caph", "menkent", "pollux", "wolf", "garson-cagri-butonu"]);
+export const hasCallButton = (key?: string) => !!key && CALL_BUTTONS.has(key);
+
 export type Mode = "gunduz" | "aksam" | "gece";
 export const MODE_LABELS: Record<Mode, string> = { gunduz: "Gündüz", aksam: "Akşam", gece: "Gece" };

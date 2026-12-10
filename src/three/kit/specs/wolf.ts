@@ -41,6 +41,8 @@ const wolf: KitSpec = {
     thickness: 0.1,
     frost: 0.3,
   },
+  // the waiter call button, lit red when pressed
+  call: { part: "glass", from: 16.15 },
   light: { kelvin: 2700, lumen: 550, y: 9.44, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 

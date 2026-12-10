@@ -37,6 +37,8 @@ const siriusGarson: KitSpec = {
     led: { y: 18.27, rIn: 1, rOut: 6.05 },
     fixed: [{ from: 23.1, to: 24, finish: "satine-nikel" }],
   },
+  // the waiter call button, lit red when pressed
+  call: { part: "hat", from: 23.1 },
   light: { kelvin: 2700, lumen: 550, y: 18.27, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 

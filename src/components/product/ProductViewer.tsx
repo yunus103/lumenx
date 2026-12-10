@@ -10,6 +10,10 @@ interface ProductViewerProps {
   onReady: () => void;
   onFail: () => void;
   onInteract: () => void;
+  // a waiter call button's state (models.ts hasCallButton): lit red when true. The visitor can also press it in the
+  // scene, which reports the new state through onCallToggle.
+  call?: boolean;
+  onCallToggle?: (on: boolean) => void;
 }
 
 // Visible state only: the scene re-lights when one of these changes (each apply re-renders shadows + probe).
@@ -17,14 +21,16 @@ const visualKey = (s: ViewerState) => JSON.stringify(s);
 
 // Owns one three.js Viewer for the product page. The engine is loaded on demand, so pages without a model and the
 // server never pull in three.js.
-export function ProductViewer({ model, state, onReady, onFail, onInteract }: ProductViewerProps) {
+export function ProductViewer({ model, state, onReady, onFail, onInteract, call = false, onCallToggle }: ProductViewerProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<Viewer | null>(null);
   const stateRef = useRef(state);
   const lastKey = useRef("");
-  const callbacks = useRef({ onReady, onFail, onInteract });
+  const callbacks = useRef({ onReady, onFail, onInteract, onCallToggle });
+  const callRef = useRef(call);
   stateRef.current = state;
-  callbacks.current = { onReady, onFail, onInteract };
+  callbacks.current = { onReady, onFail, onInteract, onCallToggle };
+  callRef.current = call;
 
   useEffect(() => {
     let cancelled = false;
@@ -36,10 +42,12 @@ export function ProductViewer({ model, state, onReady, onFail, onInteract }: Pro
       await m.preload(model, stateRef.current.mode);
       if (cancelled || !host.current) return;
       const s = stateRef.current;
-      v = new m.Viewer(host.current, { onInteract: () => callbacks.current.onInteract() });
+      v = new m.Viewer(host.current, { onInteract: () => callbacks.current.onInteract(), onCallToggle: (on) => callbacks.current.onCallToggle?.(on) });
+      v.setCall(callRef.current);
       await v.open(model, s);
       if (cancelled) return;
       viewer.current = v;
+      v.setCall(callRef.current);
       lastKey.current = visualKey(s);
       // options picked while the scene was loading
       if (stateRef.current.prof !== s.prof) v.build(model, stateRef.current);
@@ -68,6 +76,10 @@ export function ProductViewer({ model, state, onReady, onFail, onInteract }: Pro
     if (prev.prof !== state.prof) v.build(model, state);
     else v.apply(state);
   }, [state, model]);
+
+  useEffect(() => {
+    viewer.current?.setCall(call);
+  }, [call]);
 
   return <div ref={host} className="absolute inset-0" />;
 }

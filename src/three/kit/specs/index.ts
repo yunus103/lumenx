@@ -641,6 +641,10 @@ interface KitParts {
   // Opt-in, see OpalShell and GlassPart. A lamp without a shade or a hat needs `opal`.
   opal?: OpalShell;
   glass?: GlassPart;
+  // Opt-in: a waiter call button on top, which the visitor presses in the viewer to light it red (and again to put it
+  // out), whatever the lamp's own light does. `part` is the profile the button is turned in, from height `from` (cm)
+  // to its top: the glow is drawn over that run. List the lamp in models.ts CALL_BUTTONS too.
+  call?: { part: "hat" | "glass" | "opal" | "body"; from: number };
   details?: Detail[];
   // `spill` (opt-in): an opaque base under a lit opal dome (stone or wood drum) also takes the dome's spill and the
   // room's light at night, pale rather than the table's orange bounce, strongest just under the dome; the number

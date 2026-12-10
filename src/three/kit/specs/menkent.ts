@@ -40,6 +40,8 @@ const menkent: KitSpec = {
     profile: [[1.13, 16.11], [1.11, 16.3], [1.06, 16.52], [1.0, 16.74], [0.95, 16.86], [0.88, 16.91], [0.7, 16.92], [0, 16.92]],
     thickness: 0.3,
   },
+  // the waiter call button, lit red when pressed
+  call: { part: "glass", from: 16.11 },
   light: { kelvin: 2700, lumen: 550, y: 10.35, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 

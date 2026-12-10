@@ -29,6 +29,8 @@ const alpheca: KitSpec = {
     led: { y: 9.61, rIn: 1.28, rOut: 4.28, wash: { metal: 0 } },
     brush: 0.5,
   },
+  // the waiter call button, lit red when pressed
+  call: { part: "hat", from: 12.98 },
   light: { kelvin: 2700, lumen: 550, y: 9.61, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 

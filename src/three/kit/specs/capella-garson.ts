@@ -33,6 +33,8 @@ const capellaGarson: KitSpec = {
     profile: [[0.99, 26.5], [0.99, 26.65], [0.975, 26.85], [0.955, 27.05], [0.93, 27.2], [0.9, 27.32], [0.84, 27.42], [0.7, 27.48], [0.4, 27.5], [0, 27.5]],
     thickness: 0.45,
   },
+  // the waiter call button, lit red when pressed
+  call: { part: "glass", from: 26.5 },
   light: { kelvin: 2700, lumen: 550, y: 19.11, dimmer: [0.4, 0.7, 1], body: 0.03, bounce: 200 },
 };
 
