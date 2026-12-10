@@ -5,7 +5,7 @@ import { createClient } from "@sanity/client";
 
 const DRY = process.argv.includes("--dry");
 const UPDATED_AT = "2026-12-05";
-const EMAIL = "info@frekanselektrikaydinlatma.com";
+const EMAIL = "info@lumenx.com.tr";
 
 const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,

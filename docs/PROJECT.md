@@ -9,7 +9,7 @@ Read this first in every session. It holds the client, the agreed scope, the dec
 - **Products:** LUMENX products are manufactured by **Light Design** (`lightdesign.com.tr`), the owner's partner. Using Light Design's product photos and texts is approved; don't raise rights questions about it.
 - **Buyers:** hotels, restaurants, cafés, luxury venues. They pick a body finish (with RAL code), a shade, a light colour (Kelvin), see it realistically in 3D, then send a quote request.
 - **Tone from the client:** "Ağır olmasın, tık tık baksın, karar versin."
-- **Contact (from the demo):** phone/WhatsApp 0552 700 02 34 (`905527000234`); address Bereketzade Mah. Okçumusa Cad. İpek Çıkmazı Sk. Alkan İş Hanı No:2 Kat:4 İç Kapı No:25, Beyoğlu / İstanbul. Email info@frekanselektrikaydinlatma.com. Legal: Frekans Elektrik Aydınlatma - İbrahim Karakaş, Beyoğlu Vergi Dairesi; the client's latest address omits "Okçumusa Cad." (used in the legal texts). Never publish the owner's TC number.
+- **Contact (from the demo):** phone/WhatsApp 0552 700 02 34 (`905527000234`); address Bereketzade Mah. Okçumusa Cad. İpek Çıkmazı Sk. Alkan İş Hanı No:2 Kat:4 İç Kapı No:25, Beyoğlu / İstanbul. Email info@lumenx.com.tr (2026-12-10; the contact form sends from and to it via smtp.turkticaret.net). Legal: Frekans Elektrik Aydınlatma - İbrahim Karakaş, Beyoğlu Vergi Dairesi; the client's latest address omits "Okçumusa Cad." (used in the legal texts). Never publish the owner's TC number.
 
 ## Scope (from the signed offer, 27.10.2026)
 
