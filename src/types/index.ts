@@ -79,6 +79,8 @@ export interface SiteSettings {
   searchPlaceholder?: string;
   searchAllLabel?: string;
   searchEmptyText?: string;
+  catalogUrl?: string;
+  catalogLabel?: string;
   referencesEnabled?: boolean;
   priceMode?: PriceMode;
   gaId?: string;

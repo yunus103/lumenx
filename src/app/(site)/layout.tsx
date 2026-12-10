@@ -24,13 +24,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const navigation = s?.referencesEnabled ? data?.navigation : withoutReferences(data?.navigation);
   // Only the search texts go to the client header, not the whole settings document.
   const search = { searchLabel: s?.searchLabel, searchPlaceholder: s?.searchPlaceholder, searchAllLabel: s?.searchAllLabel, searchEmptyText: s?.searchEmptyText };
+  const catalog = s?.catalogUrl ? { url: s.catalogUrl, label: s.catalogLabel } : undefined;
   const c = s?.contactInfo;
   const contact = { phone: c?.phone, whatsappNumber: c?.whatsappNumber, email: c?.email };
 
   return (
     <MotionProvider>
     <QuoteProvider whatsappNumber={data?.settings?.contactInfo?.whatsappNumber}>
-      <Header siteName={data?.settings?.siteName} links={navigation?.headerLinks} search={search} contact={contact} />
+      <Header siteName={data?.settings?.siteName} links={navigation?.headerLinks} search={search} contact={contact} catalog={catalog} />
       <main id="main" data-inert-when-modal>
         <PriceProvider mode={s?.priceMode ?? "hidden"}>{children}</PriceProvider>
       </main>

@@ -68,6 +68,14 @@ export const siteSettingsType = defineType({
     defineField({ name: "searchLabel", title: "Header Arama: Buton Metni", type: "string", initialValue: "Ürün ara" }),
     defineField({ name: "searchPlaceholder", title: "Header Arama: Kutu Metni", type: "string", initialValue: "Ürün adı, kategori veya özellik" }),
     defineField({ name: "searchAllLabel", title: "Header Arama: Tüm Sonuçlar Linki", type: "string", initialValue: "Tüm sonuçları gör" }),
+    defineField({
+      name: "catalogPdf",
+      title: "Katalog / Fiyat Listesi (PDF)",
+      type: "file",
+      options: { accept: "application/pdf" },
+      description: "Yüklenirse header'da ve mobil menüde yeni sekmede açılan bir bağlantı görünür. Boşsa bağlantı gösterilmez.",
+    }),
+    defineField({ name: "catalogLabel", title: "Katalog Bağlantısı Metni", type: "string", initialValue: "Katalog (PDF)" }),
     defineField({ name: "searchEmptyText", title: "Header Arama: Sonuç Yok Metni", type: "string", initialValue: "Eşleşen ürün bulunamadı." }),
     defineField({
       name: "referencesEnabled",

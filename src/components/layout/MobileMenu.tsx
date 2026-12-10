@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronIcon, navHref, pathOf, subLinksOf } from "@/components/layout/HeaderNav";
+import { DocumentIcon } from "@/components/quote/icons";
 import { telHref, waLink } from "@/lib/catalog";
 import type { ContactInfo, NavItem } from "@/types";
 
@@ -12,9 +13,12 @@ const EASE = [0.2, 0.7, 0.2, 1] as const;
 
 export type MenuContact = Pick<ContactInfo, "phone" | "whatsappNumber" | "email">;
 
+export type MenuCatalog = { url: string; label?: string };
+
 interface MobileMenuProps {
   links?: NavItem[];
   contact?: MenuContact;
+  catalog?: MenuCatalog;
   isHome: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -22,7 +26,7 @@ interface MobileMenuProps {
 
 // Under 900px the nav moves into a full-height panel under the header. The header row (logo, search, quote
 // list, this button) stays usable; the page behind is locked and inert, focus cycles between button and panel.
-export function MobileMenu({ links, contact, isHome, open, onOpenChange }: MobileMenuProps) {
+export function MobileMenu({ links, contact, catalog, isHome, open, onOpenChange }: MobileMenuProps) {
   const btnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -182,6 +186,12 @@ export function MobileMenu({ links, contact, isHome, open, onOpenChange }: Mobil
                 })}
               </motion.ul>
             </nav>
+            {catalog && (
+              <a className="wrap mnav-catalog" href={catalog.url} target="_blank" rel="noopener" onClick={close}>
+                <DocumentIcon />
+                {catalog.label}
+              </a>
+            )}
             {/* labels match the footer's */}
             {hasContact && (
               <motion.dl

@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useQuote } from "@/components/quote/QuoteProvider";
-import { ListIcon } from "@/components/quote/icons";
+import { DocumentIcon, ListIcon } from "@/components/quote/icons";
 import { HeaderSearch } from "@/components/layout/HeaderSearch";
 import { HeaderNav } from "@/components/layout/HeaderNav";
-import { MobileMenu, type MenuContact } from "@/components/layout/MobileMenu";
+import { MobileMenu, type MenuCatalog, type MenuContact } from "@/components/layout/MobileMenu";
 import type { NavItem, SiteSettings } from "@/types";
 
 interface HeaderProps {
@@ -16,12 +16,13 @@ interface HeaderProps {
   links?: NavItem[];
   search?: Pick<SiteSettings, "searchLabel" | "searchPlaceholder" | "searchAllLabel" | "searchEmptyText">;
   contact?: MenuContact;
+  catalog?: MenuCatalog;
 }
 
 /** At most one header panel is open: the search, the mobile menu or one mega menu (by link index). */
 type Panel = "search" | "mobile" | number | null;
 
-export function Header({ siteName, links, search, contact }: HeaderProps) {
+export function Header({ siteName, links, search, contact, catalog }: HeaderProps) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
@@ -58,6 +59,12 @@ export function Header({ siteName, links, search, contact }: HeaderProps) {
           </Link>
           <HeaderNav links={links} isHome={isHome} open={typeof panel === "number" ? panel : null} onOpenChange={setMega} />
           <div className="hdr-tools">
+            {catalog && (
+              <a className="hdr-catalog" href={catalog.url} target="_blank" rel="noopener" aria-label={catalog.label} title={catalog.label}>
+                <DocumentIcon />
+                <span>{catalog.label}</span>
+              </a>
+            )}
             <HeaderSearch texts={search} open={panel === "search"} onOpenChange={setSearch} />
             {/* key restarts the bump animation on every add */}
             <button
@@ -78,7 +85,7 @@ export function Header({ siteName, links, search, contact }: HeaderProps) {
                 {count}
               </span>
             </button>
-            <MobileMenu links={links} contact={contact} isHome={isHome} open={panel === "mobile"} onOpenChange={setMobile} />
+            <MobileMenu links={links} contact={contact} catalog={catalog} isHome={isHome} open={panel === "mobile"} onOpenChange={setMobile} />
           </div>
         </div>
       </header>

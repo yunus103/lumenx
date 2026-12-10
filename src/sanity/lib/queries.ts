@@ -47,6 +47,7 @@ export const layoutQuery = groq`{
     contactInfo { phone, email, address, whatsappNumber, mapIframe },
     socialLinks[] { platform, url },
     searchLabel, searchPlaceholder, searchAllLabel, searchEmptyText,
+    "catalogUrl": catalogPdf.asset->url, catalogLabel,
     referencesEnabled,
     priceMode,
     gaId, gtmId, googleSearchConsoleId,

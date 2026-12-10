@@ -31,6 +31,11 @@
 
 /* header search */
 .hdr:has(.hsearch-panel) { background: rgba(74, 14, 31, .86); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-bottom-color: var(--line); }
+.hdr-catalog { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border-radius: var(--r); font-size: .9rem; font-stretch: 105%; color: var(--fg-2); white-space: nowrap; text-decoration: none; transition: color .2s, background .2s; }
+.hdr-catalog:hover { color: var(--fg); background: rgba(243, 234, 223, .06); }
+.hdr-catalog svg { width: 18px; height: 18px; flex-shrink: 0; }
+@media (min-width: 901px) and (max-width: 1239px) { .hdr-catalog span { display: none; } .hdr-catalog { padding: 0; width: 40px; justify-content: center; } }
+@media (max-width: 900px) { .hdr-catalog { display: none; } }
 .hsearch { margin-right: -24px; }
 .hsearch-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r); color: var(--fg-2); transition: color .2s, background .2s; }
 .hsearch-btn:hover, .hsearch-btn[aria-expanded="true"] { color: var(--fg); background: rgba(243, 234, 223, .06); }
@@ -984,6 +989,9 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 /* a column: the contact block sits at the bottom on tall screens; on short ones nothing shrinks and the panel scrolls */
 .mnav { position: absolute; inset: 100% 0 auto; display: flex; flex-direction: column; height: calc(100dvh - var(--hdr) - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); background: var(--ink-3); }
 .mnav > * { flex-shrink: 0; width: 100%; }
+.mnav-catalog { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-block: 14px; border-block: 1px solid var(--line); color: var(--fg-2); text-decoration: none; }
+.mnav-catalog:hover { color: var(--fg); }
+.mnav-catalog svg { width: 20px; height: 20px; }
 .mnav-contact { display: grid; gap: 0; margin: auto 0 0; padding-top: 48px; }
 .mnav-contact > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); }
 .mnav-contact > div:last-child { border-bottom: 1px solid var(--line); }

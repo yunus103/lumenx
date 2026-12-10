@@ -39,6 +39,14 @@ export function BulbIcon() {
   );
 }
 
+export function DocumentIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M5.5 2.5h6l4 4v11h-10z M11.5 2.5v4h4 M8 10.5h5 M8 13.5h5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function SearchIcon() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true">
