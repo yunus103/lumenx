@@ -9,7 +9,7 @@ import { finishInfo, finishKind, isPerTable, isTableLamp, photoFor, shortName, w
 import { KINFO, nearestKelvin, rgbStr, swatchBg } from "@/lib/light";
 import { usePrice } from "@/components/product/PriceProvider";
 import { finish3D, shade3D } from "@/three/finishes";
-import { MODELS, MODE_LABELS, hasModel, type Mode } from "@/three/models";
+import { MODELS, MODE_LABELS, hasCallButton, hasModel, type Mode } from "@/three/models";
 import type { ViewerState } from "@/three/types";
 import type { ChargeTierKey, ChargeTiers, Product } from "@/types";
 import { ProductViewer } from "./ProductViewer";
@@ -21,6 +21,12 @@ const POWER: Record<Power, { label: string; detail: string }> = {
 };
 
 const LEVELS = ["Düşük", "Orta", "Yüksek"];
+const ICON_BELL = (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1.2 1.3H2.8z" />
+    <path d="M6.6 14.3a1.5 1.5 0 0 0 2.8 0" />
+  </svg>
+);
 const ICON_PWR = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
     <path d="M8 1.8v5.4" />
@@ -141,6 +147,10 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
   const [view, setView] = useState<"3d" | "photo">(model ? "3d" : "photo");
   const [mode, setMode] = useState<Mode>("aksam");
   const [on, setOn] = useState(true);
+  const [call, setCall] = useState(false);
+  const callable = hasCallButton(p.modelKey);
+  // the standalone call button has no lamp light of its own, only the red call light
+  const ownLight = p.modelKey !== "garson-cagri-butonu";
   const [lvl, setLvl] = useState(2);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -258,6 +268,8 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
                 state={viewerState}
                 onReady={() => setReady(true)}
                 onInteract={() => setTouched(true)}
+                call={call}
+                onCallToggle={setCall}
                 onFail={() => {
                   setFailed(true);
                   setView("photo");
@@ -324,28 +336,38 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
           {view === "3d" && model ? (
             <div className="v-bot">
               <div className="power">
-                <button className="pwr" type="button" aria-pressed={on} aria-label="Işık" onClick={() => setOn(!on)}>
-                  <i>{ICON_PWR}</i>
-                  <span aria-hidden="true">{on ? "Açık" : "Kapalı"}</span>
-                </button>
-                <div className="dim" role="group" aria-label="Işık seviyesi">
-                  {LEVELS.map((n, i) => (
-                    <button
-                      key={n}
-                      type="button"
-                      aria-label={n}
-                      title={n}
-                      aria-pressed={on && i === lvl}
-                      className={on && i <= lvl ? "lit" : undefined}
-                      onClick={() => {
-                        setLvl(i);
-                        setOn(true);
-                      }}
-                    >
-                      <b style={{ height: 5 + i * 5 }} />
-                    </button>
-                  ))}
-                </div>
+                {callable && (
+                  <button className="pwr call" type="button" aria-pressed={call} onClick={() => setCall(!call)}>
+                    <i>{ICON_BELL}</i>
+                    <span>{call ? "Çağrı açık" : "Garson çağır"}</span>
+                  </button>
+                )}
+                {ownLight && (
+                  <>
+                  <button className="pwr" type="button" aria-pressed={on} aria-label="Işık" onClick={() => setOn(!on)}>
+                    <i>{ICON_PWR}</i>
+                    <span aria-hidden="true">{on ? "Açık" : "Kapalı"}</span>
+                  </button>
+                  <div className="dim" role="group" aria-label="Işık seviyesi">
+                    {LEVELS.map((n, i) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-label={n}
+                        title={n}
+                        aria-pressed={on && i === lvl}
+                        className={on && i <= lvl ? "lit" : undefined}
+                        onClick={() => {
+                          setLvl(i);
+                          setOn(true);
+                        }}
+                      >
+                        <b style={{ height: 5 + i * 5 }} />
+                      </button>
+                    ))}
+                  </div>
+                  </>
+                )}
               </div>
               <span className="v-hint">Sürükleyerek çevirin, tekerlekle yakınlaştırın</span>
             </div>

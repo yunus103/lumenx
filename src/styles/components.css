@@ -483,6 +483,8 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 .pwr i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--ink-3); transition: background .3s, box-shadow .3s, color .3s; }
 .pwr i svg { width: 14px; height: 14px; }
 .pwr[aria-pressed="true"] i { background: rgb(var(--glow)); color: #1a1006; box-shadow: 0 0 14px 1px rgba(var(--glow), .7); }
+.pwr span { white-space: nowrap; }
+.pwr.call[aria-pressed="true"] i { background: #d8262f; color: #fff; box-shadow: 0 0 14px 1px rgba(216, 38, 47, .7); }
 .dim { display: inline-flex; align-items: end; gap: 2px; padding: 0 4px; height: 36px; border-left: 1px solid var(--line); }
 .dim button { width: 26px; height: 36px; display: grid; place-items: end center; padding-bottom: 10px; }
 .dim button b { width: 14px; border-radius: 2px; background: var(--line-2); transition: background .2s; }
