@@ -24,7 +24,9 @@ type Panel = "search" | "mobile" | number | null;
 
 export function Header({ siteName, links, search, contact, catalog }: HeaderProps) {
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  // Vercel's on-demand ISR re-renders the home page as "/index", so a revalidated home would get the solid header
+  // and the spacer that pushes the hero down
+  const isHome = pathname === "/" || pathname === "/index";
   const [scrolled, setScrolled] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const { count, bump, open } = useQuote();
