@@ -9,9 +9,10 @@ import type { Viewer } from "@/three/Viewer";
 interface Shot {
   out: string;
   size: [number, number];
-  pos: [number, number, number];
-  target: [number, number, number];
-  fov: number;
+  // left out: the product viewer's own camera for the lamp
+  pos?: [number, number, number];
+  target?: [number, number, number];
+  fov?: number;
   k?: number;
   on?: boolean;
   lvl?: number;
@@ -118,7 +119,7 @@ export function RenderTool() {
       const { Vector3 } = await import("three");
       const frame = v.kit && v.kit.mount !== "table" ? v.kit.group.matrixWorld : null;
       const at = (p: [number, number, number]) => (frame ? (new Vector3(...p).applyMatrix4(frame).toArray() as [number, number, number]) : p);
-      v.setCamera(at(pos), at(target), fov);
+      if (pos && target) v.setCamera(at(pos), at(target), fov);
       v.apply(state);
 
       const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });

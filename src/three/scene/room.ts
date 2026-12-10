@@ -215,3 +215,39 @@ export function preloadRoom(mode: Mode = "gece") {
     console.warn("room", err);
   });
 }
+
+// The room's back right corner cleared for a floor lamp (scene/mount.ts CORNER), set back for every other lamp: its
+// potted plant (room.glb plant1_*, its soil a part of the shared soil mesh), and the window table's chair on the
+// corner's side (a part of the furniture mesh), which would stand between the lamp and the camera. Their baked shadows
+// stay.
+const CLEARED: Record<string, [number, number, number, number]> = {
+  // x0, x1, z0, z1 of the triangles taken out of a merged mesh
+  soil: [2.2, 3.2, -6.4, -5.5],
+  walnut: [1.95, 2.8, -5.7, -4.97],
+};
+
+export function clearCorner(R: RoomData, clear: boolean) {
+  R.group.traverse((o) => {
+    if (o.name.startsWith("plant1_")) o.visible = !clear;
+    const cut = CLEARED[o.name];
+    if (!cut || !(o instanceof THREE.Mesh)) return;
+    const full = (o.userData.full ??= o.geometry) as THREE.BufferGeometry;
+    o.geometry = clear ? (o.userData.cut ??= without(full, cut)) : full;
+  });
+}
+
+// a mesh's geometry without its triangles over a floor area
+function without(geo: THREE.BufferGeometry, [x0, x1, z0, z1]: [number, number, number, number]) {
+  const pos = geo.getAttribute("position");
+  const tri = geo.index ? Array.from(geo.index.array) : Array.from({ length: pos.count }, (_, i) => i);
+  const keep: number[] = [];
+  for (let i = 0; i < tri.length; i += 3) {
+    const t = tri.slice(i, i + 3);
+    const x = t.reduce((s, k) => s + pos.getX(k), 0) / 3;
+    const z = t.reduce((s, k) => s + pos.getZ(k), 0) / 3;
+    if (!(x > x0 && x < x1 && z > z0 && z < z1)) keep.push(...t);
+  }
+  const cut = geo.clone();
+  cut.setIndex(keep);
+  return cut;
+}

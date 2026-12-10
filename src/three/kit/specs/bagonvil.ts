@@ -8,6 +8,8 @@ import type { KitSpec } from ".";
 // frame's wire ring a few cm under the top rim: a metal puck in the finish (the night photo shows its gold top), opal
 // dome down.
 const bagonvil: KitSpec = {
+  // a large lamp: on a console, not on the dining table
+  mount: "console",
   body: {
     // the thin base disc
     profile: [[0, 0.15], [6.05, 0.15, 1], [6.15, 0.2], [6.2, 0.3], [6.2, 0.5], [6.15, 0.6], [6.05, 0.65, 1], [0, 0.65]],

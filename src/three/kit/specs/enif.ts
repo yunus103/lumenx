@@ -5,6 +5,8 @@ import type { KitSpec } from ".";
 // 220 square, frame 40.6, 500 with the bail up (datasheet small 500); the large ("22x60", datasheet 750) is not
 // modelled. Sizes from the 22x40-7016 photo, the plate and bail heights from the 22x60 front photo.
 const enif: KitSpec = {
+  // a large lamp: on a console, not on the dining table
+  mount: "console",
   lantern: {
     w: 22,
     h: 40.6,

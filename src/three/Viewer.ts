@@ -20,7 +20,7 @@ import type { Mode } from "./models";
 import { CLAMP, FINISH, FocusedRoomPass, KNEE, StillFrame } from "./passes";
 import { KIT_OUTPUT, kitLamp } from "./scene/lamps";
 import { buildLuminaireScene } from "./scene/luminaire";
-import { ROOM_FX, ROOM_LAMP_MIX, loadRoom, preloadRoom, roomData, type RoomData } from "./scene/room";
+import { ROOM_FX, ROOM_LAMP_MIX, loadRoom, preloadRoom, roomData, clearCorner, type RoomData } from "./scene/room";
 import { buildTableScene } from "./scene/table";
 import { tableware, type Tableware } from "./scene/tableware";
 import { loadTextures } from "./textures";
@@ -573,13 +573,15 @@ export class Viewer {
     this.placeholder = [];
     this.scene.add(R.group);
     this.room_ = R;
-    // a wall lamp's copies would hang in the air: none; a floor lamp's stand on the floor beside each table
+    // only a table lamp has copies on the other tables: a wall lamp's would hang in the air, a floor lamp stands in a
+    // corner, a console lamp on its console
     const mount = this.lampSpec?.mount ?? "table";
-    this.bgKits = (mount === "wall" ? [] : R.meta.tables).map(([x, z], i) => {
+    // a floor lamp's corner (scene/mount.ts CORNER) is cleared
+    clearCorner(R, mount === "floor");
+    this.bgKits = (mount === "table" ? R.meta.tables : []).map(([x, z], i) => {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
       g.rotation.y = i * 2.4;
-      if (mount === "floor") g.position.set(x + 0.62, -0.75, z - 0.42);
       this.root.add(g);
       this.roomParts.add(g);
       const { lamp } = kitLamp(this, g, true);
@@ -587,8 +589,7 @@ export class Viewer {
       lamp.group.traverse((o) => {
         o.castShadow = false;
       });
-      if (mount === "floor") g.updateWorldMatrix(true, true);
-      return { lamp, pos: mount === "floor" ? lamp.group.localToWorld(lamp.lampPos.clone()) : new THREE.Vector3(x, lamp.lampPos.y, z) };
+      return { lamp, pos: new THREE.Vector3(x, lamp.lampPos.y, z) };
     });
     // the copies reflect the probe capture as the hero lamp does; set now, so the compile that follows has their final
     // programs (at open() the capture map doesn't exist yet and open() sets it)
@@ -664,8 +665,8 @@ export class Viewer {
     R.lampLight.down.copy(tint).multiplyScalar(R.meta.lightmap["lamp-down"] * ROOM_LAMP_MIX.down * power);
     // the baked up layer is the fabric shades' glow; metal hats send nothing upward
     R.lampLight.up.copy(tint).multiplyScalar(R.meta.lightmap["lamp-up"] * ROOM_LAMP_MIX.up * power * (this.kit?.glows === false ? 0 : 1));
-    // no lamps on the other tables with a wall lamp: their baked light goes with them
-    if (this.kit?.mount === "wall") {
+    // no lamps on the other tables with a wall, floor or console lamp: their baked light goes with them
+    if (this.kit && this.kit.mount !== "table") {
       R.lampLight.down.setScalar(0);
       R.lampLight.up.setScalar(0);
     }

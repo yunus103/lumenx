@@ -996,7 +996,7 @@ export interface KitLamp {
   footprint: number;
   exit: { y: number; r: number };
   // where it stands (KitSpec mount)
-  mount: "table" | "wall" | "floor";
+  mount: "table" | "wall" | "floor" | "console";
   // a wall lamp's wall plane in its frame (m, KitSpec wall), when set: the viewer cuts away what is behind it
   wallZ?: number;
   // a fabric shade's colour, for the light it lets through onto a wall

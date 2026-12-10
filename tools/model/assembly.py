@@ -26,7 +26,8 @@ MAX_DIST = 2.4
 
 
 def is_assembly(spec: dict) -> bool:
-    return any(spec.get(k) for k in ("parts", "head", "heads")) or spec.get("mount", "table") != "table"
+    # a console lamp is a table lamp on another table: fitted as one
+    return any(spec.get(k) for k in ("parts", "head", "heads")) or spec.get("mount", "table") not in ("table", "console")
 
 
 # --- the spec's parts as points ----------------------------------------------------------------------------------

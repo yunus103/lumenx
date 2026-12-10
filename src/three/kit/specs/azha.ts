@@ -6,6 +6,8 @@ import type { KitSpec } from ".";
 // is the same tall lantern seen 28° off a face). The catalogue's 220 × 220 × 450 and the datasheet's 500 are the small
 // one, which no photo shows (h 41.1, a shorter candle). Bars, radii, handle and candle from the front photo at W 22.
 const azha: KitSpec = {
+  // a large lamp: on a console, not on the dining table
+  mount: "console",
   lantern: {
     w: 22,
     h: 62.3,

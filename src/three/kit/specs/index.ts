@@ -657,8 +657,10 @@ interface KitParts {
   // Opt-in, assemblies (see Part): where the lamp stands in the viewer's room. "table" (default): on the table, its
   // y = 0 on the table top. "wall": on a plastered wall behind the table, the wall at the lamp's furthest-back point
   // (its lowest z), the lamp's middle about 1.5 m above the floor and its bottom at least 15 cm above the wainscot's
-  // cap. "floor": on the floor beside the table, y = 0 on the floor.
-  mount?: "table" | "wall" | "floor";
+  // cap. "floor": on the floor in a corner of the room, its front (+z) facing into the room, y = 0 on the floor.
+  // "console": on a console table against a wall, near one end of its top, its front facing into the room, y = 0 on
+  // the top (large lanterns and lamps, which don't stand on a dining table).
+  mount?: "table" | "wall" | "floor" | "console";
   // Opt-in, "wall": the wall's plane at `z` cm in the lamp's frame instead of its furthest-back point; whatever is
   // behind it is cut away (a half drum flat against the wall: Hebe, `z: 0` on the axis). Its lights stay 2 cm in front.
   wall?: { z: number };

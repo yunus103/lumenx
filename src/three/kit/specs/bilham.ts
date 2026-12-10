@@ -18,6 +18,8 @@ const upright = (s: number): Part => ({ kind: "tube", path: [[s * X, 1.88, 0], [
 const stub = (s: number): Part => ({ kind: "tube", path: [[s * 6.5, HANDLE, 0], [s * (X - 0.5), HANDLE, 0]], r: 0.55 });
 
 const bilham: KitSpec = {
+  // a large lamp: on a console, not on the dining table
+  mount: "console",
   body: {
     profile: [
       // the lower disc, its edges rounded

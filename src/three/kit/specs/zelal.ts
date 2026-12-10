@@ -9,6 +9,8 @@ import type { KitSpec } from ".";
 // ~H 44. 15 ribs (front panel width), the fabric drawn up in arcs between the rib ends at the bottom, a gold base
 // disc. The drop-in module hangs under the rim as on Bagonvil (Zelal's photo 3 shows it: black puck, opal dome).
 const zelal: KitSpec = {
+  // a large lamp: on a console, not on the dining table
+  mount: "console",
   body: {
     // the thin base disc
     profile: [[0, 0.15], [6.05, 0.15, 1], [6.15, 0.2], [6.2, 0.3], [6.2, 0.5], [6.15, 0.6], [6.05, 0.65, 1], [0, 0.65]],
