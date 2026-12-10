@@ -100,6 +100,8 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
   const [shadeId, setShadeId] = useState(shades[0]?._id);
   const [k, setK] = useState(ks[0]);
   const [power, setPower] = useState<Power>("premium");
+  // the battery tier in force: the switch's pick, or the only tier the lamp is sold with
+  const battery = p.chargeOptions ? power : p.chargeOnly;
   const [options, setOptions] = useState<Record<string, string>>(() =>
     Object.fromEntries((p.options ?? []).filter((o) => o.values?.length).map((o) => [o.name, o.values![0]]))
   );
@@ -154,7 +156,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
     k: k ?? 2700,
     on,
     lvl,
-    power: p.chargeOptions ? power : "premium",
+    power: battery ?? "premium",
     mode,
   };
 
@@ -166,7 +168,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
   const word = finish && finishKind(finish) === "wood" ? "gövde" : "kasa";
 
   // charging lamps end the gallery with the chosen battery tier's underside photo, which swaps with the tier
-  const tier = p.chargeOptions ? tiers?.[power] : undefined;
+  const tier = battery ? tiers?.[battery] : undefined;
   const photos = useMemo(() => [...(p.gallery ?? []), ...(tier?.image?.asset ? [tier.image] : [])], [p.gallery, tier]);
   const variant = photoFor(p.variantPhotos, gallery[0], finishId, shadeId);
   const shownImage = (galleryIndex !== null && photos[galleryIndex]) || variant.image;
@@ -198,7 +200,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
           : null;
 
   // the chosen tier's price; if only the other tier has one, that one
-  const tierPrice = p.chargeOptions ? (power === "premium" ? p.premiumPriceUsd : p.priceUsd) : undefined;
+  const tierPrice = battery ? (battery === "premium" ? p.premiumPriceUsd : p.priceUsd) : undefined;
   const price = usePrice(tierPrice || p.priceUsd, tierPrice ? undefined : p.premiumPriceUsd);
   // the headline quotes the lowest tier, as the catalogue card does
   const fromPrice = usePrice(p.priceUsd, p.premiumPriceUsd);
@@ -207,7 +209,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
     finish && `${finish.name} ${word === "gövde" ? "ahşap gövde" : "kasa"}`,
     shade && `${shade.name} abajur`,
     k && `${k} K`,
-    p.chargeOptions && (power === "premium" ? "Premium 5 W" : "Ekonomik 3 W"),
+    battery && POWER[battery].label,
     ...Object.entries(options).map(([n, v]) => `${n}: ${v}`),
   ].filter(Boolean) as string[];
   const detail = detailParts.join(", ");
@@ -217,7 +219,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
     ...(finish ? [[word === "gövde" ? "Ahşap rengi" : "Kasa", finish.name + (finish.ral ? ` (RAL ${finish.ral})` : "")] as [string, string]] : []),
     ...(shade ? [["Abajur", shade.name] as [string, string]] : []),
     ...(k ? [["Işık", `${kName(k)} (${k} K)`] as [string, string]] : []),
-    ...(p.chargeOptions ? [["Batarya", power === "premium" ? "Premium 5 W" : "Ekonomik 3 W"] as [string, string]] : []),
+    ...(battery ? [["Batarya", POWER[battery].label] as [string, string]] : []),
     ...Object.entries(options),
     ["Adet", String(qty)],
   ];
@@ -513,6 +515,16 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
                 ))}
               </div>
               {tier?.summary && <p className="kdesc">{tier.summary}</p>}
+            </div>
+          )}
+
+          {!p.chargeOptions && p.chargeOnly && tier?.summary && (
+            <div className="opt">
+              <div className="opt-h">
+                <h2>Batarya</h2>
+                <span>{POWER[p.chargeOnly].label}</span>
+              </div>
+              <p className="kdesc">{tier.summary}</p>
             </div>
           )}
 

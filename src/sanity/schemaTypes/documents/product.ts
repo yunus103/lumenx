@@ -138,6 +138,20 @@ export const productType = defineType({
       description: "Açıksa ürün sayfasında batarya seçimi (Ekonomik 3 W / Premium 5 W) gösterilir.",
       initialValue: true,
     }),
+    defineField({
+      name: "chargeOnly",
+      title: "Tek Batarya Seçeneği",
+      type: "string",
+      group: "price",
+      description: "Ürün yalnızca tek bataryayla satılıyorsa seçin; batarya seçimi ve karşılaştırma tablosu gösterilmez. Boş bırakırsanız normal davranır. Fiyatı seçilen bataryanın alanına girin (Premium için Premium Fiyat).",
+      options: {
+        list: [
+          { title: "Yalnızca Premium 5 W", value: "premium" },
+          { title: "Yalnızca Ekonomik 3 W", value: "ekonomik" },
+        ],
+      },
+      hidden: ({ document }) => !!document?.chargeOptions,
+    }),
     defineField({ name: "priceUsd", title: "Ekonomik Fiyat (USD)", type: "number", group: "price", description: "Tek fiyatlı ürünlerde sadece bunu doldurun.", validation: (Rule) => Rule.min(0) }),
     defineField({ name: "premiumPriceUsd", title: "Premium Fiyat (USD)", type: "number", group: "price", validation: (Rule) => Rule.min(0) }),
 

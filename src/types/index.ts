@@ -230,6 +230,7 @@ export interface Product {
   kelvinOptions?: number[];
   options?: ProductOption[];
   chargeOptions?: boolean;
+  chargeOnly?: ChargeTierKey;
   priceUsd?: number;
   premiumPriceUsd?: number;
   specs?: SpecRow[];

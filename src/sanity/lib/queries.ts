@@ -179,7 +179,7 @@ export const categoryBySlugQuery = groq`*[_type == "productCategory" && slug.cur
 }`;
 
 export const productBySlugQuery = groq`*[_type == "product" && slug.current == $slug][0] {
-  _id, _updatedAt, name, slug, summary, description, chargeOptions, priceUsd, premiumPriceUsd,
+  _id, _updatedAt, name, slug, summary, description, chargeOptions, chargeOnly, priceUsd, premiumPriceUsd,
   kelvinOptions, modelKey, seo,
   "category": category->{ _id, title, slug, kelvinOptions, defaultSpecs[]{ label, value } },
   gallery[] ${imageFields},
