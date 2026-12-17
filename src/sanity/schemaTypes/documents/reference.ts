@@ -24,7 +24,7 @@ export const referenceType = defineType({
       name: "logo",
       title: "Logo",
       type: "image",
-      description: "İsteğe bağlı. Şeffaf PNG veya SVG, açık renkli (koyu zemin üzerinde görünür).",
+      description: "Şeffaf PNG veya SVG, açık renkli (koyu zemin üzerinde görünür). Kapak görseli yoksa zorunlu.",
       fields: [defineField({ name: "alt", title: "Alt Metni", type: "string" })],
     }),
     defineField({
@@ -46,9 +46,10 @@ export const referenceType = defineType({
       title: "Kapak Görseli",
       type: "image",
       options: { hotspot: true },
-      description: "Galerinin ilk karesi. Yatay, en az 1600px genişlik önerilir.",
+      description: "Galerinin ilk karesi. Yatay, en az 1600px genişlik önerilir. Boşsa referans yalnızca logosuyla, sayfanın logo bölümünde görünür.",
       fields: [defineField({ name: "alt", title: "Alt Metni", type: "string" })],
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) =>
+        Rule.custom((cover, { document }) => (cover || (document as { logo?: unknown } | undefined)?.logo ? true : "Kapak görseli veya logo ekleyin.")),
     }),
     defineField({
       name: "media",

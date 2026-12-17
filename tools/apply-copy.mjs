@@ -1,14 +1,18 @@
 // Writes the LUMENX copy (tools/data/product-copy.mjs) over the imported Light Design texts: descriptions,
 // product spec rows, option and name fixes, category spec tables. The first run saves the values it replaces
 // to tools/data/copy-backup.json so the import's texts can be restored by hand.
-// Usage: node --env-file=.env.local tools/apply-copy.mjs [--dry]
+// Usage: node --env-file=.env.local tools/apply-copy.mjs [--dry] [--only=<ld-slug>,...]
+// --only writes just those products and leaves the category tables alone, so Studio edits elsewhere survive.
 import fs from "node:fs";
 import { createClient } from "@sanity/client";
 import { CATEGORY_SPECS, COPY as BASE } from "./data/product-copy.mjs";
 import { COPY as NEW_A } from "./data/copy-new-a.mjs";
 import { COPY as NEW_B } from "./data/copy-new-b.mjs";
+import { COPY as NEW_C } from "./data/copy-new-c.mjs";
 
-const COPY = { ...BASE, ...NEW_A, ...NEW_B };
+const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",");
+const ALL = { ...BASE, ...NEW_A, ...NEW_B, ...NEW_C };
+const COPY = ONLY ? Object.fromEntries(ONLY.map((slug) => [slug, ALL[slug]])) : ALL;
 
 const DRY = process.argv.includes("--dry");
 
@@ -40,7 +44,7 @@ const current = await client.fetch(
     "products": *[_id in $ids]{ _id, name, slug, description, specs, options },
     "categories": *[_type == "productCategory" && slug.current in $cats]{ _id, "slug": slug.current, defaultSpecs }
   }`,
-  { ids, cats: Object.keys(CATEGORY_SPECS) }
+  { ids, cats: ONLY ? [] : Object.keys(CATEGORY_SPECS) }
 );
 const missing = Object.keys(COPY).filter((slug) => !current.products.some((p) => p._id === idBySlug.get(slug)));
 if (missing.length) throw new Error(`products not in Sanity: ${missing.join(", ")}`);

@@ -459,6 +459,7 @@ export interface BreadcrumbItem {
 export interface ReferencesPage {
   pageTitle: string;
   pageSubtitle?: string;
+  logosTitle?: string;
   productsLabel?: string;
   photoLabel?: string;
   videoLabel?: string;
@@ -478,7 +479,7 @@ export interface Reference {
   year?: number;
   summary?: string;
   logo?: SanityImage;
-  cover: SanityImage;
+  cover?: SanityImage;
   products?: { _id: string; name: string; slug: SanitySlug; cover?: SanityImage }[];
   media?: ReferenceMedia[];
 }

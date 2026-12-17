@@ -275,7 +275,14 @@ function productDoc(p, assetIds) {
 
 // ─── Run ───────────────────────────────────────────────────────────────────────
 
-const { products } = JSON.parse(await readFile(DATA, "utf8"));
+// Second Light Design listings of products we already have (same photos): Kamelya (a newer page), and Sera and
+// Verda, which came from the price list (product-ext-p-*) before Light Design listed them (2026-12-18).
+const DUPLICATE_LISTINGS = new Set([
+  "16cd4b10-33c9-4266-8a60-e218f8cc7f45",
+  "b2b881ff-5b50-400d-a825-ae758ccb21cc",
+  "bd1bcfc9-2d89-4632-86a6-002ffe6e844e",
+]);
+const products = JSON.parse(await readFile(DATA, "utf8")).products.filter((p) => !DUPLICATE_LISTINGS.has(p.id));
 
 if (process.argv.includes("--dry")) {
   const fake = new Map(products.flatMap((p) => p.images.map((i) => [i.id, `image-${i.id}`])));

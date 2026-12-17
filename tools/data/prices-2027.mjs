@@ -25,6 +25,9 @@ export const PRICES = {
   "oxford": T(58, 75), "orben": T(58, 75), "bene": T(75, 85), "baro": T(58, 75), "aro": T(62, 79),
   "agena": T(58, 75), "mensa": T(60, 75), "tole": T(60, 79), "fuga": T(58, 75), "diya": T(58, 75),
   "vela": T(95, 105),
+  // Not in the list (Light Design added them 2026-12-18): estimated from their Light Design TRY prices at the ratio
+  // of Sera, listed the same week (about 68 TRY/$ Ekonomik, 70 Premium). Client to confirm.
+  "inci": T(68, 80),
   // "UMA" in the list is Aldebaran's photo (the name differs; client to confirm)
   "aldebaran": T(null, 105), "bahar": T(null, 110), "aster": T(null, 110), "astra": T(null, 110),
   // Mermer
@@ -37,7 +40,7 @@ export const PRICES = {
   "lina": T(null, 180), "gaye": T(null, 145), 
   // Kumaş (Avena and Ülger have no price in the list)
   "alderamin": T(70, 90), "siena": T(70, 90), "alpha": T(60, 75), "avior": T(70, 90), "dulcet": T(78, 90),
-  "levan": T(null, 105), "bagonvil": T(null, 135), "zelal": T(null, 145),
+  "levan": T(null, 105), "sim-kumas": T(null, 115), "bagonvil": T(null, 135), "zelal": T(null, 145),
   // Ahşap
   "lila": T(null, 95), "defne": T(null, 95), "kamelya": T(null, 95), "alya": T(null, 95), "acelya": T(null, 95),
   "lotus": T(null, 95), "mina": T(null, 95), "ladin": T(null, 95), "viola": T(null, 110), "lupin": T(null, 120),

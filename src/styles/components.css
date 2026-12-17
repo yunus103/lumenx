@@ -1083,6 +1083,19 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
   .ref-play svg { width: 30px; height: 30px; padding: 8px; }
 }
 }
+/* References with a logo only: a wall of lit tiles, the name as text under each logo */
+.ref-marks-sec { scroll-margin-top: var(--hdr); }
+.ref + .ref-marks-sec { margin-top: clamp(96px, 13vw, 192px); }
+.ref-marks-title { margin-bottom: 32px; }
+.ref-marks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: var(--r); background: var(--line); overflow: hidden; }
+.ref-mark { position: relative; display: grid; justify-items: center; align-content: center; gap: 10px; min-height: clamp(220px, 24vw, 300px); padding: 40px 28px 28px; background: var(--paper-ink); scroll-margin-top: var(--hdr); }
+.ref-mark::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 55% at 50% 42%, rgba(var(--glow), .14), transparent 70%); opacity: 0; transition: opacity .6s var(--ease); }
+.ref-mark:hover::before { opacity: 1; }
+.ref-mark-logo { position: relative; width: min(240px, 100%); height: 88px; margin-bottom: 18px; }
+.ref-mark-logo img { opacity: .9; transition: opacity .4s; }
+.ref-mark:hover .ref-mark-logo img { opacity: 1; }
+.ref-mark-name { font-size: 1.05rem; font-weight: 300; font-stretch: 114%; color: var(--fg); text-align: center; }
+.ref-mark-place { margin: 0; font-size: .84rem; font-stretch: 108%; letter-spacing: .03em; color: var(--muted-c); }
 /* Premium / Ekonomik comparison under the spec table (charging lamps); the tier picked in the configurator is lit */
 .tiers { margin-top: 72px; }
 .tiers h2 { font-size: var(--s-3); font-weight: 400; margin-bottom: 22px; }

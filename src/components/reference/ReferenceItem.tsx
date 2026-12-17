@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { SanityImage } from "@/components/ui/SanityImage";
 import { ReferenceGallery } from "@/components/reference/ReferenceGallery";
-import type { Reference, ReferencesPage } from "@/types";
+import type { Reference, ReferencesPage, SanityImage as SanityImageType } from "@/types";
+
+export type PhotoReference = Reference & { cover: SanityImageType };
 
 interface ReferenceItemProps {
-  reference: Reference;
+  reference: PhotoReference;
   page: ReferencesPage | null;
   priority?: boolean;
 }

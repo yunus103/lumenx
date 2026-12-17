@@ -178,6 +178,8 @@ const LINKS = [
   { slug: "alpha-aplik-kablosuz-modullu", modelKey: "alpha-aplik", shades: [] },
   { slug: "kose-lambader-kablosuz-modullu", modelKey: "kose", shades: [] },
   { slug: "evren-lambader-kablosuz-modullu", modelKey: "evren", shades: [] },
+  { slug: "inci-sarjli-masa-lambasi", modelKey: "inci", shades: [] },
+  { slug: "sim-kumas-sarjli-masa-lambasi", modelKey: "sim", shades: [] },
 ];
 
 const tx = client.transaction();

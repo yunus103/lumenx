@@ -14,6 +14,13 @@ export const referencesPageType = defineType({
       rows: 3,
       initialValue: "Otel, restoran ve kafelerde LUMENX. Her projede hangi lambanın kullanıldığını görün.",
     }),
+    defineField({
+      name: "logosTitle",
+      title: "Logo Bölümü Başlığı",
+      type: "string",
+      description: "Yalnızca logosu olan referansların üstünde, fotoğraflı referanslar da varsa görünür.",
+      initialValue: "Bizi tercih eden mekânlar",
+    }),
     defineField({ name: "productsLabel", title: "Kullanılan Ürünler Başlığı", type: "string", initialValue: "Kullanılan ürünler" }),
     defineField({ name: "photoLabel", title: "Fotoğraf Sayısı Etiketi", type: "string", description: "Sayının yanında görünür: \"8 fotoğraf\".", initialValue: "fotoğraf" }),
     defineField({ name: "videoLabel", title: "Video Sayısı Etiketi", type: "string", description: "Sayının yanında görünür: \"2 video\".", initialValue: "video" }),

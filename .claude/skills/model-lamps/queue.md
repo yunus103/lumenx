@@ -103,5 +103,9 @@ Only table lamps are modelled (client, 2026-11-25). Light Design slugs can diffe
 - [x] wall lamps: alpha-aplik, balsam, hebe, berfin, anemon, idil, cam-aplik, metal-aplik (assemblies, `mount: "wall"`)
 - [x] floor lamps: linden, alpina, kose, evren, vanda (`mount: "floor"`)
 
+## New at Light Design (2026-12-18)
+- [x] inci | inci-sarjli-masa-lambasi | stepped metal base, opal tube, metal cap
+- [x] sim | sim-kumas-sarjli-masa-lambasi | fluted metal body, linen drum shade
+
 ## Not modelled
 - Charging stations, modules, accessories, armatures and outdoor fittings: photo only.

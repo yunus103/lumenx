@@ -37,7 +37,7 @@ export default async function HomePage() {
   const references = settings?.referencesEnabled
     ? await cachedFetch<Reference[]>(referenceListQuery, {}, { next: { tags: ["reference:list", "product:list"] } })
     : null;
-  const referenceCover = references?.[0]?.cover;
+  const referenceCover = references?.find((r) => r.cover)?.cover;
 
   return (
     <div className="home-flow">

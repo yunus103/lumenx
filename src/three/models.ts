@@ -162,6 +162,8 @@ export const MODELS: Record<string, ModelFamily> = {
   evren: "kit",
   avior: "kit",
   alderamin: "kit",
+  inci: "kit",
+  sim: "kit",
   kare: "luminaire",
   altigen: "luminaire",
 };

@@ -283,11 +283,12 @@ export const searchIndexQuery = groq`*[_type == "product" && defined(slug.curren
 // ─── Referanslar ───────────────────────────────────────────────────────────────
 
 export const referencesPageQuery = groq`*[_type == "referencesPage"][0] {
-  pageTitle, pageSubtitle, productsLabel, photoLabel, videoLabel, emptyText, seo
+  pageTitle, pageSubtitle, logosTitle, productsLabel, photoLabel, videoLabel, emptyText, seo
 }`;
 
 // Only covers carry the blur placeholder; gallery items are thumbnails until the viewer opens them.
-export const referenceListQuery = groq`*[_type == "clientReference" && defined(cover.asset)] | order(order asc, _createdAt desc) {
+// A reference without a cover is shown by its logo alone.
+export const referenceListQuery = groq`*[_type == "clientReference" && (defined(cover.asset) || defined(logo.asset))] | order(order asc, _createdAt desc) {
   _id, title, "slug": slug.current, location, year, summary,
   logo ${lightImageFields},
   cover ${imageFields},
