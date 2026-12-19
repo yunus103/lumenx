@@ -68,7 +68,7 @@ export function MaterialStrip({ title, text, finishes }: MaterialStripProps) {
             {active.products.map((p) => {
               const { image } = photoFor(p.variantPhotos, p.cover, active._id);
               return (
-                <Link className="ms-tile" key={p._id} href={`/urun/${p.slug.current}`}>
+                <Link className="ms-tile" key={p._id} href={`/urun/${p.slug.current}`} prefetch={false}>
                   <span className="ms-tile-media">
                     {image && <SanityImage image={image} alt="" fill sizes="(max-width: 760px) 50vw, 220px" objectFit="contain" />}
                   </span>

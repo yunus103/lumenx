@@ -246,7 +246,7 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
                 <div className="mega-cols">
                   {subs.map((s, j) => (
                     <div className="mega-col" key={`${s.href}-${j}`} style={{ "--i": j } as React.CSSProperties}>
-                      <Link className="mega-col-head" href={s.href} onClick={() => onOpenChange(null)}>
+                      <Link className="mega-col-head" href={s.href} prefetch={false} onClick={() => onOpenChange(null)}>
                         {withMedia && (
                           <span className="mega-ph">{s.image?.asset && <SanityImage image={s.image} alt="" fill sizes="(max-width: 1280px) 22vw, 300px" noBlur />}</span>
                         )}
@@ -259,7 +259,7 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
                         <ul className="mega-sub">
                           {s.subcategories.map((c) => (
                             <li key={c.href}>
-                              <Link href={c.href} onClick={() => onOpenChange(null)}>
+                              <Link href={c.href} prefetch={false} onClick={() => onOpenChange(null)}>
                                 {c.title}
                               </Link>
                             </li>
@@ -275,6 +275,7 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
                   <li key={`${s.href}-${j}`} style={{ "--i": j } as React.CSSProperties}>
                     <Link
                       className="mega-link"
+                      prefetch={false}
                       href={navHref(s.href, isHome)}
                       target={s.openInNewTab ? "_blank" : undefined}
                       rel={s.openInNewTab ? "noopener" : undefined}

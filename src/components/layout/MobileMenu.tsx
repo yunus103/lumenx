@@ -156,6 +156,7 @@ export function MobileMenu({ links, contact, catalog, isHome, open, onOpenChange
                             {subs.map((s, j) => (
                               <li key={`${s.href}-${j}`}>
                                 <Link
+                                  prefetch={false}
                                   href={navHref(s.href, isHome)}
                                   target={s.openInNewTab ? "_blank" : undefined}
                                   rel={s.openInNewTab ? "noopener" : undefined}
@@ -169,7 +170,7 @@ export function MobileMenu({ links, contact, catalog, isHome, open, onOpenChange
                                   <ul className="mnav-kids">
                                     {s.subcategories.map((c) => (
                                       <li key={c.href}>
-                                        <Link href={c.href} aria-current={current(c.href)} onClick={close}>
+                                        <Link href={c.href} prefetch={false} aria-current={current(c.href)} onClick={close}>
                                           {c.title}
                                         </Link>
                                       </li>

@@ -35,7 +35,7 @@ export function ProductCard({ p, sizes = SIZES, priority }: { p: ProductCardData
   return (
     <div className={`card${lit ? " lit" : ""}`} onPointerEnter={warm} onFocus={warm} onTouchStart={warm}>
       <div className="card-media" data-loading={image && !loaded ? "" : undefined}>
-        <Link className="card-cover" href={href} tabIndex={-1} aria-hidden="true" />
+        <Link className="card-cover" href={href} prefetch={false} tabIndex={-1} aria-hidden="true" />
         {image && <SanityImage image={image} alt={p.name} fill sizes={sizes} objectFit="cover" className="card-ph" priority={priority} onLoad={() => setLoaded(true)} />}
         {nextImage && nextImage !== image && <SanityImage image={nextImage} alt="" fill sizes={sizes} objectFit="cover" className="card-ph preload" />}
         {p.night && (
@@ -59,7 +59,7 @@ export function ProductCard({ p, sizes = SIZES, priority }: { p: ProductCardData
       </div>
       <div className="card-body">
         <h3>
-          <Link href={href}>{name}</Link>
+          <Link href={href} prefetch={false}>{name}</Link>
         </h3>
         {price.text && <span className={`price${price.pending ? " wait" : ""}`}>Başlangıç fiyatı {price.text}</span>}
         <span className="meta">{p.summary || p.category?.title}</span>

@@ -61,9 +61,9 @@ export default async function ProductPage({ params }: Props) {
       <JsonLd data={productJsonLd(p, settings)} />
       <JsonLd data={breadcrumbListJsonLd(crumbs)} />
       <nav className="crumbs" aria-label="Konum">
-        <Link href={crumbs[0].href}>{crumbs[0].label}</Link>
+        <Link href={crumbs[0].href} prefetch={false}>{crumbs[0].label}</Link>
         <span aria-hidden="true">/</span>
-        <Link href={crumbs[1].href}>{crumbs[1].label}</Link>
+        <Link href={crumbs[1].href} prefetch={false}>{crumbs[1].label}</Link>
         <span aria-hidden="true">/</span>
         <span style={{ color: "var(--fg)" }}>{shortName(p.name, p.category.title)}</span>
       </nav>
@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: Props) {
           <h2 id="relH">Diğer ürünler</h2>
           <div className="rel-row">
             {related.map((o) => (
-              <Link className="rel" key={o._id} href={`/urun/${o.slug.current}`}>
+              <Link className="rel" key={o._id} href={`/urun/${o.slug.current}`} prefetch={false}>
                 {o.cover && <SanityImage image={o.cover} width={120} height={120} fit="max" objectFit="contain" noBlur />}
                 <div>
                   <b>{shortName(o.name, o.category?.title)}</b>

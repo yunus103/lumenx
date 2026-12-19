@@ -27,6 +27,9 @@ const nextConfig: NextConfig = {
       // Studio keeps default headers: it embeds itself and Sanity's own origins
       { source: "/((?!studio).*)", headers: securityHeaders },
       { source: "/3d/:version(v[0-9]+)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      // Unversioned files: a day in the browser spares repeat visits a revalidation request each, and a replaced
+      // render still reaches everyone within a day
+      { source: "/:dir(renders|brand)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
     ];
   },
 };

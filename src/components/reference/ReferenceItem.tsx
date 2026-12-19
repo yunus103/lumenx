@@ -59,7 +59,7 @@ export function ReferenceItem({ reference: r, page, priority }: ReferenceItemPro
             <ul>
               {r.products?.map((p) => (
                 <li key={p._id}>
-                  <Link href={`/urun/${p.slug.current}`}>
+                  <Link href={`/urun/${p.slug.current}`} prefetch={false}>
                     <span className="ref-prod-ph">{p.cover && <SanityImage image={p.cover} alt="" fill sizes="48px" objectFit="contain" noBlur />}</span>
                     <span className="ref-prod-name">{p.name}</span>
                     <svg viewBox="0 0 16 16" aria-hidden="true">

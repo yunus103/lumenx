@@ -3,7 +3,7 @@ const FRESH_SECONDS = 21600;
 
 // One small cached address instead of the rate inside every page, so a new rate never regenerates the pages. The CDN
 // answers visitors and refreshes in the background every 6 hours; when TCMB fails, it keeps serving the last good rate.
-const CACHED = `public, max-age=0, s-maxage=${FRESH_SECONDS}, stale-while-revalidate=86400, stale-if-error=2592000`;
+const CACHED = `public, max-age=3600, s-maxage=${FRESH_SECONDS}, stale-while-revalidate=86400, stale-if-error=2592000`;
 
 // TCMB can take over 9 seconds to answer. Where no CDN stands in front (development), this spares each load the wait.
 let last: { rate: number; at: number } | null = null;

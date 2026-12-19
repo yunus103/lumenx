@@ -145,7 +145,7 @@ export function HeaderSearch({ texts, open, onOpenChange: setOpen }: HeaderSearc
                   <ul id={listId} role="listbox" className="hsearch-list">
                     {top.map((it, i) => (
                       <li key={it._id} id={`${listId}-${i}`} role="option" aria-selected={i === active}>
-                        <Link href={`/urun/${it.slug}`} tabIndex={-1} onPointerEnter={() => setActive(i)}>
+                        <Link href={`/urun/${it.slug}`} prefetch={false} tabIndex={-1} onPointerEnter={() => setActive(i)}>
                           <span className="hsearch-thumb">
                             {it.cover && <SanityImage image={it.cover} alt="" fill sizes="56px" objectFit="contain" />}
                           </span>
