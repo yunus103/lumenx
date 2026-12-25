@@ -91,7 +91,7 @@ export function Collection({ title, text, linkLabel, tabs }: CollectionProps) {
         ))}
         {linkLabel && (
           <div className="mt-12 flex justify-center">
-            <Link className="btn btn-paper" href="/urunler">
+            <Link prefetch={false} className="btn btn-paper" href="/urunler">
               {linkLabel}
             </Link>
           </div>

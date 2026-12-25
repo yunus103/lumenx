@@ -138,7 +138,7 @@ export function NotFoundScene({ texts, standalone = false }: { texts: NotFoundTe
       {/* inside the site layout this row only keeps the room under the fixed header */}
       <div className="wrap nf-top">
         {standalone && (
-          <Link className="logo" href="/" aria-label={`${texts?.siteName ?? "LUMENX"} ana sayfa`}>
+          <Link prefetch={false} className="logo" href="/" aria-label={`${texts?.siteName ?? "LUMENX"} ana sayfa`}>
             <Image src="/brand/lumenx-light.svg" alt={texts?.siteName ?? "LUMENX"} width={158} height={50} priority unoptimized />
           </Link>
         )}
@@ -159,10 +159,10 @@ export function NotFoundScene({ texts, standalone = false }: { texts: NotFoundTe
         <h1>{texts?.notFoundTitle}</h1>
         {texts?.notFoundText && <p className="nf-text">{texts.notFoundText}</p>}
         <div className="cta-row">
-          <Link className="btn btn-amber" href="/urunler">
+          <Link prefetch={false} className="btn btn-amber" href="/urunler">
             {texts?.notFoundCatalogLabel}
           </Link>
-          <Link className="btn btn-line" href="/">
+          <Link prefetch={false} className="btn btn-line" href="/">
             {texts?.notFoundHomeLabel}
           </Link>
         </div>

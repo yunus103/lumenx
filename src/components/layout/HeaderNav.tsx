@@ -204,6 +204,7 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
             </div>
           ) : (
             <Link
+              prefetch={false}
               key={`${l.href}-${i}`}
               href={navHref(l.href, isHome)}
               target={l.openInNewTab ? "_blank" : undefined}
@@ -236,7 +237,7 @@ export function HeaderNav({ links, isHome, open, onOpenChange }: HeaderNavProps)
             {/* keyed, so switching between two menus replays the entrance instead of swapping in place */}
             <div className="wrap mega-in" key={open}>
               <div className="mega-lead">
-                <Link className="mega-title" href={navHref(item.href, isHome)} onClick={() => onOpenChange(null)}>
+                <Link prefetch={false} className="mega-title" href={navHref(item.href, isHome)} onClick={() => onOpenChange(null)}>
                   {item.label}
                   <ArrowIcon />
                 </Link>

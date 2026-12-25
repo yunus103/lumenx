@@ -45,7 +45,7 @@ export function Footer({ settings, navigation }: FooterProps) {
           </dl>
           <nav aria-label="Alt menü" className="foot-nav">
             {navigation?.footerLinks?.map((l) => (
-              <Link key={l.href} href={l.href} target={l.openInNewTab ? "_blank" : undefined} rel={l.openInNewTab ? "noopener" : undefined}>
+              <Link prefetch={false} key={l.href} href={l.href} target={l.openInNewTab ? "_blank" : undefined} rel={l.openInNewTab ? "noopener" : undefined}>
                 {l.label}
               </Link>
             ))}

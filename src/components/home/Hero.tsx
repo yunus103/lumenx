@@ -62,12 +62,12 @@ export function Hero(props: HeroProps) {
           {props.heroText && <p className="lede">{props.heroText}</p>}
           <div className="cta-row">
             {props.heroPrimaryLabel && props.heroPrimaryLink && (
-              <Link className="btn btn-light" href={props.heroPrimaryLink}>
+              <Link prefetch={false} className="btn btn-light" href={props.heroPrimaryLink}>
                 {props.heroPrimaryLabel}
               </Link>
             )}
             {props.heroSecondaryLabel && props.heroSecondaryLink && (
-              <Link className="btn btn-line" href={props.heroSecondaryLink}>
+              <Link prefetch={false} className="btn btn-line" href={props.heroSecondaryLink}>
                 {props.heroSecondaryLabel}
               </Link>
             )}

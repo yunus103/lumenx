@@ -56,7 +56,7 @@ export function Header({ siteName, links, search, contact, catalog }: HeaderProp
       </a>
       <header className={`hdr${scrolled || !isHome ? " solid" : ""}`} data-inert-when-modal>
         <div className="wrap hdr-in">
-          <Link className="logo" href="/" aria-label={`${siteName ?? "LUMENX"} ana sayfa`}>
+          <Link prefetch={false} className="logo" href="/" aria-label={`${siteName ?? "LUMENX"} ana sayfa`}>
             <Image src="/brand/lumenx-light.svg" alt={siteName ?? "LUMENX"} width={158} height={50} priority unoptimized />
           </Link>
           <HeaderNav links={links} isHome={isHome} open={typeof panel === "number" ? panel : null} onOpenChange={setMega} />

@@ -122,6 +122,7 @@ export function MobileMenu({ links, contact, catalog, isHome, open, onOpenChange
                     >
                       <div className="mnav-row">
                         <Link
+                          prefetch={false}
                           href={navHref(l.href, isHome)}
                           target={l.openInNewTab ? "_blank" : undefined}
                           rel={l.openInNewTab ? "noopener" : undefined}

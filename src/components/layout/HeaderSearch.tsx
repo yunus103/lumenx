@@ -161,7 +161,7 @@ export function HeaderSearch({ texts, open, onOpenChange: setOpen }: HeaderSearc
                   <p className="hsearch-empty">{texts?.searchEmptyText}</p>
                 )}
                 {results.length > 0 && (
-                  <Link className="hsearch-all" href={catalogHref(query)}>
+                  <Link prefetch={false} className="hsearch-all" href={catalogHref(query)}>
                     {texts?.searchAllLabel} ({results.length})
                   </Link>
                 )}

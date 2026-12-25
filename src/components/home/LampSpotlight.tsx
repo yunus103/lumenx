@@ -49,7 +49,7 @@ export function LampSpotlight({ title, linkLabel, products }: LampSpotlightProps
               ))}
             </div>
           )}
-          <Link className="btn btn-light" href={`/urun/${active.slug.current}`} aria-label={`${activeName}: ${linkLabel}`}>
+          <Link prefetch={false} className="btn btn-light" href={`/urun/${active.slug.current}`} aria-label={`${activeName}: ${linkLabel}`}>
             {linkLabel}
           </Link>
         </div>

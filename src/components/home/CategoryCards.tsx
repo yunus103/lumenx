@@ -24,7 +24,7 @@ export function CategoryCards({ cards, countLabel }: { cards: CategoryCard[]; co
     <section className="paper home-cats" aria-label="Ürün kategorileri">
       <div className="wrap hc-grid">
         {cards.map((c, i) => (
-          <Link className="hc" key={c._key} href={`/urunler/${c.slug}`}>
+          <Link prefetch={false} className="hc" key={c._key} href={`/urunler/${c.slug}`}>
             {c.image?.asset && <SanityImage image={c.image} alt="" fill sizes={SIZES[i ? 1 : 0]} quality={80} />}
             <div className="hc-cap">
               <h2 className="hc-name">

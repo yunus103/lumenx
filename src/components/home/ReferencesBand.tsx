@@ -7,7 +7,7 @@ type ReferencesBandProps = Pick<HomePage, "referencesTitle" | "referencesText" |
 export function ReferencesBand({ referencesTitle, referencesText, referencesLinkLabel, cover }: ReferencesBandProps) {
   return (
     <section aria-labelledby="hrH">
-      <Link className="hr" href="/referanslar">
+      <Link prefetch={false} className="hr" href="/referanslar">
         <SanityImage image={cover} alt="" fill sizes="100vw" quality={80} />
         <div className="wrap hr-cap">
           <div>

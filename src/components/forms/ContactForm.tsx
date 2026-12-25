@@ -153,7 +153,7 @@ export function ContactForm({ texts }: { texts: ContactFormTexts }) {
         <input id="cf-consent" name="consent" type="checkbox" required checked={values.consent} onChange={onChange} aria-invalid={!!err("consent")} aria-describedby={describe("consent")} />
         <label htmlFor="cf-consent">
           {t.consentHref && t.consentLinkLabel && (
-            <Link href={t.consentHref} target="_blank">
+            <Link prefetch={false} href={t.consentHref} target="_blank">
               {t.consentLinkLabel}
             </Link>
           )}{" "}
