@@ -1194,7 +1194,7 @@ body:has(.pbar) .foot { padding-bottom: calc(32px + var(--pbar, 0px)); }
 .cat-sheet-tree a { padding-block: 9px; }
 
 /* Header: a link whose sub links open product categories shows one column per category, its subcategories listed */
-.mega-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(28px, 3vw, 48px); align-content: start; }
+.mega-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 clamp(28px, 3vw, 48px); align-content: start; }
 .mega-col { display: grid; align-content: start; animation: rise .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms + 50ms); }
 .mega-col-head { display: grid; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); text-decoration: none; }
 .mega-col-head .mega-ph { aspect-ratio: 16 / 9; margin-bottom: 0; }

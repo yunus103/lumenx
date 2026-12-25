@@ -184,7 +184,7 @@ const LINKS = [
 
 const tx = client.transaction();
 SHADES.forEach((s, i) =>
-  tx.createIfNotExists({ _id: `shade-${s.slug}`, _type: "shade", name: s.name, slug: { _type: "slug", current: s.slug }, hex: s.hex, order: i })
+  tx.createIfNotExists({ _id: `shade-${s.slug}`, _type: "shade", name: s.name, slug: { _type: "slug", current: s.slug }, material: "kumas", hex: s.hex, order: i })
 );
 
 const products = await client.fetch(`*[_type == "product" && slug.current in $slugs]{ _id, "slug": slug.current, finishes }`, {

@@ -95,6 +95,13 @@ function Qty({ id, value, onChange }: { id: string; value: number; onChange: (v:
   );
 }
 
+// what a shade option changes: the heading over the swatches and the word after the colour's name
+const SHADE_WORDS = {
+  kumas: { title: "Abajur", word: "abajur" },
+  cam: { title: "Cam rengi", word: "cam" },
+  seramik: { title: "Seramik rengi", word: "seramik" },
+};
+
 export function Configurator({ product: p, tiers }: { product: Product; tiers?: ChargeTiers }) {
   const { add, whatsappNumber } = useQuote();
   const finishes = p.finishes ?? [];
@@ -175,6 +182,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
     if (k) document.documentElement.style.setProperty("--glow", rgbStr(k));
   }, [k]);
   const name = shortName(p.name, p.category?.title);
+  const shadeWords = shade && SHADE_WORDS[shade.material];
   const word = finish && finishKind(finish) === "wood" ? "gövde" : "kasa";
 
   // charging lamps end the gallery with the chosen battery tier's underside photo, which swaps with the tier
@@ -202,7 +210,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
         ? tier?.imageNote
         : null
       : variant.exact && finish
-        ? `${finish.name}${shade ? `, ${shade.name.toLocaleLowerCase("tr")} abajur` : ""}`
+        ? `${finish.name}${shade ? `, ${shade.name.toLocaleLowerCase("tr")} ${shadeWords!.word}` : ""}`
         : finishes.length > 1
           ? model && !failed
             ? "Fotoğraftaki renk farklı olabilir. Seçtiğiniz renk 3D görünümde."
@@ -217,7 +225,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
 
   const detailParts = [
     finish && `${finish.name} ${word === "gövde" ? "ahşap gövde" : "kasa"}`,
-    shade && `${shade.name} abajur`,
+    shade && `${shade.name} ${shadeWords!.word}`,
     k && `${k} K`,
     battery && POWER[battery].label,
     ...Object.entries(options).map(([n, v]) => `${n}: ${v}`),
@@ -227,7 +235,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
   const summaryRows: [string, string][] = [
     // "Ahşap rengi", not "Gövde": some products also have a "Gövde" option (Amore: Mermer / Metal / Ahşap)
     ...(finish ? [[word === "gövde" ? "Ahşap rengi" : "Kasa", finish.name + (finish.ral ? ` (RAL ${finish.ral})` : "")] as [string, string]] : []),
-    ...(shade ? [["Abajur", shade.name] as [string, string]] : []),
+    ...(shade ? [[shadeWords!.title, shade.name] as [string, string]] : []),
     ...(k ? [["Işık", `${kName(k)} (${k} K)`] as [string, string]] : []),
     ...(battery ? [["Batarya", POWER[battery].label] as [string, string]] : []),
     ...Object.entries(options),
@@ -463,7 +471,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
           {shade && (
             <div className="opt">
               <div className="opt-h">
-                <h2>Abajur</h2>
+                <h2>{shadeWords!.title}</h2>
                 <span>{shade.name}</span>
               </div>
               <div className="sw">
@@ -471,7 +479,7 @@ export function Configurator({ product: p, tiers }: { product: Product; tiers?: 
                   <button
                     key={s._id}
                     type="button"
-                    aria-label={`${s.name} abajur`}
+                    aria-label={`${s.name} ${SHADE_WORDS[s.material].word}`}
                     title={s.name}
                     aria-pressed={s._id === shadeId}
                     style={{ background: swatchBg(s.hex ?? "#cccccc", false) }}

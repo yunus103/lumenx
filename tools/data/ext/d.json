@@ -1,0 +1,1972 @@
+{
+  "source": "d",
+  "products": [
+    {
+      "key": "d-p07",
+      "name": "Buğu Avize",
+      "slug": "bugu-avize",
+      "category": "avize",
+      "description": [
+        "Buğu, buzlu dokulu cam diskleri katman katman sıralayan tavana yakın bir avizedir. Işık disklerin arasından yumuşak biçimde dağılır.",
+        "Alçak ve orta yükseklikteki tavanlara uygundur; restoran, otel lobisi ve salonlarda ana aydınlatma olarak kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p07-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p07-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p07-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-seffaf",
+        "cam-amber"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p08",
+      "name": "Kehribar Avize",
+      "slug": "kehribar-avize",
+      "category": "avize",
+      "description": [
+        "Kehribar, farklı yüksekliklerde asılan yuvarlak disklerden oluşan bir salkım avizedir. Amber, bal ve beyaz tonlar birlikte sıcak bir etki verir.",
+        "Uzun masaların, bar tezgahlarının ve yüksek tavanlı girişlerin üzerine yakışır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p08-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p08-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p08-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-amber",
+        "cam-fume",
+        "cam-seffaf"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p09",
+      "name": "Nilüfer Avize",
+      "slug": "nilufer-avize",
+      "category": "avize",
+      "description": [
+        "Nilüfer, dalgalı etekli geniş kumaş şapkasıyla çiçeği andıran bir sarkıt avizedir.",
+        "Yumuşak ışığıyla kafe masalarının, otel odalarının ve köşe oturma alanlarının üzerinde rahat bir hava kurar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p09-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p09-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p09-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p10",
+      "name": "Duman Avize",
+      "slug": "duman-avize",
+      "category": "avize",
+      "description": [
+        "Duman, füme cam panellerle çevrili yuvarlak gövdesi olan zincirli bir avizedir. Ampuller camın arkasından parıldar.",
+        "Salon, lobi ve restoranın orta masaları için güçlü bir odak noktasıdır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p10-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p10-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p10-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-fume",
+        "cam-amber",
+        "cam-seffaf"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p11",
+      "name": "Papatya Avize",
+      "slug": "papatya-avize",
+      "category": "avize",
+      "description": [
+        "Papatya, siyah biyeli yapraklardan oluşan kumaş şapkası ve ahşap tepeliğiyle retro bir sarkıt avizedir.",
+        "Kafe, pastane ve butik otel köşelerinde masanın üzerinde sevimli bir ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p11-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p11-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p11-d.jpg"
+        }
+      ],
+      "finishes": [
+        "ceviz",
+        "kayin",
+        "siyah",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p12",
+      "name": "Fulya Avize",
+      "slug": "fulya-avize",
+      "category": "avize",
+      "description": [
+        "Fulya, dilimli kumaş kubbesi ve torna ahşap detaylarıyla klasik çizgili bir sarkıt avizedir.",
+        "Tek başına küçük masaların üzerinde ya da bar boyunca yan yana kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p12-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p12-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p12-d.jpg"
+        }
+      ],
+      "finishes": [
+        "ceviz",
+        "kayin",
+        "siyah",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p13",
+      "name": "Lokum Avize",
+      "slug": "lokum-avize",
+      "category": "avize",
+      "description": [
+        "Lokum, dikişli kumaş gövdesi ve ahşap topuzuyla yumuşak görünümlü bir tavan avizesidir.",
+        "Basık tavanlı odalar, koridorlar ve yatak odaları için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p13-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p13-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p13-d.jpg"
+        }
+      ],
+      "finishes": [
+        "ceviz",
+        "kayin",
+        "siyah",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p16",
+      "name": "Şelale Avize",
+      "slug": "selale-avize",
+      "category": "avize",
+      "description": [
+        "Şelale, dokulu cam plakaları kat kat dizen geniş bir avizedir. Işık camdan kırılarak duvara ve tavana yansır.",
+        "Yüksek tavanlı salonlar, balo ve davet alanları için tasarlanmıştır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p16-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p16-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p16-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-seffaf",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p19",
+      "name": "Saçak Avize",
+      "slug": "sacak-avize",
+      "category": "avize",
+      "description": [
+        "Saçak, iki katlı beyaz püskülleri ve ince metal çemberiyle hafif hareketli bir avizedir.",
+        "Restoran, düğün salonu ve butik mağazalarda yumuşak ve gösterişli bir ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p19-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p19-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p19-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p23",
+      "name": "Nar Avize",
+      "slug": "nar-avize",
+      "category": "avize",
+      "description": [
+        "Nar, kırmızı fitilli cam gövdesi ve tabakları olan altı kollu bir avizedir.",
+        "Klasik ve modern restoranlarda uzun masaların üzerinde renkli bir vurgu yapar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p23-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p23-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p23-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-kirmizi",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p25",
+      "name": "Sedef Avize",
+      "slug": "sedef-avize",
+      "category": "avize",
+      "description": [
+        "Sedef, yan yana dizilen yuvarlak uçlu opal cam çubuklardan oluşan katlı bir avizedir.",
+        "Koyu duvarlı salonlarda ve lobilerde parlak bir merkez oluşturur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p25-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p25-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p25-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p27",
+      "name": "Gonca Avize",
+      "slug": "gonca-avize",
+      "category": "avize",
+      "description": [
+        "Gonca, açılmış bir çiçeği andıran dalgalı kumaş yapraklardan oluşan geniş bir sarkıt avizedir.",
+        "Işığı süzerek verir; restoran ve lobilerde sakin, doğal bir atmosfer kurar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p27-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p27-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p27-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p29",
+      "name": "Ihlamur Avize",
+      "slug": "ihlamur-avize",
+      "category": "avize",
+      "description": [
+        "Ihlamur, pileli ve dilimli kumaş kubbesi ile ahşap tepeliği bir araya getiren sarkıt avizedir.",
+        "Yemek masası, bar ve okuma köşesi için sıcak bir seçenektir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p29-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p29-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p29-d.jpg"
+        }
+      ],
+      "finishes": [
+        "ceviz",
+        "kayin",
+        "siyah",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p31",
+      "name": "Mermer Avize",
+      "slug": "mermer-avize",
+      "category": "avize",
+      "description": [
+        "Mermer, bronz çerçeveye dizilen alabaster görünümlü bloklardan oluşan iki katlı bir avizedir. Taşın damarları ışıkla birlikte ortaya çıkar.",
+        "Lobi, VIP salon ve özel yemek odalarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p31-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p31-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p31-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c08",
+      "name": "Merlot Avize",
+      "slug": "merlot-avize",
+      "category": "avize",
+      "description": [
+        "Merlot, tek bir tavan barına asılı üç sarkıttan oluşur. Bordo parlak boyun ve geniş cam şapkalar birlikte sıcak bir görünüm verir.",
+        "Uzun yemek masaları, bar ve servis bankoları için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c08-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c08.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c08-d.jpg"
+        }
+      ],
+      "finishes": [
+        "kirmizi",
+        "siyah",
+        "gold",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-seffaf",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c09",
+      "name": "Küre Avize",
+      "slug": "kure-avize",
+      "category": "avize",
+      "description": [
+        "Küre, ince bir borudan uzanan altı kolun ucunda opal cam küreler taşıyan sade bir avizedir.",
+        "Salon, lobi ve restoranlarda dengeli ve yaygın bir ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c09-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c09.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c09-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c10",
+      "name": "Yıldız Avize",
+      "slug": "yildiz-avize",
+      "category": "avize",
+      "description": [
+        "Yıldız, merkezden yayılan ince kolların ucunda opal cam küreler taşıyan bir avizedir. Altı ya da yedi kollu seçilebilir.",
+        "Modern salonlar, kafeler ve ofis lobileri için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c10.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c13.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c10-i.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Kol Sayısı",
+          "values": [
+            "6",
+            "7"
+          ]
+        }
+      ],
+      "specs": []
+    },
+    {
+      "key": "d-c11",
+      "name": "Karamel Avize",
+      "slug": "karamel-avize",
+      "category": "avize",
+      "description": [
+        "Karamel, fitilli amber camı ve siyah askı detayıyla tekli bir sarkıt avizedir.",
+        "Bar tezgahı üzerinde sıra halinde ya da masa üstünde tek başına kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c11-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c11.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c11-d.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah",
+        "gold",
+        "princ-eskitme",
+        "krom"
+      ],
+      "shades": [
+        "cam-amber",
+        "cam-seffaf",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c17",
+      "name": "Oniks Avize",
+      "slug": "oniks-avize",
+      "category": "avize",
+      "description": [
+        "Oniks, iki deri askıyla tavana asılan uzun alabaster görünümlü bir silindirdir. Taşın damarları yandığında belirginleşir.",
+        "Uzun masa, bar ve resepsiyon bankolarının üzerinde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c17-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c17.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c17-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c14",
+      "name": "Rota Avize",
+      "slug": "rota-avize",
+      "category": "avize",
+      "description": [
+        "Rota, farklı yönlere uzanan dört kolun ucunda yassı LED başlıklar taşıyan modern bir tavan avizesidir.",
+        "Ofis, mağaza ve düşük tavanlı salonlarda geniş alanı aydınlatır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c14-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c14.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c14-d.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah",
+        "gold",
+        "beyaz"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c21",
+      "name": "Yörünge Avize",
+      "slug": "yorunge-avize",
+      "category": "avize",
+      "description": [
+        "Yörünge, opal cam küreleri ve yassı LED diskleri aynı çubuklarda birleştiren bir tavan avizesidir.",
+        "Modern salon ve çalışma alanları için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c21-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c21.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c21-d.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah",
+        "gold",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c22",
+      "name": "Bonbon Avize",
+      "slug": "bonbon-avize",
+      "category": "avize",
+      "description": [
+        "Bonbon, renkli boncuklu gövdesi ve mavi biyeli dalgalı şapkasıyla neşeli bir sarkıt avizedir.",
+        "Pastane, kafe ve çocuk alanlarına renk katar. Boncuk renkleri projeye göre seçilebilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c22.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c22-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c22-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "kumas-beyaz",
+        "krem",
+        "keten"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c24",
+      "name": "Salkım Avize",
+      "slug": "salkim-avize",
+      "category": "avize",
+      "description": [
+        "Salkım, tavandan kavisle açılan pirinç tonlu kolların ucunda opal küreler taşır. Beş ya da sekiz küreli seçilebilir.",
+        "Tavan yüksekliği sınırlı salon, restoran ve otel odalarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c25.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c24.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c24-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Küre Sayısı",
+          "values": [
+            "5",
+            "8"
+          ]
+        }
+      ],
+      "specs": []
+    },
+    {
+      "key": "d-c29",
+      "name": "Damla Avize",
+      "slug": "damla-avize",
+      "category": "avize",
+      "description": [
+        "Damla, tek tavan plakasından farklı boylarda sarkan dört opal küreden oluşur.",
+        "Merdiven boşluğu, giriş holü ve köşe oturma alanları için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c29-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c29.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c29-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c33",
+      "name": "Galata Avize",
+      "slug": "galata-avize",
+      "category": "avize",
+      "description": [
+        "Galata, oval metal halkanın içinde geniş cam disk taşıyan bir sarkıt avizedir.",
+        "Kafe ve restoranlarda masa üstü aydınlatması olarak öne çıkar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c33-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c33.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c33-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-seffaf",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p14",
+      "name": "Menekşe Aplik",
+      "slug": "menekse-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Menekşe, kıvrımlı kolu ve dalgalı kumaş şapkasıyla klasik bir apliktir.",
+        "Yatak başı, koridor ve restoran duvarlarında yumuşak bir ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p14-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p14-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p14-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p17",
+      "name": "Kamış Aplik",
+      "slug": "kamis-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Kamış, uzun ince gövdesi ve pileli şapkasıyla dikey vurgulu bir apliktir.",
+        "Ayna yanları, koridorlar ve yemek salonu duvarları için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p17-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p17-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p17-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p18",
+      "name": "Dalga Aplik",
+      "slug": "dalga-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Dalga, burgulu dalgalı seramik gövdesini kavisli bir metal kolda taşıyan bir apliktir.",
+        "Heykelsi formuyla duvarda tek başına bir dekor olur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p18-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p18-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p18-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "seramik-beyaz",
+        "seramik-krem",
+        "seramik-zeytin"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p22",
+      "name": "Gelincik Aplik",
+      "slug": "gelincik-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Gelincik, yönlendirilebilir konik başlıklı, boyalı metal küçük bir apliktir.",
+        "Masa kenarı, yatak başı ve okuma köşelerinde odaklı ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p22-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p22-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p22-d.jpg"
+        }
+      ],
+      "finishes": [
+        "bordo",
+        "siyah",
+        "beyaz",
+        "gold",
+        "fistik-yesil"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p24",
+      "name": "Mandalina Aplik",
+      "slug": "mandalina-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Mandalina, püsküllü renkli şapkasıyla nostaljik, şarjlı bir apliktir. Kablo çekmeden duvara monte edilir.",
+        "Kafe ve meyhane duvarlarında sıcak, renkli bir köşe kurar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p24-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p24-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "turuncu",
+        "krem",
+        "kirmizi",
+        "mor"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Bağlantı",
+          "Kablosuz, şarjlı"
+        ]
+      ]
+    },
+    {
+      "key": "d-p21",
+      "name": "Boncuk Aplik",
+      "slug": "boncuk-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Boncuk, üst üste dizili seramik boğumlardan oluşan gövdesi ve pileli şapkasıyla dikkat çeken bir apliktir.",
+        "Boğum renkleri projeye göre seçilebilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p21-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p21-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p21-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p26",
+      "name": "Zeytin Aplik",
+      "slug": "zeytin-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Zeytin, sırlı seramik başlığı ve ahşap diskiyle doğal tonlu bir apliktir.",
+        "Restoran ve butik otel duvarlarında aşağı yönlü ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p26-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p26-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p26-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "seramik-zeytin",
+        "seramik-beyaz",
+        "seramik-krem"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p28",
+      "name": "Safran Aplik",
+      "slug": "safran-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Safran, torna işçiliği görünen metal gövdesi ve konik kumaş şapkasıyla zamansız bir apliktir.",
+        "Klasik otel ve restoran dekorasyonuna uyar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p28-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p28-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p28-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "krem",
+        "keten",
+        "kumas-beyaz",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p30",
+      "name": "Fistan Aplik",
+      "slug": "fistan-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Fistan, fisto kenarlı şapkasıyla neşeli ve zarif bir apliktir.",
+        "Sahil restoranları, kafeler ve ev konseptli mekanlar için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p30-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p30-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p30-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "kumas-beyaz",
+        "krem",
+        "keten",
+        "kirmizi"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p32",
+      "name": "Badem Aplik",
+      "slug": "badem-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Badem, yüksek kavisli kolundan sarkan keten şapkasıyla bir okuma apliğidir.",
+        "Yatak başı ve koltuk köşeleri için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p32-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p32-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p32-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "keten",
+        "krem",
+        "kumas-beyaz"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p33",
+      "name": "Mum Aplik",
+      "slug": "mum-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Mum, ince metal çubuk üzerinde opal cam silindir taşıyan sade bir apliktir. Işığı yukarı ve aşağı verir.",
+        "Koridor, banyo ve merdiven duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p33-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p33-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p33-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-p34",
+      "name": "Saray Aplik",
+      "slug": "saray-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Saray, işlemeli oval plakası ve kıvrık koluyla klasik üslupta bir apliktir.",
+        "Tarihi ve klasik konseptli otellerde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/p34-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p34-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/p34-d.jpg"
+        }
+      ],
+      "finishes": [
+        "eskitme",
+        "princ-eskitme",
+        "gold",
+        "krom"
+      ],
+      "shades": [
+        "kumas-beyaz",
+        "krem",
+        "keten"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c15",
+      "name": "Kemer Aplik",
+      "slug": "kemer-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Kemer, yukarı ve aşağı uzanan cam çubuklu iki silindirden oluşan bir apliktir.",
+        "Bar, restoran ve otel koridorlarında art deco bir hava verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c15.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c15-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c15-d.jpg"
+        }
+      ],
+      "finishes": [
+        "eskitme",
+        "gold",
+        "krom",
+        "siyah"
+      ],
+      "shades": [
+        "cam-seffaf",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c16",
+      "name": "Çan Aplik",
+      "slug": "can-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Çan, ahşap kolundan sarkan dilimli cam gövdesiyle bir apliktir.",
+        "Ahşap ağırlıklı mekanlarda sıcak bir görünüm verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c16-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c16.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c16-d.jpg"
+        }
+      ],
+      "finishes": [
+        "ceviz",
+        "siyah",
+        "gold"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c18",
+      "name": "Buz Aplik",
+      "slug": "buz-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Buz, parlak metal plaka üzerinde fitilli cam silindir taşıyan bir apliktir.",
+        "Ayna yanı ve banyo aydınlatması için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c18-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c18-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c18-d.jpg"
+        }
+      ],
+      "finishes": [
+        "krom",
+        "gold",
+        "siyah",
+        "satine-nikel"
+      ],
+      "shades": [
+        "cam-seffaf",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c19",
+      "name": "Nokta Aplik",
+      "slug": "nokta-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Nokta, küçük dikdörtgen plaka ve tek opal küreden oluşan yalın bir apliktir.",
+        "Koridor ve yatak başında sıralı kullanıma uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c19.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c19-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c19-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c20",
+      "name": "Halka Aplik",
+      "slug": "halka-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Halka, ince metal çemberin ortasında aşağı bakan silindir spot taşır.",
+        "Masa kenarı ve tablo yanında odaklı ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c20.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c20-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c20-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c23",
+      "name": "Şerit Aplik",
+      "slug": "serit-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Şerit, katlanmış düz metal lamanın üzerinde opal küreler taşıyan bir apliktir. Tekli ve ikili seçeneği vardır.",
+        "Ayna yanları ve salon duvarları için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c23.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c28.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c23-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Küre Sayısı",
+          "values": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "specs": []
+    },
+    {
+      "key": "d-c26",
+      "name": "Filiz Aplik",
+      "slug": "filiz-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Filiz, ucu kıvrılan boyalı metal plakasına opal küre oturtulmuş küçük bir apliktir.",
+        "Pastel tonlu kafe ve odalarda kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c26.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c26-z.jpg"
+        }
+      ],
+      "finishes": [
+        "fistik-yesil",
+        "beyaz",
+        "siyah",
+        "gold",
+        "bordo"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c27",
+      "name": "İkiz Aplik",
+      "slug": "ikiz-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "İkiz, biri yukarı biri aşağı uzanan iki koldaki opal kürelerle çapraz bir çizgi oluşturan apliktir.",
+        "Geniş duvarlarda dekoratif bir kompozisyon kurar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c27.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c27-z.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c30",
+      "name": "Origami Aplik",
+      "slug": "origami-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Origami, katlanmış metal yüzeylerin arkasından dolaylı ışık veren uzun bir apliktir.",
+        "Lobi ve koridor duvarlarında mimari bir vurgu olur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c30.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c30-d.jpg"
+        }
+      ],
+      "finishes": [
+        "princ-eskitme",
+        "gold",
+        "siyah",
+        "krom"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c31",
+      "name": "Fener Aplik",
+      "slug": "fener-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Fener, uzun kavisli kolu ve konik metal şapkasıyla atölye tarzı bir apliktir.",
+        "Brasserie, kahve dükkanı ve tablo üstü aydınlatmada kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c31-s.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c31.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c32",
+      "name": "Ay Aplik",
+      "slug": "ay-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Ay, oval metal plaka önünde duran opal küresiyle sade bir apliktir. Plaka ışığı yumuşakça geri yansıtır.",
+        "Yatak başı, koridor ve ayna yanı için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c32.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c32-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "princ-eskitme",
+        "siyah",
+        "krom",
+        "satine-nikel",
+        "beyaz"
+      ],
+      "shades": [
+        "cam-opal",
+        "cam-amber",
+        "cam-fume"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": []
+    },
+    {
+      "key": "d-c34",
+      "name": "Pusula Ray Spot",
+      "slug": "pusula-ray-spot",
+      "category": "spot-armaturler",
+      "description": [
+        "Pusula, tek bara bağlı dört yönlendirilebilir silindir spottan oluşur.",
+        "Raf, tezgah ve duvar vurgusu için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/d/c34.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c34-i.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/d/c34-d.jpg"
+        }
+      ],
+      "finishes": [
+        "gold",
+        "siyah",
+        "beyaz",
+        "princ-eskitme"
+      ],
+      "shades": [],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Montaj",
+          "Tavan"
+        ],
+        [
+          "Özelleştirme",
+          "Kasa rengi, ışık rengi ve ölçü talebe göre"
+        ]
+      ]
+    }
+  ]
+}

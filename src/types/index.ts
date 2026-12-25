@@ -155,6 +155,7 @@ export interface Shade {
   name: string;
   slug: SanitySlug;
   hex?: string;
+  material: "kumas" | "cam" | "seramik";
 }
 
 export interface VariantPhoto {

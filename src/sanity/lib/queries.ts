@@ -186,7 +186,7 @@ export const productBySlugQuery = groq`*[_type == "product" && slug.current == $
   "category": category->{ _id, title, slug, kelvinOptions, defaultSpecs[]{ label, value }, "videoUrl": video.asset->url, videoPoster ${imageFields}, videoTitle },
   gallery[] ${imageFields},
   "finishes": finishes[]->${finishFields},
-  "shades": shades[]->{ _id, name, slug, hex },
+  "shades": shades[]->{ _id, name, slug, hex, material },
   "variantPhotos": variantPhotos[]{ "finish": finish->{ _id }, "shade": shade->{ _id }, image ${imageFields} },
   options[]{ name, values },
   specs[]{ label, value },

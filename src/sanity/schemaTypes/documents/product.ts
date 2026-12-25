@@ -72,7 +72,7 @@ export const productType = defineType({
     }),
 
     defineField({ name: "finishes", title: "Gövde Renkleri", type: "array", group: "variants", of: [defineArrayMember({ type: "reference", to: [{ type: "finish" }] })] }),
-    defineField({ name: "shades", title: "Abajur Renkleri", type: "array", group: "variants", of: [defineArrayMember({ type: "reference", to: [{ type: "shade" }] })] }),
+    defineField({ name: "shades", title: "Abajur / Cam Renkleri", type: "array", group: "variants", of: [defineArrayMember({ type: "reference", to: [{ type: "shade" }] })] }),
     defineField({
       name: "variantPhotos",
       title: "Seçenek Fotoğrafları",
@@ -85,7 +85,7 @@ export const productType = defineType({
           name: "variantPhoto",
           fields: [
             defineField({ name: "finish", title: "Gövde Rengi", type: "reference", to: [{ type: "finish" }], options: onlySelected("finishes"), validation: (Rule) => Rule.required() }),
-            defineField({ name: "shade", title: "Abajur Rengi", type: "reference", to: [{ type: "shade" }], options: onlySelected("shades") }),
+            defineField({ name: "shade", title: "Abajur / Cam Rengi", type: "reference", to: [{ type: "shade" }], options: onlySelected("shades") }),
             defineField({
               name: "image",
               title: "Fotoğraf",

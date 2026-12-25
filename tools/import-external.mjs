@@ -1,5 +1,6 @@
-// Imports the non-Light Design products (tools/data/ext/*.json) into Sanity: armatures, outdoor fittings and
-// the price-list-only lamps. Each source file is written by its scraper and holds finished products.
+// Imports the non-Light Design products (tools/data/ext/*.json) into Sanity: armatures, outdoor fittings, the
+// price-list-only lamps and the decorative ones. Each source file is written by its scraper (or build script)
+// and holds finished products.
 // Usage: node --no-warnings --env-file=.env.local tools/import-external.mjs [--dry] [--overwrite] [--prune] [--only <source>]
 //
 // Source file shape (tools/data/ext/<source>.json):
@@ -13,6 +14,7 @@
 //     "description": ["…", "…"],        1–3 plain paragraphs
 //     "images": [{ "file": "tools/data/ext-images/a/<name>.jpg", "url": "…" }],   gallery order, first is the cover
 //     "finishes": ["beyaz", "siyah"],   existing finish slugs only (see FINISHES in import-lightdesign.mjs)
+//     "shades": ["cam-amber"],          optional, existing shade slugs (shade or glass colours)
 //     "kelvin": [3000, 4000],           optional; only 2700, 3000, 4000, 6500
 //     "options": [{ "name": "Ölçü", "values": ["2\"", "3\""] }],   variants merged into one product
 //     "specs": [["Güç", "7–30 W"], …],  label/value rows (the category table is empty for these categories)
@@ -49,10 +51,15 @@ const EXT = new URL("./data/ext/", import.meta.url);
 
 // Two levels only: the catalogue counts a category's own products plus its direct children's.
 const ROOTS = [
+  { slug: "dekoratif-aydinlatma", title: "Dekoratif Aydınlatma", order: 8, kelvin: [2700, 3000, 4000], description: "Avizeler ve duvar aplikleri. Kasa, cam veya abajur rengi ve ışık rengi mekâna göre seçilir." },
   { slug: "armaturler", title: "Armatürler", order: 10, kelvin: [3000, 4000] },
   { slug: "dis-mekan", title: "Dış Mekân", order: 20, kelvin: [3000] },
 ];
+// what a new leaf category puts in every product's spec table
+const CUSTOM = ["Özelleştirme", "Kasa rengi, ışık rengi, cam veya abajur rengi ve ölçü talebe göre"];
 export const CATEGORIES = [
+  { slug: "avize", title: "Avize", parent: "dekoratif-aydinlatma", order: 8.1, kelvin: [2700, 3000, 4000], specs: [["Montaj", "Tavan"], CUSTOM], description: "Restoran, otel, kafe ve salonlar için cam, kumaş ve metal avizeler. Renk ve ölçü mekâna göre özelleştirilir." },
+  { slug: "duvar-aplikleri", title: "Aplik", parent: "dekoratif-aydinlatma", order: 8.2, kelvin: [2700, 3000, 4000], specs: [["Montaj", "Duvar"], CUSTOM], description: "Koridor, yatak başı ve salon duvarları için dekoratif aplikler. Renk ve ışık seçenekleri mekâna göre belirlenir." },
   { slug: "spot-armaturler", title: "Spot Armatürler", parent: "armaturler", order: 11, kelvin: [3000, 4000] },
   { slug: "downlight", title: "Downlight", parent: "armaturler", order: 12, kelvin: [3000, 4000] },
   { slug: "ray-ve-magaza", title: "Ray ve Mağaza Armatürleri", parent: "armaturler", order: 13, kelvin: [3000, 4000] },
@@ -84,6 +91,7 @@ for (const f of files) {
 }
 
 const finishSlugs = new Set(await client.fetch(`*[_type == "finish"].slug.current`));
+const shadeSlugs = new Set(await client.fetch(`*[_type == "shade"].slug.current`));
 const takenSlugs = new Map(
   (await client.fetch(`*[_type == "product" && !(_id match "product-ext-*")]{ "s": slug.current, _id }`)).map((d) => [d.s, d._id])
 );
@@ -102,6 +110,7 @@ for (const p of products) {
   if (!p.images?.length) errors.push(`${at}: no images`);
   if (!p.description?.length) errors.push(`${at}: no description`);
   for (const f of p.finishes ?? []) if (!finishSlugs.has(f)) errors.push(`${at}: unknown finish "${f}"`);
+  for (const s of p.shades ?? []) if (!shadeSlugs.has(s)) errors.push(`${at}: unknown shade "${s}"`);
   for (const k of p.kelvin ?? []) if (!KELVINS.has(k)) errors.push(`${at}: kelvin ${k} not allowed`);
   const text = [p.name, ...(p.description ?? []), ...(p.specs ?? []).flat(), ...(p.options ?? []).flatMap((o) => [o.name, ...o.values])].join("\n");
   const hit = text.match(BRAND) ?? text.match(SHOP_CODE);
@@ -117,6 +126,7 @@ if (errors.length) {
 const ref = (_ref, _key) => ({ _type: "reference", _ref, ...(_key && { _key }) });
 const imageRef = (assetId, _key) => ({ _type: "image", _key, asset: { _type: "reference", _ref: assetId } });
 const imageId = (img) => createHash("sha1").update(img.url || img.file).digest("hex").slice(0, 16);
+const specRows = (rows = []) => rows.map(([label, value], i) => ({ _type: "specRow", _key: `s${i}`, label, value }));
 const blocks = (paragraphs) =>
   paragraphs.map((text, i) => ({ _type: "block", _key: `p${i}`, style: "normal", markDefs: [], children: [{ _type: "span", _key: `p${i}s0`, text, marks: [] }] }));
 
@@ -128,6 +138,7 @@ function categoryDocs() {
     slug: { _type: "slug", current: r.slug },
     order: r.order,
     kelvinOptions: r.kelvin,
+    ...(r.description && { description: r.description }),
   }));
   const leafDocs = CATEGORIES.map((c) => ({
     _id: `productCategory-${c.slug}`,
@@ -137,7 +148,8 @@ function categoryDocs() {
     parent: ref(`productCategory-${c.parent}`),
     order: c.order,
     kelvinOptions: c.kelvin,
-    defaultSpecs: [],
+    defaultSpecs: specRows(c.specs),
+    ...(c.description && { description: c.description }),
   }));
   return [...rootDocs, ...leafDocs];
 }
@@ -152,9 +164,10 @@ function productDoc(p, assetIds) {
     description: blocks(p.description),
     gallery: p.images.map((img) => imageRef(assetIds.get(imageId(img)), imageId(img).slice(0, 8))),
     finishes: (p.finishes ?? []).map((f) => ref(`finish-${f}`, f)),
+    ...(p.shades?.length && { shades: p.shades.map((s) => ref(`shade-${s}`, s)) }),
     ...(p.kelvin?.length && { kelvinOptions: p.kelvin }),
     options: (p.options ?? []).map((o, i) => ({ _type: "productOption", _key: `o${i}`, name: o.name, values: o.values })),
-    specs: (p.specs ?? []).map(([label, value], i) => ({ _type: "specRow", _key: `s${i}`, label, value })),
+    specs: specRows(p.specs),
     chargeOptions: p.chargeOptions ?? false,
     ...(p.priceUsd != null && { priceUsd: p.priceUsd }),
     ...(p.premiumPriceUsd != null && { premiumPriceUsd: p.premiumPriceUsd }),
