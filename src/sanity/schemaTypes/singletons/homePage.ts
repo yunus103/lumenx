@@ -97,8 +97,8 @@ export const homePageType = defineType({
       title: "Kategori Kartları",
       type: "array",
       group: "categories",
-      description: "Kart, seçilen kategorinin ürün sayfasını açar. İlk kart büyük gösterilir. Ürün sayısı ve model adları otomatik gelir. En fazla 3 kart.",
-      validation: (Rule) => Rule.max(3),
+      description: "Kart, seçilen kategorinin ürün sayfasını açar. İlk kart büyük gösterilir; dört kartta son kart da geniştir. Ürün sayısı ve model adları otomatik gelir. En fazla 4 kart.",
+      validation: (Rule) => Rule.max(4),
       of: [
         defineArrayMember({
           type: "object",

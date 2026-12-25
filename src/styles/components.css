@@ -316,6 +316,12 @@
 /* the field allows fewer than three cards: the remaining cards take the free space */
 .hc:nth-child(2):last-child { grid-row: 1 / span 2; }
 .hc:only-child { grid-column: 1 / -1; }
+/* four cards: two rows, the wide card first on the left, then on the right */
+@media (min-width: 761px) {
+  .hc-grid:has(> :nth-child(4)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hc-grid:has(> :nth-child(4)) > .hc { grid-row: auto; grid-column: span 2; }
+  .hc-grid:has(> :nth-child(4)) > .hc:nth-child(3n + 1) { grid-column: span 3; }
+}
 .hc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20, 12, 14, .84), rgba(20, 12, 14, .5) 30%, rgba(20, 12, 14, 0) 64%); }
 .hc img { transition: transform 1.2s var(--ease); }
 .hc-cap { position: absolute; z-index: 1; inset-inline: clamp(16px, 2vw, 28px); bottom: clamp(16px, 2vw, 26px); }
