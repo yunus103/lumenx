@@ -48,7 +48,7 @@ export default async function HomePage() {
         heroPrimaryLink={data?.heroPrimaryLink}
         heroSecondaryLabel={data?.heroSecondaryLabel}
         heroSecondaryLink={data?.heroSecondaryLink}
-        heroCaption={data?.heroCaption}
+        heroSlides={data?.heroSlides}
       />
       {!!data?.categoryCards?.length && <CategoryCards cards={data.categoryCards} countLabel={data.categoryCountLabel} />}
       {!!data?.spotlightProducts?.length && (

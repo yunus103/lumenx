@@ -72,7 +72,8 @@ export const layoutQuery = groq`{
 const inCardCategory = /* groq */ `_type == "product" && defined(slug.current) && (category._ref == ^.category._ref || category->parent._ref == ^.category._ref)`;
 
 export const homePageQuery = groq`*[_type == "homePage"][0] {
-  heroTitle, heroText, heroPrimaryLabel, heroPrimaryLink, heroSecondaryLabel, heroSecondaryLink, heroCaption,
+  heroTitle, heroText, heroPrimaryLabel, heroPrimaryLink, heroSecondaryLabel, heroSecondaryLink,
+  heroSlides[]{ _key, scene, caption, "slug": product->slug.current },
   categoryCountLabel,
   "categoryCards": categoryCards[defined(category->slug.current)]{
     _key, title, "slug": category->slug.current, image ${imageFields},

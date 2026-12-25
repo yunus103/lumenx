@@ -2,6 +2,22 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 
 const productRef = (id: string) => ({ _key: id.slice(-12), _type: "reference", _ref: id });
 
+// The hero's rendered scenes: each has its four frames in public/renders (hero-<value>-*.webp)
+const HERO_SCENES = [
+  { title: "Avena, pencere önü", value: "avena" },
+  { title: "Nehir, lambri ve tablo", value: "nehir" },
+  { title: "Dalia, iki pencere arası", value: "dalia" },
+  { title: "Carina, salon", value: "carina" },
+  { title: "Dubhe, aplikli duvar", value: "dubhe" },
+];
+const heroSlide = (scene: string, caption: string, productId: string) => ({
+  _key: scene,
+  _type: "heroSlide",
+  scene,
+  caption,
+  product: { _type: "reference", _ref: productId },
+});
+
 export const homePageType = defineType({
   name: "homePage",
   title: "Ana Sayfa",
@@ -33,12 +49,39 @@ export const homePageType = defineType({
     defineField({ name: "heroSecondaryLabel", title: "İkinci Buton Metni", type: "string", group: "hero", initialValue: "Işık rengi rehberi" }),
     defineField({ name: "heroSecondaryLink", title: "İkinci Buton Linki", type: "string", group: "hero", initialValue: "#isik" }),
     defineField({
-      name: "heroCaption",
-      title: "Görsel Açıklaması",
-      type: "string",
+      name: "heroSlides",
+      title: "Sahneler",
+      type: "array",
       group: "hero",
-      description: "Hero görselindeki ürünü anlatır; seçilen ışık bilgisi sonuna eklenir.",
-      initialValue: "Avior, gold kasa, krem abajur",
+      description: "Hero'da sırayla dönen görseller. Sırayı sürükleyerek değiştirin; ilk sahne açılışta gösterilir. Tek sahne kalırsa dönmez.",
+      validation: (Rule) => Rule.required().min(1),
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "heroSlide",
+          title: "Sahne",
+          fields: [
+            defineField({
+              name: "scene",
+              title: "Görsel",
+              type: "string",
+              description: "Hazır sahnelerden biri. Yeni sahne eklemek için görselinin hazırlanması gerekir.",
+              options: { list: HERO_SCENES },
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({ name: "caption", title: "Açıklama", type: "string", description: "Görseldeki ürünü anlatır; seçilen ışık bilgisi sonuna eklenir.", validation: (Rule) => Rule.required() }),
+            defineField({ name: "product", title: "Ürün", type: "reference", to: [{ type: "product" }], description: "Açıklama bu ürünün sayfasına gider." }),
+          ],
+          preview: { select: { title: "caption", subtitle: "scene" } },
+        }),
+      ],
+      initialValue: [
+        heroSlide("avena", "Avena, gold kasa, pileli krem abajur", "product-ld-ed5fa472-e60b-4987-a8f2-818ab19f915c"),
+        heroSlide("nehir", "Nehir, ceviz gövde, porselen başlık", "product-ld-487e35be-884a-4fe9-a1d5-931d92404dff"),
+        heroSlide("dalia", "Dalia, çizgili porselen gövde", "product-ld-7cd44a3d-b547-4517-a141-0daf636195f4"),
+        heroSlide("carina", "Carina, mermer desenli başlık", "product-ld-4efff342-d02d-4e01-834b-74c1ec671e23"),
+        heroSlide("dubhe", "Dubhe, gold kasa, mozaik cam küre", "product-ld-aa305435-7fa0-43b5-aad6-ed3c986976c5"),
+      ],
     }),
 
     defineField({

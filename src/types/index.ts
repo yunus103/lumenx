@@ -417,6 +417,13 @@ export interface MaterialFinish extends Finish {
   products: { _id: string; name: string; slug: SanitySlug; category?: string; cover?: SanityImage; variantPhotos?: VariantPhoto[] }[];
 }
 
+export interface HeroSlide {
+  _key: string;
+  scene: string;
+  caption: string;
+  slug?: string;
+}
+
 export interface HomePage {
   heroTitle: string;
   heroText?: string;
@@ -424,7 +431,7 @@ export interface HomePage {
   heroPrimaryLink?: string;
   heroSecondaryLabel?: string;
   heroSecondaryLink?: string;
-  heroCaption?: string;
+  heroSlides?: HeroSlide[];
   categoryCountLabel?: string;
   categoryCards?: CategoryCard[];
   spotlightTitle?: string;
