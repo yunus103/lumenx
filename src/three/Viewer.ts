@@ -183,6 +183,7 @@ export class Viewer {
   // shared geometry, built once per viewer
   cutlery?: { fork: THREE.BufferGeometry; knife: THREE.BufferGeometry };
   ware?: Tableware;
+  private speck?: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 
   private readonly dpr: number;
   private readonly tone: THREE.ToneMapping;
@@ -768,8 +769,13 @@ export class Viewer {
     this.scene.traverse((o) => {
       if ("material" in o) drawn.push(o);
     });
+    const cut = (o: THREE.Object3D) => ([(o as THREE.Mesh).material].flat() as THREE.Material[]).find((m) => m.clippingPlanes?.length)?.clippingPlanes;
+    // the cut ones last: priming for them changes the renderer's clipping state
+    drawn.sort((a, b) => +!!cut(a) - +!!cut(b));
     await this.sliced(drawn, (o) => {
       this.r.setRenderTarget(this.composer.readBuffer);
+      const planes = cut(o);
+      if (planes) this.primeClipping(planes);
       this.r.compile(o, this.cam, this.scene).forEach((m) => pending.add(m));
       this.r.setRenderTarget(null);
     });
@@ -788,6 +794,19 @@ export class Viewer {
     });
     // three.js reads a program's uniforms at its first draw, which made the first frame read all of them at once
     await this.sliced(this.r.info.programs ?? [], (p) => p.getUniforms());
+  }
+
+  // renderer.compile() takes the number of clipping planes from whatever was drawn last, not from the material it
+  // compiles: a lamp cut at the wall was compiled uncut, then again, synchronously, on the first frame. So an unseen
+  // speck cut by the same planes is drawn first.
+  private primeClipping(planes: THREE.Plane[]) {
+    this.speck ||= new THREE.Mesh(new THREE.PlaneGeometry(0, 0), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+    this.speck.frustumCulled = false;
+    this.speck.material.clippingPlanes = planes;
+    const { autoClear } = this.r;
+    this.r.autoClear = false;
+    this.r.render(this.speck, this.cam);
+    this.r.autoClear = autoClear;
   }
 
   // The slow shapes setup() would otherwise build in one go; it finds them ready
