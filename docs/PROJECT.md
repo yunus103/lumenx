@@ -92,7 +92,7 @@ Read this first in every session. It holds the client, the agreed scope, the dec
   - `Viewer.ts` (renderer, composer, loop, camera, `open`/`apply`/`dispose`), `passes.ts`, `textures.ts`, `color.ts`, `geometry.ts`, `env.ts`.
   - `kit/` (`materials.ts` wood/fabric/liner/ring shaders, `build.ts` the turned lamp, `specs/` one file per lamp, loaded when its product opens), `scene/` (`table.ts`, `luminaire.ts`, `lamps.ts` kit + procedural lamps, `room.ts` baked restaurant, `tableware.ts`, `cutlery.ts`, `materials.ts`).
   - `models.ts` maps a `modelKey` to its family (kit, lamp, luminaire); `finishes.ts` maps finish/shade slugs to 3D materials (unknown finishes fall back by type). Both are pure data, usable during SSR.
-  - React: `ProductViewer` (dynamic import, lifecycle, failure falls back to photos) and the configurator's controls (3D/Fotoğraf, Gündüz/Akşam/Gece, power, dimmer). `ViewerWarmup` preloads engine and room on the home page after idle.
+  - React: `ProductViewer` (dynamic import, lifecycle, failure falls back to photos) and the configurator's controls (3D/Fotoğraf, Gündüz/Akşam/Gece, power, dimmer). `warmViewer` preloads engine and room when a product card is hovered with a mouse or focused by keyboard; never on touch or on page load.
   - Assets in `public/3d/` (room bake, textures, Draco decoder).
   - **Adding a model:** a turned lamp = a file in `kit/specs/` + `MODELS[key] = "kit"` + the product's `modelKey` (add it to `tools/link-models.mjs`).
 - `tools/link-models.mjs` sets `modelKey` and shades on Defne (Keten), Avior and Alderamin (Krem, Kırmızı; Light Design lists these as Alderamin body colours, the demo has them as shades), Capella. Rerun it after an import with `--overwrite`.

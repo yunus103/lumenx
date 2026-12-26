@@ -7,7 +7,7 @@ import { BulbIcon } from "@/components/quote/icons";
 import { finishKind, finishWord, photoFor, shortName } from "@/lib/catalog";
 import { swatchBg } from "@/lib/light";
 import { usePrice } from "@/components/product/PriceProvider";
-import { warmViewer } from "@/components/product/ViewerWarmup";
+import { warmViewer } from "@/components/product/warmViewer";
 import type { ProductCardData } from "@/types";
 
 const SIZES = "(max-width: 620px) 100vw, (max-width: 1000px) 50vw, 400px";
@@ -25,15 +25,26 @@ export function ProductCard({ p, sizes = SIZES, priority }: { p: ProductCardData
   const word = finishWord(p.finishes);
   const { image } = photoFor(p.variantPhotos, p.cover, finishId);
   const nextImage = nextFinishId && photoFor(p.variantPhotos, p.cover, nextFinishId).image;
-  // interest in a card also starts the 3D viewer's download (once per visit), ahead of the product page
-  const warm = () => {
+  const wantNightPhoto = () => {
     if (p.night) setWantNight(true);
-    warmViewer();
   };
   const price = usePrice(p.priceUsd, p.premiumPriceUsd);
 
   return (
-    <div className={`card${lit ? " lit" : ""}`} onPointerEnter={warm} onFocus={warm} onTouchStart={warm}>
+    // Mouse or keyboard interest also starts the 3D viewer's download, ahead of the product page. Touch doesn't: a
+    // finger lands on a card with every scroll.
+    <div
+      className={`card${lit ? " lit" : ""}`}
+      onPointerEnter={(e) => {
+        wantNightPhoto();
+        if (e.pointerType === "mouse") warmViewer();
+      }}
+      onFocus={(e) => {
+        wantNightPhoto();
+        if (e.target.matches(":focus-visible")) warmViewer();
+      }}
+      onTouchStart={wantNightPhoto}
+    >
       <div className="card-media" data-loading={image && !loaded ? "" : undefined}>
         <Link className="card-cover" href={href} prefetch={false} tabIndex={-1} aria-hidden="true" />
         {image && <SanityImage image={image} alt={p.name} fill sizes={sizes} objectFit="cover" className="card-ph" priority={priority} onLoad={() => setLoaded(true)} />}

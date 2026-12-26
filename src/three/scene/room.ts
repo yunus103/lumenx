@@ -60,6 +60,8 @@ export interface RoomData {
   lm: Partial<Record<Mode, THREE.Texture>>;
   view: Partial<Record<Mode, THREE.Texture>>;
   perMode: (m: Mode) => Promise<void>;
+  // downloads the other modes' maps, so a switch finds them loaded; the viewer calls it once its first view is up
+  loadModes: () => void;
   lampLight: { down: THREE.Color; up: THREE.Color };
 }
 
@@ -123,7 +125,7 @@ export function loadRoom(mode: Mode): Promise<RoomData> {
     const lm: RoomData["lm"] = {};
     const view: RoomData["view"] = {};
     const pending: Partial<Record<Mode, Promise<void>>> = {};
-    // per-mode maps: the current mode's first, the others right after (a switch then finds them loaded)
+    // per-mode maps: the current mode's first, the others once a first view is up (loadModes)
     // the atlas's islands sit a few texels apart: smaller mips would blend neighbours (light is smooth anyway)
     const atlasTex = (name: string, res = ROOM_RES) =>
       roomTex(name, true, res).then((l) => {
@@ -186,13 +188,6 @@ export function loadRoom(mode: Mode): Promise<RoomData> {
         }
       }
     });
-    // the other modes' maps once the first view is up, so they don't compete with what it still has to fetch
-    setTimeout(() => {
-      for (const m of MODES)
-        perMode(m).catch(() => {
-          delete pending[m];
-        });
-    }, 3000);
     return (roomData = {
       group: gltf.scene,
       meta,
@@ -201,6 +196,12 @@ export function loadRoom(mode: Mode): Promise<RoomData> {
       lm,
       view,
       perMode,
+      loadModes: () => {
+        for (const m of MODES)
+          perMode(m).catch(() => {
+            delete pending[m];
+          });
+      },
       lampLight: { down: lampUniforms.lampDownLight.value, up: lampUniforms.lampUpLight.value },
     });
   })().catch((err) => {

@@ -14,13 +14,15 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { kLinear, luminance } from "./color";
 import { coarse } from "./env";
 import { kitSpec, loadKitSpec, usesLinenMap, type KitSpec } from "./kit/specs";
-import type { KitLamp } from "./kit/build";
+import { sharedPlate, type KitLamp } from "./kit/build";
 import { mosaicsReady } from "./kit/mosaic";
+import { mosaicBoxParts } from "./kit/mosaic-box";
 import type { Mode } from "./models";
 import { CLAMP, FINISH, FocusedRoomPass, KNEE, StillFrame } from "./passes";
 import { KIT_OUTPUT, kitLamp } from "./scene/lamps";
 import { buildLuminaireScene } from "./scene/luminaire";
 import type { CallButton } from "./scene/call";
+import { forkGeometry, knifeGeometry } from "./scene/cutlery";
 import { ROOM_FX, ROOM_LAMP_MIX, loadRoom, preloadRoom, roomData, clearCorner, type RoomData } from "./scene/room";
 import { buildTableScene } from "./scene/table";
 import { tableware, type Tableware } from "./scene/tableware";
@@ -97,6 +99,19 @@ const finishWarmth = (hex: string) => {
 };
 // Frames averaged once the view is still, one per animation frame
 const STILL_SAMPLES = coarse ? 8 : 16;
+// open() hands the thread back at least this often (ms), so the page keeps scrolling and answering taps meanwhile
+const SLICE = 8;
+
+// The next task: input and painting go first. A message rather than a timer, which background tabs slow to one a second.
+const nextTask = () =>
+  new Promise<void>((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      resolve();
+    };
+    port2.postMessage(0);
+  });
 // Below this speed (pixels per second) the camera's glide is over to the eye, and only delays the sharp picture
 const GLIDE_END = 40;
 const halton = (i: number, base: number) => {
@@ -172,7 +187,7 @@ export class Viewer {
   private readonly dpr: number;
   private readonly tone: THREE.ToneMapping;
   private readonly pm: THREE.PMREMGenerator;
-  private readonly roomEnv: THREE.Texture;
+  private roomEnv: THREE.Texture | null = null;
   private readonly cubeRT: THREE.WebGLCubeRenderTarget;
   private readonly cubeCam: THREE.CubeCamera;
   private readonly shadeProbe = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
@@ -206,6 +221,8 @@ export class Viewer {
   private alive = true;
   private vis = true;
   private slow = 0;
+  // the resolution a drag starts at: the full one until a drag proves too slow for it (adapt)
+  private dragPr = Infinity;
   private raf = 0;
   private buildId = 0;
   private shadowsStale = true;
@@ -234,10 +251,6 @@ export class Viewer {
     });
 
     this.pm = new THREE.PMREMGenerator(r);
-    const room = new RoomEnvironment();
-    this.roomEnv = this.pm.fromScene(room, 0.04).texture;
-    room.dispose();
-    this.scene.environment = this.roomEnv;
     // Probe: the lit scene is captured into a cube map and used as the environment, so metal reflects the
     // glowing shade and the warm table, and walls/ceiling receive one bounce of the lamp's light.
     this.cubeRT = new THREE.WebGLCubeRenderTarget(coarse ? 64 : 128, { type: THREE.HalfFloatType });
@@ -343,6 +356,10 @@ export class Viewer {
       }
       const moved = this.camMoved;
       this.camMoved = false;
+      if (moved && !prevMoved && this.dragPr < this.r.getPixelRatio()) {
+        this.r.setPixelRatio(this.dragPr);
+        this.resize();
+      }
       if (moved || this.dirty) {
         this.dirty = false;
         this.stillCount = 0;
@@ -413,13 +430,16 @@ export class Viewer {
   }
 
   // Weak GPUs: after half a second of dragging below ~35 fps, render fewer pixels. It never steps back up during
-  // a drag, so the resolution can't oscillate; the loop restores it once the camera stops.
+  // a drag, so the resolution can't oscillate; the loop restores it once the camera stops. The visitor's next drag
+  // starts at what this one settled on instead of stuttering down to it again, but never below 1.
   private adapt(dt: number) {
     this.slow = dt > 0.028 ? this.slow + dt : 0;
     const pr = this.r.getPixelRatio();
     if (this.slow < 0.5 || pr <= 0.75) return;
     this.slow = 0;
-    this.r.setPixelRatio(Math.max(0.75, pr - 0.25));
+    const next = Math.max(0.75, pr - 0.25);
+    if (this.dragging) this.dragPr = Math.max(1, next);
+    this.r.setPixelRatio(next);
     this.resize();
   }
 
@@ -476,7 +496,7 @@ export class Viewer {
     for (const p of this.composer.passes) p.dispose?.();
     this.composer.dispose();
     this.still.dispose();
-    this.roomEnv.dispose();
+    this.roomEnv?.dispose();
     this.cubeRT.dispose();
     this.pm.dispose();
     this.shadeProbe.dispose();
@@ -549,18 +569,36 @@ export class Viewer {
   /* ----- build ----- */
 
   build(model: ViewerModel, s: ViewerState, variant: Variant = "detail") {
+    this.lightRoom();
     this.setup(model, s, variant);
     this.apply(s);
     this.ready = true;
   }
 
+  // The soft studio surroundings every scene starts from (the probe's captures are lit by it)
+  private lightRoom() {
+    if (this.roomEnv) return;
+    const room = new RoomEnvironment();
+    this.roomEnv = this.pm.fromScene(room, 0.04).texture;
+    room.dispose();
+    this.scene.environment = this.roomEnv;
+  }
+
   // Product page entry. Shaders compile in parallel (KHR_parallel_shader_compile) instead of freezing the
-  // page on the first frames, and the first frame is drawn before the caller reveals the canvas.
+  // page on the first frames, and the first frame is drawn before the caller reveals the canvas. The steps run as
+  // separate tasks: in one, a phone froze for a second or more.
   async open(model: ViewerModel, s: ViewerState) {
     // kit table lamps open in the baked room in one step: the room is part of the first compile and frame
     if (model.family === "kit") await Promise.all([preloadRoom(s.mode), loadKitSpec(model.key)]);
+    await nextTask();
+    if (!this.alive) return;
+    this.lightRoom();
+    if (model.family === "kit") await this.prepare(kitSpec(model.key, s.finish));
+    await nextTask();
     if (!this.alive) return;
     this.setup(model, s, "detail");
+    await nextTask();
+    if (!this.alive) return;
     // the reflecting materials get the probe's (not yet captured) map now, so this first round compiles their
     // final variants too, not a second round after the capture
     if (model.family !== "luminaire") {
@@ -570,9 +608,13 @@ export class Viewer {
       });
     }
     await this.compile(); // variants the probe capture renders with
+    await this.upload();
     if (!this.alive) return;
     this.apply(s);
+    await nextTask();
+    if (!this.alive) return;
     await this.compile(); // anything the capture changed
+    await nextTask();
     if (!this.alive) return;
     // the first view settles onto the product, in the room only
     if (this.room_ && this.ctl && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -584,6 +626,7 @@ export class Viewer {
     this.composer.render();
     this.dirty = false;
     this.ready = true;
+    this.room_?.loadModes();
     if (this.placeholder.length) this.withRoom(s.mode).catch((err) => console.warn("room", err));
     // a mosaic shell's maps are built off the main thread: draw again when they arrive
     mosaicsReady().then(() => {
@@ -604,6 +647,7 @@ export class Viewer {
     if (!this.alive || id !== this.buildId) return;
     this.ready = true;
     if (this.lastState) this.apply(this.lastState);
+    R.loadModes();
   }
 
   // Every background table gets a copy of the lamp, following the main lamp's switch, level and colour temperature.
@@ -718,13 +762,20 @@ export class Viewer {
   // Programs depend on the target they draw into: the scene is only ever drawn into linear render targets
   // (composer, probe), never straight to the canvas, so compile for one. Compiled for the canvas (sRGB output),
   // every material would be compiled a second time, synchronously, on the first frame.
-  private compile() {
-    this.r.setRenderTarget(this.composer.readBuffer);
-    const pending = this.r.compile(this.scene, this.cam);
-    this.r.setRenderTarget(null);
+  private async compile() {
+    const pending = new Set<THREE.Material>();
+    const drawn: THREE.Object3D[] = [];
+    this.scene.traverse((o) => {
+      if ("material" in o) drawn.push(o);
+    });
+    await this.sliced(drawn, (o) => {
+      this.r.setRenderTarget(this.composer.readBuffer);
+      this.r.compile(o, this.cam, this.scene).forEach((m) => pending.add(m));
+      this.r.setRenderTarget(null);
+    });
     // renderer.compileAsync's own polling throws once a material it waits for is disposed (leaving the page or
     // rebuilding mid-compile), so it is done here: a disposed material has no program left to wait for.
-    return new Promise<void>((resolve) => {
+    await new Promise<void>((resolve) => {
       const check = () => {
         pending.forEach((m) => {
           const { currentProgram: program } = this.r.properties.get(m) as { currentProgram?: { isReady(): boolean } };
@@ -735,6 +786,46 @@ export class Viewer {
       };
       check();
     });
+    // three.js reads a program's uniforms at its first draw, which made the first frame read all of them at once
+    await this.sliced(this.r.info.programs ?? [], (p) => p.getUniforms());
+  }
+
+  // The slow shapes setup() would otherwise build in one go; it finds them ready
+  private async prepare(spec: KitSpec) {
+    await nextTask();
+    this.cutlery ||= { fork: forkGeometry(), knife: knifeGeometry() };
+    await nextTask();
+    this.ware ||= tableware();
+    await nextTask();
+    if (spec.plate) sharedPlate(spec.plate);
+    if (spec.mosaicBox) mosaicBoxParts(spec.mosaicBox, true);
+  }
+
+  // Every image the scene draws, decoded and sent to the GPU ahead of the first frame, which would do them all at once
+  private async upload() {
+    const maps = new Set<THREE.Texture>();
+    this.scene.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      for (const m of [o.material].flat() as THREE.Material[]) {
+        // uniforms too: maps a patched shader adds are no property of the material
+        const { uniforms = {} } = this.r.properties.get(m) as { uniforms?: Record<string, THREE.IUniform> };
+        for (const t of [...Object.values(m), ...Object.values(uniforms).map((u) => u.value)])
+          if (t instanceof THREE.Texture && !t.isRenderTargetTexture && t.image) maps.add(t);
+      }
+    });
+    await this.sliced(maps, (t) => this.r.initTexture(t));
+  }
+
+  // Runs the work item by item, giving the page a turn whenever SLICE has passed
+  private async sliced<T>(items: Iterable<T>, work: (item: T) => void) {
+    let start = performance.now();
+    for (const item of [...items]) {
+      if (!this.alive) return;
+      work(item);
+      if (performance.now() - start < SLICE) continue;
+      await nextTask();
+      start = performance.now();
+    }
   }
 
   private setup(model: ViewerModel, s: ViewerState, variant: Variant, keepCam = this.moved && this.model?.key === model.key) {

@@ -11,7 +11,6 @@ import { KelvinGuide } from "@/components/home/KelvinGuide";
 import { ReferencesBand } from "@/components/home/ReferencesBand";
 import { HomeBlog } from "@/components/home/HomeBlog";
 import { CtaBand } from "@/components/home/CtaBand";
-import { ViewerWarmup } from "@/components/product/ViewerWarmup";
 import { BlogPost, HomePage as HomePageType, MaterialFinish, ProductCardData, ProductTab, Reference } from "@/types";
 
 const getHome = () =>
@@ -74,7 +73,6 @@ export default async function HomePage() {
         ctaWhatsappLabel={data?.ctaWhatsappLabel}
         whatsappNumber={settings?.contactInfo?.whatsappNumber}
       />
-      <ViewerWarmup />
     </div>
   );
 }

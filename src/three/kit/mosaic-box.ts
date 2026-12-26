@@ -46,7 +46,18 @@ interface Tile {
   button: number;
 }
 
+// The background tables' copies share one build: they are identical, take the same finish, and each box is hundreds of
+// rounded tiles (eleven builds froze a phone for most of a second).
+const farParts = new WeakMap<MosaicBox, MosaicBoxParts>();
+
 export function mosaicBoxParts(B: MosaicBox, far: boolean): MosaicBoxParts {
+  if (!far) return buildParts(B, false);
+  let parts = farParts.get(B);
+  if (!parts) farParts.set(B, (parts = buildParts(B, true)));
+  return parts;
+}
+
+function buildParts(B: MosaicBox, far: boolean): MosaicBoxParts {
   const [px, py] = typeof B.pitch === "number" ? [B.pitch, B.pitch] : B.pitch;
   const [cf, cs] = B.cols;
   const t = B.thickness;
@@ -69,6 +80,8 @@ export function mosaicBoxParts(B: MosaicBox, far: boolean): MosaicBoxParts {
   ];
 
   const geos: THREE.BufferGeometry[] = [];
+  // the tiles come in a few sizes: each is rounded once and copied
+  const blanks = new Map<string, THREE.BufferGeometry>();
   const tiles: Tile[] = [];
   let count = 0;
   faces.forEach((f, fi) => {
@@ -83,7 +96,10 @@ export function mosaicBoxParts(B: MosaicBox, far: boolean): MosaicBoxParts {
         const [b0, b1] = [top && j === 0 ? ext : 0, j === f.nb - 1 ? ext : 0];
         const sa = px - B.joint + a0 + a1;
         const sb = f.pb - B.joint + b0 + b1;
-        const g = new RoundedBoxGeometry(sa, sb, t, seg, Math.min(B.round, sa / 2, sb / 2, t / 2));
+        const size = `${sa}x${sb}`;
+        let blank = blanks.get(size);
+        if (!blank) blanks.set(size, (blank = new RoundedBoxGeometry(sa, sb, t, seg, Math.min(B.round, sa / 2, sb / 2, t / 2))));
+        const g = new THREE.BufferGeometry().copy(blank);
         // where each vertex lies on its tile: across and up (-1 to 1), how far out (0 the back, 1 the face), the seed
         const pos = g.attributes.position;
         const tile = new Float32Array(pos.count * 4);

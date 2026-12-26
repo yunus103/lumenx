@@ -798,6 +798,15 @@ function plateGeometry(p: Plate) {
   return toCreasedNormals(geo, Math.PI / 5);
 }
 
+// The lamp and its copies on the background tables carry the same plate, so they share one: smoothing its edges is slow
+// (Dubhe's finial, cut twelve times over, froze a phone for seconds)
+const plates = new WeakMap<Plate, THREE.BufferGeometry>();
+export function sharedPlate(p: Plate) {
+  let geo = plates.get(p);
+  if (!geo) plates.set(p, (geo = plateGeometry(p)));
+  return geo;
+}
+
 // A tapered or rounded rubber foot (KitSpec body.foot): the wall runs from rBottom at the floor up to r, its bottom
 // edge rounded with a fillet tangent to the floor and the wall.
 function footGeometry({ r, h, rBottom = r * 0.97, round = 0 }: BodySpec["foot"]) {
@@ -1226,7 +1235,7 @@ export function buildLamp(spec: KitSpec, far = false): KitLamp {
   };
   for (const run of runs.filter(inRibs)) bodyPart(ribbedRun(run, ribs));
   if (!far && b.beads) bodyPart(beadsGeometry(b.beads, prof));
-  if (spec.plate) bodyPart(plateGeometry(spec.plate), spec.plate.finish ? fixedMat(spec.plate.finish) : surface);
+  if (spec.plate) bodyPart(sharedPlate(spec.plate), spec.plate.finish ? fixedMat(spec.plate.finish) : surface);
   if (!far && b.foot.balls) {
     // metal ball feet instead of the rubber foot: `n` balls on the floor, the first at the back, their centres
     // `inset` cm in from the base's edge just above the foot's height
