@@ -1,0 +1,6000 @@
+{
+  "source": "n",
+  "products": [
+    {
+      "key": "n-perge-bollard",
+      "name": "Perge Bollard",
+      "slug": "perge-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Perge, üç ince sütunun arasından ışık veren oval gövdeli bir bollarddır. Işık başlığın altından aşağıya düşer, kaynağı doğrudan görünmez.",
+        "Bahçe, yürüyüş yolu ve site içi geçişlerde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/perge-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/perge-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/perge-bollard-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "9 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "820 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 12,5 cm, boy 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-perge-set-ustu-armaturu",
+      "name": "Perge Set Üstü Armatürü",
+      "slug": "perge-set-ustu-armaturu",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Perge Set Üstü, Perge bollardın 20 cm boyundaki kısa halidir. Üç sütunlu açık gövdesi ışığı çevresine yayar.",
+        "Bahçe duvarı, set ve merdiven babası üzerinde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/perge-set-ustu-armaturu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "9 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "820 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "12,5 × 10 × 20 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Set veya duvar üstü"
+        ]
+      ]
+    },
+    {
+      "key": "n-perge-dis-mekan-aplik",
+      "name": "Perge Dış Mekân Aplik",
+      "slug": "perge-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Perge Aplik, Perge serisinin üç sütunlu açık gövdesini duvara taşır. Işık başlığın altından iner ve duvarı yumuşakça yıkar.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/perge-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "9 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "820 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "12,5 × 10 × 20 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-assos-bollard",
+      "name": "Assos Bollard",
+      "slug": "assos-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Assos, yukarı doğru genişleyen opal başlığı ve eğik kesilmiş kapağıyla çiçek formunda bir bollarddır. Işık başlığın çevresinden her yöne yayılır.",
+        "Otel bahçeleri, teraslar ve yürüme yolları boyunca aralıklı dizilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/assos-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/assos-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/assos-bollard-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/assos-bollard-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "E27 duylu, LED ampul kullanılır"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Çap 17,5 cm, boy 30, 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-assos-dis-mekan-aplik",
+      "name": "Assos Dış Mekân Aplik",
+      "slug": "assos-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Assos Aplik, eğik kapaklı ve yukarı genişleyen opal başlığıyla Assos bollardın duvar tipidir.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/assos-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "E27 duylu, LED ampul kullanılır"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Çap 17,5 cm, boy 20 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-efes-bollard",
+      "name": "Efes Bollard",
+      "slug": "efes-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Efes, iki yanı açık kare gövdeli bir bollarddır. Işık üst başlıktan aşağıya, gövdenin içindeki basamaklı yansıtıcıya düşer.",
+        "Peyzaj alanlarında, yol kenarlarında ve girişlerde yönlendirici ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/efes-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/efes-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/efes-bollard-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "9 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "820 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 15 cm, boy 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-efes-set-ustu-armaturu",
+      "name": "Efes Set Üstü Armatürü",
+      "slug": "efes-set-ustu-armaturu",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Efes Set Üstü, Efes bollardın kare gövdesini duvar ve set üzeri için kısaltır. Işık açık yanlardan iki tarafa yayılır.",
+        "Bahçe duvarı, set ve merdiven babası üzerinde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/efes-set-ustu-armaturu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "6 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "520 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "15 × 10 × 20 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Set veya duvar üstü"
+        ]
+      ]
+    },
+    {
+      "key": "n-truva-bollard",
+      "name": "Truva Bollard",
+      "slug": "truva-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Truva, kare gövdenin üzerinde opal bir ışık küpü taşıyan sade bir bollarddır. Işık dört yöne eşit dağılır.",
+        "Bahçe, yürüyüş yolu ve site içi geçişlerde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/truva-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/truva-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/truva-bollard-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/truva-bollard-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "E27 duylu, LED ampul kullanılır"
+        ],
+        [
+          "En yüksek ampul gücü",
+          "23 W"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 12 cm, boy 30, 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-truva-dis-mekan-aplik",
+      "name": "Truva Dış Mekân Aplik",
+      "slug": "truva-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Truva Aplik, koyu gri gövdesi ve opal küp başlığıyla Truva bollardın duvar tipidir.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/truva-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "E27 duylu, LED ampul kullanılır"
+        ],
+        [
+          "En yüksek ampul gücü",
+          "23 W"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 12 cm, boy 25 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-kekova-bollard",
+      "name": "Kekova Bollard",
+      "slug": "kekova-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Kekova, yuvarlatılmış ince gövdesi ve uzun opal başlığıyla zarif bir bollarddır. Işık başlığın iki geniş yüzünden yayılır.",
+        "Otel bahçeleri, teraslar ve yürüme yolları boyunca aralıklı dizilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kekova-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/kekova-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/kekova-bollard-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/kekova-bollard-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "520 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 7 cm, boy 30, 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Taban plakalı, zemine sabitlenir"
+        ]
+      ]
+    },
+    {
+      "key": "n-kekova-dis-mekan-aplik",
+      "name": "Kekova Dış Mekân Aplik",
+      "slug": "kekova-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Kekova Aplik, uzun opal başlığını duvardan öne taşıyan ince gövdeli bir apliktir.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kekova-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "520 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Derinlik 10,6 cm, boy 25 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-goreme-bollard",
+      "name": "Göreme Bollard",
+      "slug": "goreme-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Göreme, ince sütunların arasını boş bırakan hafif görünümlü bir bollarddır. Işık üstten iner, gövdenin içindeki yansıtıcıdan çevreye dağılır.",
+        "Peyzaj alanlarında, yol kenarlarında ve girişlerde yönlendirici ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/goreme-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/goreme-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/goreme-bollard-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/goreme-bollard-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "520 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 7 cm, boy 30, 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Taban plakalı, zemine sabitlenir"
+        ]
+      ]
+    },
+    {
+      "key": "n-goreme-dis-mekan-aplik",
+      "name": "Göreme Dış Mekân Aplik",
+      "slug": "goreme-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Göreme Aplik, açık sütunlu başlığıyla Göreme bollardın duvar tipidir. Işık başlığın içinden aşağıya ve yanlara dağılır.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/goreme-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "520 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "7 × 10,6 × 22 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-halfeti-bollard",
+      "name": "Halfeti Bollard",
+      "slug": "halfeti-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Halfeti, köşeleri yuvarlatılmış bir çerçeveden oluşan bollarddır. Işık çerçevenin üstünden tabana iner, ortası tamamen boştur.",
+        "Bahçe, yürüyüş yolu ve site içi geçişlerde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/halfeti-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/halfeti-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/halfeti-bollard-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/halfeti-bollard-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1300 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 12 × 15 cm, boy 30, 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-ihlara-bollard",
+      "name": "Ihlara Bollard",
+      "slug": "ihlara-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Ihlara, köşeleri pahlı dört sütunu ve basamaklı tabanıyla fener formunda bir bollarddır. Işık üst kapaktan aşağıya düşer.",
+        "Otel bahçeleri, teraslar ve yürüme yolları boyunca aralıklı dizilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/ihlara-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/ihlara-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/ihlara-bollard-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/ihlara-bollard-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 15 cm, boy 30, 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-ihlara-set-ustu-armaturu",
+      "name": "Ihlara Set Üstü Armatürü",
+      "slug": "ihlara-set-ustu-armaturu",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Ihlara Set Üstü, opal silindiri köşeleri pahlı bir çerçeve içine alan fener biçimli bir armatürdür. Üst kapağı güneş panelli tipi de vardır.",
+        "Bahçe duvarı, giriş babası ve teras setlerinin üzerinde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/ihlara-set-ustu-armaturu-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/ihlara-set-ustu-armaturu-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "15 × 15 × 16 cm",
+            "25 × 25 × 26,5 cm"
+          ]
+        },
+        {
+          "name": "Tip",
+          "values": [
+            "LED",
+            "E27 duylu",
+            "Güneş enerjili"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "13 W (15 cm), 20 W (25 cm)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED veya E27 duy"
+        ],
+        [
+          "Işık akısı",
+          "1300 lm (15 cm), 2000 lm (25 cm)"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "15 × 15 × 16 cm veya 25 × 25 × 26,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Set veya duvar üstü"
+        ]
+      ]
+    },
+    {
+      "key": "n-toros-bollard",
+      "name": "Toros Bollard",
+      "slug": "toros-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Toros, ışığını başlığındaki küçük pencereden yana doğru veren düz gövdeli bir bollarddır. Kaynak gizli kaldığı için göz almaz.",
+        "Peyzaj alanlarında, yol kenarlarında ve girişlerde yönlendirici ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/toros-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/toros-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/toros-bollard-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "11 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1000 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "Taban 16,6 × 16,6 cm, boy 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Taban plakalı, zemine sabitlenir"
+        ]
+      ]
+    },
+    {
+      "key": "n-bolkar-bollard",
+      "name": "Bolkar Bollard",
+      "slug": "bolkar-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Bolkar, düz gövdesinin ucunda yola uzanan yatay bir başlık taşır. Geniş opal yüzeyi ışığı doğrudan zemine verir.",
+        "Bahçe, yürüyüş yolu ve site içi geçişlerde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/bolkar-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/bolkar-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/bolkar-bollard-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/bolkar-bollard-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "Başlık 23 × 15,9 cm, boy 30, 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Taban plakalı, zemine sabitlenir"
+        ]
+      ]
+    },
+    {
+      "key": "n-alanya-bollard",
+      "name": "Alanya Bollard",
+      "slug": "alanya-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Alanya, tek parça gibi yukarı çıkıp yola doğru kıvrılan ince bir bollarddır. Işık kıvrımın altındaki opal yüzeyden zemine düşer.",
+        "Otel bahçeleri, teraslar ve yürüme yolları boyunca aralıklı dizilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/alanya-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/alanya-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/alanya-bollard-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "Kısa",
+            "Uzun"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Gövde",
+          "Koyu gri metal, opal difüzör"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Taban plakalı, zemine sabitlenir"
+        ]
+      ]
+    },
+    {
+      "key": "n-bergama-bollard",
+      "name": "Bergama Bollard",
+      "slug": "bergama-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Bergama, iki alüminyum profil arasına yerleşen geniş bir opal panelden oluşur. Panel iki yüzünden de ışık verir.",
+        "Peyzaj alanlarında, yol kenarlarında ve girişlerde yönlendirici ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/bergama-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/bergama-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/bergama-bollard-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/bergama-bollard-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "20 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "2000 lm"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 17,5 × 8 cm, boy 30, 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-bergama-dis-mekan-aplik",
+      "name": "Bergama Dış Mekân Aplik",
+      "slug": "bergama-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Bergama Aplik, iki profil arasındaki geniş opal paneliyle giriş ve cephelerde güçlü, düzgün dağılan bir ışık verir.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/bergama-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "20 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "2000 lm"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "16,7 × 8,8 × 25 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-side-bollard",
+      "name": "Side Bollard",
+      "slug": "side-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Side, kare gövdesinin tepesinde dört yana bakan yuvarlatılmış opal pencereler taşıyan klasik bir bollarddır.",
+        "Bahçe, yürüyüş yolu ve site içi geçişlerde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/side-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/side-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/side-bollard-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "50 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "E27 duylu, LED ampul kullanılır"
+        ],
+        [
+          "En yüksek ampul gücü",
+          "23 W"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Gövde 9 cm, boy 50 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-erdemli-prizli-bollard",
+      "name": "Erdemli Prizli Bollard",
+      "slug": "erdemli-prizli-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Erdemli, gövdesinde kapaklı dış mekân prizi bulunan bir bollarddır. Şeffaf başlığının içindeki dekoratif ampul de görünür.",
+        "Bahçe, teras ve kamp alanlarında hem ışık hem de elektrik noktası sağlar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/erdemli-prizli-bollard-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "E27 duylu, LED ampul kullanılır"
+        ],
+        [
+          "Priz",
+          "Kapaklı, gövde üzerinde"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "15 × 15 × 60 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Taban plakalı, zemine sabitlenir"
+        ]
+      ]
+    },
+    {
+      "key": "n-knidos-bollard",
+      "name": "Knidos Bollard",
+      "slug": "knidos-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Knidos, iki düz levhanın arasına alınmış opal bir ışık sütunundan oluşan modern bir bollarddır.",
+        "Otel bahçeleri, teraslar ve yürüme yolları boyunca aralıklı dizilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/knidos-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/knidos-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/knidos-bollard-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "12,5 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Gövde",
+          "Alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Boy 30 veya 50 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-harran-bollard",
+      "name": "Harran Bollard",
+      "slug": "harran-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Harran, koyu gri çerçevesinin içinde kızıl dokulu bir yüzey taşır. Işık dokunun üzerinden süzülüp basamaklı tabana iner.",
+        "Peyzaj alanlarında, yol kenarlarında ve girişlerde yönlendirici ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/harran-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/harran-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/harran-bollard-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "60 cm",
+            "80 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Gövde",
+          "Alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Boy 60 veya 80 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-kapadokya-bollard",
+      "name": "Kapadokya Bollard",
+      "slug": "kapadokya-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Kapadokya, ahşap görünümlü yüzüne açılmış oval opal penceresiyle sıcak bir bollarddır.",
+        "Bahçe, yürüyüş yolu ve site içi geçişlerde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kapadokya-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/kapadokya-bollard-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/kapadokya-bollard-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "30 cm",
+            "50 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "12,5 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, ahşap görünümlü panel"
+        ],
+        [
+          "Ölçüler",
+          "Boy 30 veya 50 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-pamukkale-bollard",
+      "name": "Pamukkale Bollard",
+      "slug": "pamukkale-bollard",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Pamukkale, başlığı elle çekilerek uzatılan teleskopik bir bollarddır. Boyu 42 ile 60 cm arasında ayarlanır, ışık başlığın altından halka halinde yayılır.",
+        "Otel bahçeleri, teraslar ve yürüme yolları boyunca aralıklı dizilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/pamukkale-bollard-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/pamukkale-bollard-2.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "10 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Gövde",
+          "Alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Boy 42,4–60 cm, ayarlanabilir"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-cunda-fener",
+      "name": "Cunda Fener",
+      "slug": "cunda-fener",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Cunda, ahşap görünümlü tutma kolu ve şeffaf gövdesiyle eski gemi fenerlerini hatırlatan bir masa üstü ve bahçe feneridir. Konik yansıtıcılı LED tipi ve dekoratif ampullü tipi vardır.",
+        "Teras masalarında, bahçe köşelerinde ve oturma alanlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/cunda-fener-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/cunda-fener-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Tip",
+          "values": [
+            "Dekoratif ampullü",
+            "LED yansıtıcılı"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "20 W (LED tip)"
+        ],
+        [
+          "Işık kaynağı",
+          "LED veya dekoratif ampul"
+        ],
+        [
+          "Işık akısı",
+          "1800 lm (LED tip)"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm, polikarbon gövde"
+        ],
+        [
+          "Ölçüler",
+          "Boy 30 cm (LED tip)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Masa veya zemin üstü"
+        ]
+      ]
+    },
+    {
+      "key": "n-bozcaada-fener",
+      "name": "Bozcaada Fener",
+      "slug": "bozcaada-fener",
+      "category": "bollard-ve-set-ustu",
+      "description": [
+        "Bozcaada, opal ışık gövdesini ince tellerden bir kafesle saran dekoratif bir bahçe feneridir.",
+        "Teras, bahçe ve havuz kenarında dekoratif ışık olarak kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/bozcaada-fener-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "E27 duylu, LED ampul kullanılır"
+        ],
+        [
+          "En yüksek ampul gücü",
+          "23 W"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Çap 20,1 cm, boy 32,1 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Zemin"
+        ]
+      ]
+    },
+    {
+      "key": "n-patara-dis-mekan-aplik",
+      "name": "Patara Dış Mekân Aplik",
+      "slug": "patara-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Patara, üçgene yakın yuvarlatılmış gövdesiyle dar açılı ışık veren bir duvar aplikidir. Yalnızca aşağıya ya da hem aşağıya hem yukarıya ışık veren iki tipi vardır.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/patara-dis-mekan-aplik-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/patara-dis-mekan-aplik-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Işık yönü",
+          "values": [
+            "Tek yönlü",
+            "Çift yönlü"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "7 W (tek yön), 13 W (çift yön)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "600 lm (tek yön), 1200 lm (çift yön)"
+        ],
+        [
+          "Işık açısı",
+          "15°"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "17 × 20 cm (tek yön), 17 × 25 cm (çift yön)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-olimpos-dis-mekan-aplik",
+      "name": "Olimpos Dış Mekân Aplik",
+      "slug": "olimpos-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Olimpos, duvardan kemer gibi çıkan kıvrımlı bir gövdeye sahiptir. Işık iki ucundan yukarı ve aşağı duvara yayılır.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/olimpos-dis-mekan-aplik-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/olimpos-dis-mekan-aplik-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Boy",
+          "values": [
+            "15 cm",
+            "23 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "3,5 W (15 cm), 7 W (23 cm)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "260 lm (15 cm), 540 lm (23 cm)"
+        ],
+        [
+          "Işık yönü",
+          "Çift yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "15 × 6 × 5,8 cm veya 23 × 8 × 6,3 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-likya-dis-mekan-aplik",
+      "name": "Likya Dış Mekân Aplik",
+      "slug": "likya-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Likya, yüzeyindeki ince yarıklardan da ışık sızdıran kavisli bir apliktir. Tek ve çift yönlü tipleri aynı cephede birlikte kullanılabilir.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/likya-dis-mekan-aplik-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/likya-dis-mekan-aplik-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Işık yönü",
+          "values": [
+            "Tek yönlü",
+            "Çift yönlü"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "3,5 W (tek yön), 7 W (çift yön)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "320 lm (tek yön), 600 lm (çift yön)"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "8,2 × 10 × 4,3 cm (tek yön), 8,2 × 23 × 4,3 cm (çift yön)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-myra-dis-mekan-aplik",
+      "name": "Myra Dış Mekân Aplik",
+      "slug": "myra-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Myra, aşağıya doğru genişleyen silindirik gövdesiyle iki yöne ışık veren yalın bir apliktir.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/myra-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "11 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1100 lm"
+        ],
+        [
+          "Işık yönü",
+          "Çift yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "10,6 × 5 × 17,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-simena-dis-mekan-aplik",
+      "name": "Simena Dış Mekân Aplik",
+      "slug": "simena-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Simena, yuvarlatılmış üçgen gövdesinin köşelerindeki pencerelerden üç yöne ışık verir. Duvarda yıldız biçiminde bir iz bırakır.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/simena-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "9 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "750 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Çap 13,8 cm, derinlik 4,4 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-zeugma-dis-mekan-aplik",
+      "name": "Zeugma Dış Mekân Aplik",
+      "slug": "zeugma-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Zeugma, ince dikdörtgen gövdesini duvardan kısa bir bağlantıyla ayıran modern bir apliktir. Tek ve çift yönlü tipleri vardır.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/zeugma-dis-mekan-aplik-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/zeugma-dis-mekan-aplik-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Işık yönü",
+          "values": [
+            "Tek yönlü",
+            "Çift yönlü"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "3,5 W (tek yön), 7 W (çift yön)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "320 lm (tek yön), 640 lm (çift yön)"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "6,5 × 9,2 × 17 cm (tek yön), 6,5 × 9,2 × 20 cm (çift yön)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-aspendos-dis-mekan-aplik",
+      "name": "Aspendos Dış Mekân Aplik",
+      "slug": "aspendos-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Aspendos, oval kesitli gövdesinden yalnızca aşağıya ışık veren küçük bir apliktir.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/aspendos-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "3,5 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "320 lm"
+        ],
+        [
+          "Işık yönü",
+          "Tek yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Derinlik 10,6 cm, boy 15,7 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-dara-dis-mekan-aplik",
+      "name": "Dara Dış Mekân Aplik",
+      "slug": "dara-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Dara, öne doğru hafifçe kavislenen opal yüzüyle geniş ve yumuşak bir ışık verir. İnce gövdesi merdiven duvarlarına da uygundur.",
+        "Merdiven duvarı, koridor ve giriş aydınlatmasında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/dara-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Işık akısı",
+          "490 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "21 × 6 × 3,2 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-salda-dis-mekan-aplik",
+      "name": "Salda Dış Mekân Aplik",
+      "slug": "salda-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Salda, koyu ön yüzünü saran beyaz ve basamaklı gövdesiyle ışığı alta doğru yumuşatarak veren bir apliktir.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/salda-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "beyaz"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "12 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "24 × 12 × 4,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-abant-dis-mekan-aplik",
+      "name": "Abant Dış Mekân Aplik",
+      "slug": "abant-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Abant, ince koyu çerçeveli oval opal yüzüyle klasik gemici armatürlerinin sade bir yorumudur.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/abant-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Epistar LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "23,6 × 11,4 × 6,8 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-meke-dis-mekan-aplik",
+      "name": "Meke Dış Mekân Aplik",
+      "slug": "meke-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Meke, kubbe biçimli gövdesindeki küçük pencereden aşağıya dar bir ışık hüzmesi verir. Merdiven basamaklarını işaretlemek için uygundur.",
+        "Merdiven, koridor ve geçişlerde yolu göz almadan aydınlatır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/meke-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "3,5 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "160 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Çap 12 cm, derinlik 5,2 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-ilgaz-dis-mekan-aplik",
+      "name": "Ilgaz Dış Mekân Aplik",
+      "slug": "ilgaz-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Ilgaz, düz ve ince bir levha gibi görünen, ışığını arkasından duvara veren bir apliktir. Kaynağı hiç görünmez.",
+        "Merdiven duvarı, cephe ve giriş aydınlatmasında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/ilgaz-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "10 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Epistar LED"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "23 × 8 × 3,3 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-uludag-dis-mekan-aplik",
+      "name": "Uludağ Dış Mekân Aplik",
+      "slug": "uludag-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Uludağ, duvardan öne kıvrılan şapkasıyla ışığı aşağıya yönlendiren geniş bir apliktir.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/uludag-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "9 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "810 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "23,6 × 6,8 × 7,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-kapi-numarali-dis-mekan-aplik",
+      "name": "Kapı Numaralı Dış Mekân Aplik",
+      "slug": "kapi-numarali-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Opal ön yüzüne kapı numarası yazılan, hareket sensörlü bir giriş aplikidir. Biri yaklaştığında yanar ve numarayı aydınlatır.",
+        "Bina, villa ve daire girişlerinde kullanılır. Numara siparişte belirtilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kapi-numarali-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "11 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1040 lm"
+        ],
+        [
+          "Sensör",
+          "Hareket sensörlü"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "16 × 5,8 × 21 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-kackar-dis-mekan-aplik",
+      "name": "Kaçkar Dış Mekân Aplik",
+      "slug": "kackar-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Kaçkar, köşeli gövdesinin altındaki geniş opal pencereden aşağıya güçlü bir ışık verir.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kackar-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "24,8 × 11,5 × 7 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-sumela-dis-mekan-aplik",
+      "name": "Sümela Dış Mekân Aplik",
+      "slug": "sumela-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Sümela, oval opal gövdesinin önünde koyu bir disk taşır. Işık diskin çevresinden halka gibi yayılır.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/sumela-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1100 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "16,9 × 21,9 × 5,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-zigana-dis-mekan-aplik",
+      "name": "Zigana Dış Mekân Aplik",
+      "slug": "zigana-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Zigana, duvardan öne uzanan ince ve düz gövdesiyle ışığı doğrudan aşağıya veren bir giriş aplikidir.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/zigana-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "beyaz",
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "16,1 × 5,8 × 25,6 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-manavgat-dis-mekan-aplik",
+      "name": "Manavgat Dış Mekân Aplik",
+      "slug": "manavgat-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Manavgat, kapsül biçimli opal gövdesini yukarıdan saran bir siperliğe sahiptir. Işığı aşağıya ve öne verir.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/manavgat-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Işık yönü",
+          "Tek yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "27 × 10 × 5,8 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-palandoken-dis-mekan-aplik",
+      "name": "Palandöken Dış Mekân Aplik",
+      "slug": "palandoken-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Palandöken, kristal gibi kırılan yüzeyleriyle gündüz de dikkat çeken bir apliktir. Işık yukarı ve aşağı iki yöne dağılır.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/palandoken-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "11 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Renksel geriverim",
+          "CRI > 80"
+        ],
+        [
+          "Işık yönü",
+          "Çift yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "100–240 V"
+        ],
+        [
+          "Gövde",
+          "Döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "20 × 10,6 × 6,2 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-suphan-dis-mekan-aplik",
+      "name": "Süphan Dış Mekân Aplik",
+      "slug": "suphan-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Süphan, duvara eğimle oturan gövdesinin altındaki yuvarlak mercekten aşağıya ışık verir.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/suphan-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "500 lm"
+        ],
+        [
+          "Işık yönü",
+          "Tek yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "8,2 × 8,6 × 13,7 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-amasra-dis-mekan-aplik",
+      "name": "Amasra Dış Mekân Aplik",
+      "slug": "amasra-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Amasra, opal gövdesinin üzerine örtü gibi kıvrılan koyu bir siperliğe sahiptir. Işık siperliğin altından yumuşakça süzülür.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/amasra-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "12 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "26,5 × 14 × 9 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-hattusa-dis-mekan-aplik",
+      "name": "Hattuşa Dış Mekân Aplik",
+      "slug": "hattusa-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Hattuşa, köşesi üzerine oturan ve kenarları içe kıvrılan kare bir levhadır. Işık levhanın arkasından duvara yayılır.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/hattusa-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "11 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1000 lm"
+        ],
+        [
+          "Işık yönü",
+          "Çift yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm, ısıya dayanıklı cam"
+        ],
+        [
+          "Ölçüler",
+          "21 × 21 × 4,6 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-burgaz-dis-mekan-aplik",
+      "name": "Burgaz Dış Mekân Aplik",
+      "slug": "burgaz-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Burgaz, ekseni etrafında bükülmüş dikey gövdesiyle heykelsi bir apliktir. Işık iki ucundan yukarı ve aşağı çıkar.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/burgaz-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "11 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1000 lm"
+        ],
+        [
+          "Işık yönü",
+          "Çift yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm, ısıya dayanıklı cam"
+        ],
+        [
+          "Ölçüler",
+          "8 × 4 × 26 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-aladag-dis-mekan-aplik",
+      "name": "Aladağ Dış Mekân Aplik",
+      "slug": "aladag-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Aladağ, başlığı 350 derece dönebilen kama biçimli bir apliktir. Işığın yönü montajdan sonra da değiştirilebilir.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/aladag-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Hareket",
+          "350° dönebilir"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "17,2 × 5,2 × 14,1 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-karaburun-dis-mekan-aplik",
+      "name": "Karaburun Dış Mekân Aplik",
+      "slug": "karaburun-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Karaburun, dalga gibi kıvrılan dikey gövdesinin üst yarısından ışık veren ince bir apliktir.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/karaburun-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "650 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "7,5 × 4,9 × 27 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-agva-dis-mekan-aplik",
+      "name": "Ağva Dış Mekân Aplik",
+      "slug": "agva-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Ağva, yukarı doğru genişleyen köşeli gövdesiyle tek yöne ışık veren küçük bir apliktir.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/agva-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "3,5 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "270 lm"
+        ],
+        [
+          "Işık yönü",
+          "Tek yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "17,1 × 7,5 × 5,7 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-sile-dis-mekan-aplik",
+      "name": "Şile Dış Mekân Aplik",
+      "slug": "sile-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Şile, ortasından içe kırılan gövdesiyle ışığı yukarı ve aşağı iki kama halinde duvara verir.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/sile-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "600 lm"
+        ],
+        [
+          "Işık yönü",
+          "Çift yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "24 × 7,5 × 5,7 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-harput-dis-mekan-aplik",
+      "name": "Harput Dış Mekân Aplik",
+      "slug": "harput-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Harput, yuvarlak gövdesinin iki yanındaki oyuklardan zıt yönlere dar ışık hüzmeleri verir. Duvarda ya da zeminde ince bir çizgi oluşturur.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/harput-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Cree LED"
+        ],
+        [
+          "Işık akısı",
+          "600 lm"
+        ],
+        [
+          "Işık yönü",
+          "Çift yönlü"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Çap 14 cm, derinlik 6 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-mardin-dis-mekan-aplik",
+      "name": "Mardin Dış Mekân Aplik",
+      "slug": "mardin-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Mardin, koyu ön kapağı ile duvar arasında opal bir silindir taşır. Işık çevresinden halka halinde duvara yayılır.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/mardin-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Çap 9 cm, derinlik 8 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-ayder-dis-mekan-aplik",
+      "name": "Ayder Dış Mekân Aplik",
+      "slug": "ayder-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Ayder, kıvrılmış tek bir levha gibi duran gövdesinin altındaki oval opal pencereden aşağıya ışık verir.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/ayder-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Gövde",
+          "Alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "20 × 10 × 7,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-safranbolu-dis-mekan-aplik",
+      "name": "Safranbolu Dış Mekân Aplik",
+      "slug": "safranbolu-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Safranbolu, ahşap görünümlü ön yüzüyle yatay bir apliktir. Üstündeki ince pencereden duvara çizgi halinde ışık verir.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/safranbolu-dis-mekan-aplik-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/safranbolu-dis-mekan-aplik-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Genişlik",
+          "values": [
+            "18,8 cm",
+            "30 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "13 W (18,8 cm), 20 W (30 cm)"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, ahşap görünümlü panel"
+        ],
+        [
+          "Ölçüler",
+          "18,8 × 7,8 × 4 cm veya 30 × 7,8 × 4 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-kastamonu-dis-mekan-aplik",
+      "name": "Kastamonu Dış Mekân Aplik",
+      "slug": "kastamonu-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Kastamonu, eğimi ayarlanabilen ahşap görünümlü bir iç panele sahiptir. Panel öne ya da arkaya alındıkça ışığın açısı değişir.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kastamonu-dis-mekan-aplik-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/kastamonu-dis-mekan-aplik-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Hareket",
+          "İç panelin eğimi ayarlanır"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, ahşap görünümlü panel"
+        ],
+        [
+          "Ölçüler",
+          "8 × 8 × 28 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-pergamon-dis-mekan-aplik",
+      "name": "Pergamon Dış Mekân Aplik",
+      "slug": "pergamon-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Pergamon, içindeki ışık bloklarının aşağı yukarı kaydırılabildiği dikey bir apliktir. Işığın duvardaki izi isteğe göre ayarlanır.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/pergamon-dis-mekan-aplik-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/pergamon-dis-mekan-aplik-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "12,5 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Hareket",
+          "Işık blokları kaydırılır"
+        ],
+        [
+          "Gövde",
+          "Alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "4,5 × 10 × 22 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-munzur-dis-mekan-aplik",
+      "name": "Munzur Dış Mekân Aplik",
+      "slug": "munzur-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Munzur, ön yüzündeki akarsu gibi kıvrılan kesikten ışık veren dikey bir apliktir.",
+        "Cephe, bahçe duvarı ve geçişlerde yan yana dizilerek de kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/munzur-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Gövde",
+          "Alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "Boy 27 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-beypazari-dis-mekan-aplik",
+      "name": "Beypazarı Dış Mekân Aplik",
+      "slug": "beypazari-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Beypazarı, koyu gövdesindeki iki pencerenin içinde ahşap görünümlü yüzeyler taşır. Işık bu yüzeylerden yansıyarak ısınır.",
+        "Bina cephesi, giriş ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/beypazari-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Gövde",
+          "Alüminyum, ahşap görünümlü panel"
+        ],
+        [
+          "Ölçüler",
+          "Boy 27 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-kalecik-dis-mekan-aplik",
+      "name": "Kalecik Dış Mekân Aplik",
+      "slug": "kalecik-dis-mekan-aplik",
+      "category": "dis-mekan-aplik",
+      "description": [
+        "Kalecik, üstündeki yarım ay açıklıktan yukarı ışık veren yastık biçimli bir apliktir.",
+        "Otel ve restoran girişlerinde, balkon ve teras duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kalecik-dis-mekan-aplik-1.jpg"
+        }
+      ],
+      "finishes": [
+        "gri"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "6 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Çap 11,9 cm, derinlik 6,4 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ]
+      ]
+    },
+    {
+      "key": "n-gokova-dis-mekan-tavan-armaturu",
+      "name": "Gökova Dış Mekân Tavan Armatürü",
+      "slug": "gokova-dis-mekan-tavan-armaturu",
+      "category": "dis-mekan-tavan",
+      "description": [
+        "Gökova, yaprak gibi kıvrılan kenarları ve geniş opal yüzüyle dış mekân tavanları için bir armatürdür.",
+        "Balkon, saçak altı, giriş ve kapalı teras tavanlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/gokova-dis-mekan-tavan-armaturu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "20 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "2000 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "25 × 25 × 5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Tavan"
+        ]
+      ]
+    },
+    {
+      "key": "n-duden-dis-mekan-tavan-armaturu",
+      "name": "Düden Dış Mekân Tavan Armatürü",
+      "slug": "duden-dis-mekan-tavan-armaturu",
+      "category": "dis-mekan-tavan",
+      "description": [
+        "Düden, köşeleri hafifçe kalkan kare gövdesinin ortasında yuvarlak bir opal yüz taşır.",
+        "Balkon, saçak altı, giriş ve kapalı teras tavanlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/duden-dis-mekan-tavan-armaturu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Gövde",
+          "Koyu gri metal, opal difüzör"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Tavan"
+        ]
+      ]
+    },
+    {
+      "key": "n-foca-dis-mekan-tavan-armaturu",
+      "name": "Foça Dış Mekân Tavan Armatürü",
+      "slug": "foca-dis-mekan-tavan-armaturu",
+      "category": "dis-mekan-tavan",
+      "description": [
+        "Foça, koyu çemberin içinde kademeli opal bir yüzey taşıyan yuvarlak bir tavan armatürüdür. Işığı gölge bırakmadan yayar.",
+        "Balkon, saçak altı, giriş ve kapalı teras tavanlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/foca-dis-mekan-tavan-armaturu-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/foca-dis-mekan-tavan-armaturu-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Çap",
+          "values": [
+            "25 cm",
+            "32 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "20 W (25 cm), 30 W (32 cm)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "2000 lm (25 cm), 3000 lm (32 cm)"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "Çap 25 veya 32 cm, derinlik 6 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Tavan"
+        ]
+      ]
+    },
+    {
+      "key": "n-cesme-dis-mekan-tavan-armaturu",
+      "name": "Çeşme Dış Mekân Tavan Armatürü",
+      "slug": "cesme-dis-mekan-tavan-armaturu",
+      "category": "dis-mekan-tavan",
+      "description": [
+        "Çeşme, ince koyu çerçeveli kare bir tavan armatürüdür. Düz opal yüzeyi ışığı eşit dağıtır.",
+        "Balkon, saçak altı, giriş ve kapalı teras tavanlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/cesme-dis-mekan-tavan-armaturu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000,
+        4000,
+        6500
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "20 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "2000 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm, polikarbon difüzör"
+        ],
+        [
+          "Ölçüler",
+          "25 × 25 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 / 4000 / 6500 K"
+        ],
+        [
+          "Montaj",
+          "Tavan"
+        ]
+      ]
+    },
+    {
+      "key": "n-priene-duvar-gomme-armatur",
+      "name": "Priene Duvar Gömme Armatür",
+      "slug": "priene-duvar-gomme-armatur",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Priene, içe doğru eğimli yuvasıyla ışığı yalnızca zemine veren dikey bir gömme armatürdür. İki ölçüsü vardır.",
+        "Merdiven, koridor ve geçişlerde yolu göz almadan aydınlatır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/priene-duvar-gomme-armatur-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "8,9 × 14,8 cm",
+            "12,3 × 22 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "3,5 W (küçük), 7 W (büyük)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "270 lm (küçük), 540 lm (büyük)"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "8,9 × 14,8 × 5,8 cm (küçük), 12,3 × 22 × 9 cm (büyük)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvara gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-termessos-duvar-gomme-armatur",
+      "name": "Termessos Duvar Gömme Armatür",
+      "slug": "termessos-duvar-gomme-armatur",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Termessos, yatay yuvasının üst kenarından aşağıya ışık veren bir merdiven ve duvar gömme armatürüdür.",
+        "Merdiven, koridor ve geçişlerde yolu göz almadan aydınlatır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/termessos-duvar-gomme-armatur-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "25 × 9,8 × 9 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP54"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvara gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-sagalassos-duvar-gomme-armatur",
+      "name": "Sagalassos Duvar Gömme Armatür",
+      "slug": "sagalassos-duvar-gomme-armatur",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Sagalassos, düz yüzeyindeki yumuşak oyuktan aşağıya ışık veren yatay bir gömme armatürdür.",
+        "Merdiven, koridor ve geçişlerde yolu göz almadan aydınlatır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/sagalassos-duvar-gomme-armatur-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "1200 lm"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "25 × 9,8 × 10,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvara gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-milet-duvar-gomme-armatur",
+      "name": "Milet Duvar Gömme Armatür",
+      "slug": "milet-duvar-gomme-armatur",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Milet, yatay panjurlarıyla ışığı aşağıya kıran ve göz almasını önleyen bir duvar gömme armatürüdür.",
+        "Merdiven, koridor ve geçişlerde yolu göz almadan aydınlatır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/milet-duvar-gomme-armatur-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "13 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "25 × 9 × 4 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvara gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-kaunos-prizli-duvar-gomme-armatur",
+      "name": "Kaunos Prizli Duvar Gömme Armatür",
+      "slug": "kaunos-prizli-duvar-gomme-armatur",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Kaunos, merdiven ışığı ile kapaklı dış mekân prizini tek çerçevede birleştiren bir gömme armatürdür.",
+        "Teras, bahçe ve giriş duvarlarında hem yolu aydınlatır hem de elektrik noktası sağlar."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kaunos-prizli-duvar-gomme-armatur-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "6 W"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "500 lm"
+        ],
+        [
+          "Priz",
+          "Kapaklı"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "25 × 9,8 × 9 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Duvara gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-sinop-zemin-gomme-spot",
+      "name": "Sinop Zemin Gömme Spot",
+      "slug": "sinop-zemin-gomme-spot",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Sinop, metal çerçeveli yuvarlak bir zemin spotudur. Tek merkezden çıkan ışığı ağaç ve cepheye toplar.",
+        "Bahçe, yürüyüş yolu ve cephe dibinde yukarı doğru ışık vermek için zemine gömülür."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/sinop-zemin-gomme-spot-1.jpg"
+        }
+      ],
+      "finishes": [],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Güç",
+          "values": [
+            "3 W",
+            "5 W",
+            "10 W"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "3 W, 5 W veya 10 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 6,5 × 7,5 cm (3 W), Ø 8 × 7,5 cm (5 W), Ø 10 × 8,5 cm (10 W)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemine gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-giresun-zemin-gomme-spot",
+      "name": "Giresun Zemin Gömme Spot",
+      "slug": "giresun-zemin-gomme-spot",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Giresun, çok mercekli yüzüyle ışığı daha geniş bir alana dağıtan yuvarlak bir zemin spotudur.",
+        "Bahçe, yürüyüş yolu ve cephe dibinde yukarı doğru ışık vermek için zemine gömülür."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/giresun-zemin-gomme-spot-1.jpg"
+        }
+      ],
+      "finishes": [],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Güç",
+          "values": [
+            "5 W",
+            "7 W"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "5 W veya 7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 10 × 8,8 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemine gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-trabzon-zemin-gomme-spot",
+      "name": "Trabzon Zemin Gömme Spot",
+      "slug": "trabzon-zemin-gomme-spot",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Trabzon, GU10 ampulle çalışan metal çerçeveli bir zemin spotudur. Ampulü değiştirilerek ışık rengi ve gücü sonradan seçilebilir.",
+        "Bahçe, yürüyüş yolu ve cephe dibinde yukarı doğru ışık vermek için zemine gömülür."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/trabzon-zemin-gomme-spot-1.jpg"
+        }
+      ],
+      "finishes": [],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "GU10 duylu, LED ampul kullanılır"
+        ],
+        [
+          "Ölçüler",
+          "Ø 11 × 11,3 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Zemine gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-rize-zemin-gomme-yon-armaturu",
+      "name": "Rize Zemin Gömme Yön Armatürü",
+      "slug": "rize-zemin-gomme-yon-armaturu",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Rize, metal kubbesinin altından ışığı zemine paralel veren bir gömme armatürdür. Yukarı ışık vermediği için göz almaz.",
+        "Yürüyüş yolu, araç girişi ve havuz kenarında yön gösterir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/rize-zemin-gomme-yon-armaturu-1.jpg"
+        }
+      ],
+      "finishes": [],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "Ø 8 × 12 cm",
+            "Ø 11 × 13,3 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "GU10 duylu, LED ampul kullanılır"
+        ],
+        [
+          "Işık yönü",
+          "İki yönlü"
+        ],
+        [
+          "Ölçüler",
+          "Ø 8 × 12 cm veya Ø 11 × 13,3 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Zemine gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-artvin-zemin-gomme-yon-armaturu",
+      "name": "Artvin Zemin Gömme Yön Armatürü",
+      "slug": "artvin-zemin-gomme-yon-armaturu",
+      "category": "zemin-ve-duvar-gomme",
+      "description": [
+        "Artvin, siyah kubbesindeki açıklıklardan zemine bir, iki ya da üç yönde ışık çizgisi veren bir yol armatürüdür.",
+        "Yürüyüş yolu, otopark ve merdiven kenarında yön gösterir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/artvin-zemin-gomme-yon-armaturu-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/artvin-zemin-gomme-yon-armaturu-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/artvin-zemin-gomme-yon-armaturu-3.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Tip",
+          "values": [
+            "Tek yönlü, 3 W LED",
+            "Tek yönlü, GU10",
+            "İki yönlü, 3 W LED",
+            "Üç yönlü, 6 W LED"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "3 W (tek ve iki yönlü), 6 W (üç yönlü)"
+        ],
+        [
+          "Işık kaynağı",
+          "LED veya GU10 duy"
+        ],
+        [
+          "Ölçüler",
+          "Ø 10 × 11 cm (tek ve iki yönlü), Ø 7,8 × 12,5 cm (GU10), Ø 12 × 11,5 cm (üç yönlü)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Zemine gömme"
+        ]
+      ]
+    },
+    {
+      "key": "n-datca-bahce-spotu",
+      "name": "Datça Bahçe Spotu",
+      "slug": "datca-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Datça, ışık kaynağını siperliğinin içinde gizleyen kazıklı bir bahçe spotudur. GU10 ampulle çalışır.",
+        "Ağaç, bitki ve cephe detaylarını aşağıdan aydınlatmak için kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/datca-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "GU10 duylu, LED ampul kullanılır"
+        ],
+        [
+          "En yüksek ampul gücü",
+          "20 W"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm, ısıya dayanıklı cam"
+        ],
+        [
+          "Ölçüler",
+          "8,9 × 29,4 × 17,9 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-marmaris-bahce-spotu",
+      "name": "Marmaris Bahçe Spotu",
+      "slug": "marmaris-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Marmaris, geniş siperlikli başlığıyla güçlü bir bahçe spotudur. Kazıkla toprağa ya da tabanıyla sert zemine monte edilir.",
+        "Bahçe ve peyzaj alanlarında ağaçları, heykelleri ve duvar dokularını vurgular."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/marmaris-bahce-spotu-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/marmaris-bahce-spotu-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/marmaris-bahce-spotu-3.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Montaj",
+          "values": [
+            "Kazıklı",
+            "Tabanlı"
+          ]
+        },
+        {
+          "name": "Işık kaynağı",
+          "values": [
+            "LED",
+            "GU10 duylu"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "13 W (LED tip)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED veya GU10 duy"
+        ],
+        [
+          "Işık akısı",
+          "1800 lm (LED tip)"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm"
+        ],
+        [
+          "Ölçüler",
+          "Başlık 12,2 × 13,1 × 15,8 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı veya tabanlı"
+        ]
+      ]
+    },
+    {
+      "key": "n-kas-bahce-spotu",
+      "name": "Kaş Bahçe Spotu",
+      "slug": "kas-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Kaş, küp biçimli başlığıyla köşeli çizgide bir bahçe spotudur. Tek mercekli ve dört mercekli iki tipi vardır.",
+        "Başlığı ayarlanarak ışık ağaca, bitkiye ya da cepheye yönlendirilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kas-bahce-spotu-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/kas-bahce-spotu-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Güç",
+          "values": [
+            "7 W",
+            "18 W"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "7 W (tek mercek), 18 W (dört mercek)"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Giriş gerilimi",
+          "100–270 V"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon döküm, ısıya dayanıklı cam"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-fethiye-bahce-spotu",
+      "name": "Fethiye Bahçe Spotu",
+      "slug": "fethiye-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Fethiye, üçgene yakın yuvarlatılmış gövdesiyle dar açılı ışık veren bir bahçe spotudur. Kazıklı ve tabanlı montaj seçenekleri vardır.",
+        "Ağaç, bitki ve cephe detaylarını aşağıdan aydınlatmak için kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/fethiye-bahce-spotu-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/fethiye-bahce-spotu-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/fethiye-bahce-spotu-3.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/fethiye-bahce-spotu-4.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Montaj",
+          "values": [
+            "Kazıklı",
+            "Tabanlı"
+          ]
+        },
+        {
+          "name": "Işık kaynağı",
+          "values": [
+            "COB LED",
+            "Çoklu LED"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "7 W (COB LED)"
+        ],
+        [
+          "Işık kaynağı",
+          "Bridgelux COB LED veya çoklu LED"
+        ],
+        [
+          "Işık akısı",
+          "500 lm (COB LED)"
+        ],
+        [
+          "Işık açısı",
+          "15°"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "6,6 × 10 × 27,8 cm (kazıklı)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı veya tabanlı"
+        ]
+      ]
+    },
+    {
+      "key": "n-urla-bahce-spotu",
+      "name": "Urla Bahçe Spotu",
+      "slug": "urla-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Urla, dokuz mercekli kare başlığıyla ışığı geniş bir alana dağıtan kazıklı bir bahçe spotudur.",
+        "Bahçe ve peyzaj alanlarında ağaçları, heykelleri ve duvar dokularını vurgular."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/urla-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "gri"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "9 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "7,5 × 5,7 × 30,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-kalkan-bahce-spotu",
+      "name": "Kalkan Bahçe Spotu",
+      "slug": "kalkan-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Kalkan, soğutma kanallı silindirik başlığı ve sağlam bağlantı ayağıyla yüksek güçlü bir bahçe spotudur.",
+        "Başlığı ayarlanarak ışık ağaca, bitkiye ya da cepheye yönlendirilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/kalkan-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "15 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 6,4 × 27 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-akyaka-bahce-spotu",
+      "name": "Akyaka Bahçe Spotu",
+      "slug": "akyaka-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Akyaka, yuvarlak ve geniş başlığıyla büyük ağaçlar ve cepheler için uygun bir bahçe spotudur.",
+        "Ağaç, bitki ve cephe detaylarını aşağıdan aydınlatmak için kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/akyaka-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Güç",
+          "values": [
+            "10 W",
+            "20 W"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "10 W veya 20 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 9,2 × 28 cm (10 W), Ø 11,2 × 40,5 cm (20 W)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-didim-bahce-spotu",
+      "name": "Didim Bahçe Spotu",
+      "slug": "didim-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Didim, ışık kaynağını derinde tutan ince silindirik başlığıyla göz almayan bir bahçe spotudur.",
+        "Bahçe ve peyzaj alanlarında ağaçları, heykelleri ve duvar dokularını vurgular."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/didim-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Güç",
+          "values": [
+            "7 W",
+            "11 W"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "7 W veya 11 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 5,5 × 26,5 cm (7 W), Ø 6,3 × 27,5 cm (11 W)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-erdek-bahce-spotu",
+      "name": "Erdek Bahçe Spotu",
+      "slug": "erdek-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Erdek, küçük başlığıyla bitki ve çalıların arasında kaybolan kompakt bir bahçe spotudur.",
+        "Başlığı ayarlanarak ışık ağaca, bitkiye ya da cepheye yönlendirilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/erdek-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "5 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 6 × 29 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-gemlik-bahce-spotu",
+      "name": "Gemlik Bahçe Spotu",
+      "slug": "gemlik-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Gemlik, geniş yansıtıcılı yuvarlak başlığıyla ağaç gövdelerini ve duvarları aydınlatan bir bahçe spotudur.",
+        "Ağaç, bitki ve cephe detaylarını aşağıdan aydınlatmak için kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/gemlik-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Güç",
+          "10 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 9,5 × 28 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-saros-bahce-spotu",
+      "name": "Saros Bahçe Spotu",
+      "slug": "saros-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Saros, GU10 ampulle çalışan sade bir bahçe spotudur. Ampulü değiştirilerek ışık rengi ve gücü sonradan seçilebilir.",
+        "Bahçe ve peyzaj alanlarında ağaçları, heykelleri ve duvar dokularını vurgular."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/saros-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Işık kaynağı",
+          "GU10 duylu, LED ampul kullanılır"
+        ],
+        [
+          "Ölçüler",
+          "Ø 7,8 × 27,5 cm"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "Takılan ampule göre"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-ayvalik-bahce-spotu",
+      "name": "Ayvalık Bahçe Spotu",
+      "slug": "ayvalik-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Ayvalık, aynı başlığı üç montaj tipiyle sunan bir bahçe spotudur: toprağa saplanan kazıklı, sert zemine vidalanan tabanlı ve siperlikli kazıklı.",
+        "Başlığı ayarlanarak ışık ağaca, bitkiye ya da cepheye yönlendirilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/ayvalik-bahce-spotu-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/ayvalik-bahce-spotu-2.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/ayvalik-bahce-spotu-3.jpg"
+        }
+      ],
+      "finishes": [
+        "siyah"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Montaj",
+          "values": [
+            "Kazıklı",
+            "Tabanlı",
+            "Siperlikli, kazıklı"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "7 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 7,5 × 27,5 cm (kazıklı)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı veya tabanlı"
+        ]
+      ]
+    },
+    {
+      "key": "n-belek-bahce-spotu",
+      "name": "Belek Bahçe Spotu",
+      "slug": "belek-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Belek, uzun siperliği ve metal bağlantı ayağıyla duvara ya da zemine vidalanan bir spottur. Işık kaynağı yandan bakıldığında görünmez.",
+        "Ağaç, bitki ve cephe detaylarını aşağıdan aydınlatmak için kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/belek-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Güç",
+          "values": [
+            "10 W",
+            "20 W"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "10 W veya 20 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 6,5 cm (10 W), Ø 9,5 cm (20 W)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Bağlantı ayağıyla vidalanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-gocek-bahce-spotu",
+      "name": "Göcek Bahçe Spotu",
+      "slug": "gocek-bahce-spotu",
+      "category": "bahce-spotlari",
+      "description": [
+        "Göcek, küre başlığını yarım ay biçimli bir ayakla taşıyan bahçe spotudur. Başlık istenen açıya döndürülür.",
+        "Bahçe ve peyzaj alanlarında ağaçları, heykelleri ve duvar dokularını vurgular."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/gocek-bahce-spotu-1.jpg"
+        }
+      ],
+      "finishes": [
+        "gri"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Güç",
+          "values": [
+            "5 W",
+            "10 W"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "5 W veya 10 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Ölçüler",
+          "Ø 7 cm (5 W), Ø 9 cm (10 W)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Kazıklı, toprağa saplanır"
+        ]
+      ]
+    },
+    {
+      "key": "n-nemrut-projektor",
+      "name": "Nemrut Projektör",
+      "slug": "nemrut-projektor",
+      "category": "projektorler",
+      "description": [
+        "Nemrut, çerçevesinin içinde dönebilen mercekli başlıklarıyla dar açılı bir projektördür. Tek ve çift başlıklı tipleri vardır.",
+        "Cephe, bahçe, otopark ve açık alan aydınlatmasında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/nemrut-projektor-1.jpg"
+        },
+        {
+          "file": "tools/data/ext-images/n/nemrut-projektor-2.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000
+      ],
+      "options": [
+        {
+          "name": "Tip",
+          "values": [
+            "Tek başlıklı",
+            "Çift başlıklı"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "9 W (tek başlık), 13 W (çift başlık)"
+        ],
+        [
+          "Işık kaynağı",
+          "Osram LED"
+        ],
+        [
+          "Işık akısı",
+          "800 lm (tek başlık), 1300 lm (çift başlık)"
+        ],
+        [
+          "Işık açısı",
+          "15°"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V"
+        ],
+        [
+          "Gövde",
+          "Ekstrüzyon ve kalıp döküm alüminyum"
+        ],
+        [
+          "Ölçüler",
+          "13,4 × 5,6 × 15,2 cm (tek başlık), 20 × 5,6 × 15,2 cm (çift başlık)"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP65"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 K"
+        ],
+        [
+          "Montaj",
+          "Ayarlanabilir bağlantı ayağı"
+        ]
+      ]
+    },
+    {
+      "key": "n-tendurek-led-projektor",
+      "name": "Tendürek LED Projektör",
+      "slug": "tendurek-led-projektor",
+      "category": "projektorler",
+      "description": [
+        "Tendürek, 50 W ile 600 W arasında sekiz güç seçeneği olan bir LED projektördür. Temperli camı ve döküm gövdesiyle açık havada sürekli kullanıma uygundur.",
+        "Cephe, bahçe, otopark ve açık alan aydınlatmasında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/n/tendurek-led-projektor-1.jpg"
+        }
+      ],
+      "finishes": [
+        "antrasit"
+      ],
+      "kelvin": [
+        3000,
+        4000,
+        6500
+      ],
+      "options": [
+        {
+          "name": "Güç",
+          "values": [
+            "50 W",
+            "100 W",
+            "150 W",
+            "200 W",
+            "300 W",
+            "400 W",
+            "500 W",
+            "600 W"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Güç",
+          "50–600 W"
+        ],
+        [
+          "Işık kaynağı",
+          "LED"
+        ],
+        [
+          "Renksel geriverim",
+          "CRI ≥ 80"
+        ],
+        [
+          "Giriş gerilimi",
+          "220–240 V AC, 50/60 Hz"
+        ],
+        [
+          "Gövde",
+          "Alüminyum enjeksiyon, temperli ön cam"
+        ],
+        [
+          "Ölçüler",
+          "19,5 × 5 × 25,6 cm (50 W) – 47,5 × 6 × 57 cm (600 W)"
+        ],
+        [
+          "Çalışma sıcaklığı",
+          "-30 °C ile +50 °C arası"
+        ],
+        [
+          "Koruma sınıfı",
+          "IP66"
+        ],
+        [
+          "Darbe dayanımı",
+          "IK08"
+        ],
+        [
+          "Renk sıcaklığı",
+          "3000 / 4000 / 6500 K"
+        ],
+        [
+          "Montaj",
+          "Ayarlanabilir bağlantı ayağı"
+        ]
+      ]
+    }
+  ]
+}

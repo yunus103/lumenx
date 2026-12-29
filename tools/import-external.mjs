@@ -70,6 +70,10 @@ export const CATEGORIES = [
   { slug: "aydinlatma-direkleri", title: "Aydınlatma Direkleri", parent: "dis-mekan", order: 21, kelvin: [3000] },
   { slug: "bollard-ve-set-ustu", title: "Bollard ve Set Üstü", parent: "dis-mekan", order: 22, kelvin: [3000] },
   { slug: "dis-mekan-aplik", title: "Dış Mekân Aplik", parent: "dis-mekan", order: 23, kelvin: [3000] },
+  { slug: "dis-mekan-tavan", title: "Dış Mekân Tavan Armatürleri", parent: "dis-mekan", order: 24, kelvin: [3000], description: "Balkon, saçak altı ve kapalı teraslar için dış mekâna uygun tavan armatürleri." },
+  { slug: "zemin-ve-duvar-gomme", title: "Zemin ve Duvar Gömme", parent: "dis-mekan", order: 25, kelvin: [3000], description: "Merdiven, yürüyüş yolu ve cephe dibi için zemine ve duvara gömülen armatürler." },
+  { slug: "bahce-spotlari", title: "Bahçe Spotları", parent: "dis-mekan", order: 26, kelvin: [3000], description: "Ağaç, bitki ve cephe aydınlatması için kazıklı ve tabanlı bahçe spotları." },
+  { slug: "projektorler", title: "Projektörler", parent: "dis-mekan", order: 27, kelvin: [3000, 4000, 6500], description: "Cephe, bahçe ve açık alanlar için 9 W ile 600 W arasında LED projektörler." },
 ];
 const EXISTING_CATEGORIES = ["sarjli-masa-lambasi", "garson-cagirma", "lambader", "aplik", "sarj-istasyonlari"];
 

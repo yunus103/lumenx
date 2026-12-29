@@ -1,0 +1,660 @@
+{
+  "source": "g",
+  "products": [
+    {
+      "key": "g-kubbe",
+      "name": "Kubbe Cam Tavan Avizesi",
+      "slug": "kubbe-cam-tavan-avizesi",
+      "category": "avize",
+      "description": [
+        "Kubbe, tavandan yarım küre gibi inen opal camıyla klasik bir tavan avizesidir. Cam ışığı süzer, ampulü göstermez.",
+        "Dört ölçüsüyle koridordan salona kadar farklı büyüklükteki mekânlarda aynı seri kullanılabilir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/122004.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "Ø 26 × 10,5 cm",
+            "Ø 32 × 12 cm",
+            "Ø 40 × 13,5 cm",
+            "Ø 55 × 15 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "Ø 26 × 10,5 cm, Ø 32 × 12 cm, Ø 40 × 13,5 cm, Ø 55 × 15 cm"
+        ],
+        [
+          "Montaj",
+          "Tavana sıfır (sıva üstü)"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-tambur",
+      "name": "Tambur Cam Tavan Avizesi",
+      "slug": "tambur-cam-tavan-avizesi",
+      "category": "avize",
+      "description": [
+        "Tambur, düz alt yüzü ve dik kenarlarıyla sade bir silindir formunda opal cam avizedir. Işık hem alttan hem yanlardan yayılır.",
+        "Beş ölçüsü vardır; banyo, koridor, otel odası ve ofislerde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/122009.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "Ø 21 × 6,5 cm",
+            "Ø 26 × 7 cm",
+            "Ø 31 × 7 cm",
+            "Ø 40 × 8,5 cm",
+            "Ø 45 × 11 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "Ø 21 × 6,5 cm, Ø 26 × 7 cm, Ø 31 × 7 cm, Ø 40 × 8,5 cm, Ø 45 × 11 cm"
+        ],
+        [
+          "Montaj",
+          "Tavana sıfır (sıva üstü)"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-katman",
+      "name": "Katman Cam Tavan Avizesi",
+      "slug": "katman-cam-tavan-avizesi",
+      "category": "avize",
+      "description": [
+        "Katman, kenarında üst üste binen ince cam halkalarla kademelenen opal bir tavan avizesidir. Halkalar ışığı çizgi çizgi yumuşatır.",
+        "Alçak tavanlı odalarda, giriş ve koridorlarda dekoratif bir ana ışık olarak kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/122012.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "Ø 26 × 8,5 cm",
+            "Ø 32 × 9,5 cm",
+            "Ø 40 × 10,5 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "Ø 26 × 8,5 cm, Ø 32 × 9,5 cm, Ø 40 × 10,5 cm"
+        ],
+        [
+          "Montaj",
+          "Tavana sıfır (sıva üstü)"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-midye",
+      "name": "Midye Cam Tavan Avizesi",
+      "slug": "midye-cam-tavan-avizesi",
+      "category": "avize",
+      "description": [
+        "Midye, kenarı içe oyulmuş opal camıyla iki ince diskin üst üste durduğu izlenimini verir. Basık gövdesi tavana yakın durur.",
+        "Alçak tavanlı odalar, koridorlar ve kafe köşeleri için uygundur."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/122015.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "Ø 26 × 8 cm",
+            "Ø 32 × 8,5 cm",
+            "Ø 40 × 9 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "Ø 26 × 8 cm, Ø 32 × 8,5 cm, Ø 40 × 9 cm"
+        ],
+        [
+          "Montaj",
+          "Tavana sıfır (sıva üstü)"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-hale",
+      "name": "Hale Cam Tavan Avizesi",
+      "slug": "hale-cam-tavan-avizesi",
+      "category": "avize",
+      "description": [
+        "Hale, kalın cam çemberinin içinde geriye çekilmiş bir yüzey taşır. Işık yanınca ortadaki cam ile çember farklı tonlarda parlar.",
+        "Yatak odası, otel odası ve bekleme alanlarında yumuşak bir ana ışık verir."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/122018.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "Ø 26 × 8 cm",
+            "Ø 32 × 8,5 cm",
+            "Ø 40 × 9 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "Ø 26 × 8 cm, Ø 32 × 8,5 cm, Ø 40 × 9 cm"
+        ],
+        [
+          "Montaj",
+          "Tavana sıfır (sıva üstü)"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-buzul",
+      "name": "Buzul Cam Tavan Avizesi",
+      "slug": "buzul-cam-tavan-avizesi",
+      "category": "avize",
+      "description": [
+        "Buzul, net kenarlı kare opal camıyla küçük alanlar için yalın bir tavan avizesidir.",
+        "Banyo, antre ve koridorlarda tek başına ya da aralıklı dizilerek kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/122020.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "21 × 21 × 6,5 cm",
+            "26 × 26 × 8 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "21 × 21 × 6,5 cm, 26 × 26 × 8 cm"
+        ],
+        [
+          "Montaj",
+          "Tavana sıfır (sıva üstü)"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-bulut",
+      "name": "Bulut Cam Tavan Avizesi",
+      "slug": "bulut-cam-tavan-avizesi",
+      "category": "avize",
+      "description": [
+        "Bulut, köşeleri yuvarlatılmış ve ortası hafifçe aşağı inen kare opal camıyla yastık gibi yumuşak bir görünüm verir.",
+        "Yatak odası, koridor ve küçük salonlarda kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/122021.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "28 × 28 × 10,5 cm"
+        ],
+        [
+          "Montaj",
+          "Tavana sıfır (sıva üstü)"
+        ],
+        [
+          "Özelleştirme",
+          "Işık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-pamuk",
+      "name": "Pamuk Cam Tavan Avizesi",
+      "slug": "pamuk-cam-tavan-avizesi",
+      "category": "avize",
+      "description": [
+        "Pamuk, yuvarlatılmış köşeleri ve düz alt yüzüyle ince bir kare opal cam avizedir. Üç ölçüsü yan yana da uyumlu durur.",
+        "Otel odası, ofis ve koridorlarda sade bir ana aydınlatma olarak kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/122024.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "22,5 × 22,5 × 8 cm",
+            "28,5 × 28,5 × 8,5 cm",
+            "35,5 × 35,5 × 9 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "22,5 × 22,5 × 8 cm, 28,5 × 28,5 × 8,5 cm, 35,5 × 35,5 × 9 cm"
+        ],
+        [
+          "Montaj",
+          "Tavana sıfır (sıva üstü)"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-kaval",
+      "name": "Kaval Cam Aplik",
+      "slug": "kaval-cam-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Kaval, duvara dik oturan yarım silindir opal camdan oluşur. Işık camın yüzünden yayılırken alt ve üst uçlarından da duvara çıkar.",
+        "Ayna yanlarında, koridorlarda ve merdiven duvarlarında kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/164003.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "12 × 28 × 7 cm",
+            "12 × 40 × 7 cm",
+            "12 × 54 × 7 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "12 × 28 × 7 cm, 12 × 40 × 7 cm, 12 × 54 × 7 cm"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-mekik",
+      "name": "Mekik Cam Aplik",
+      "slug": "mekik-cam-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Mekik, iki ucu incelen uzun oval camıyla dokuma mekiğini andıran zarif bir apliktir.",
+        "Koridor, yatak başı ve ayna kenarlarında tek ya da çift olarak kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/164006.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "11 × 28 × 9,5 cm",
+            "11 × 40 × 9,5 cm",
+            "11 × 54 × 9,5 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "11 × 28 × 9,5 cm, 11 × 40 × 9,5 cm, 11 × 54 × 9,5 cm"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-yelken",
+      "name": "Yelken Cam Aplik",
+      "slug": "yelken-cam-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Yelken, öne doğru kavislenen dikey dilimli opal camıyla rüzgâr dolu bir yelkeni hatırlatır. Dilimler ışıkta ince gölgeler oluşturur.",
+        "Otel koridorlarında, restoran duvarlarında ve giriş holünde kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/164008.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [
+        {
+          "name": "Ölçü",
+          "values": [
+            "10 × 24 × 7,5 cm",
+            "10 × 34 × 9 cm"
+          ]
+        }
+      ],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "10 × 24 × 7,5 cm, 10 × 34 × 9 cm"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ],
+        [
+          "Özelleştirme",
+          "Ölçü ve ışık rengi seçilir"
+        ]
+      ]
+    },
+    {
+      "key": "g-hilal",
+      "name": "Hilal Cam Aplik",
+      "slug": "hilal-cam-aplik",
+      "category": "duvar-aplikleri",
+      "description": [
+        "Hilal, üstü açık yarım kâse biçiminde opal bir cam apliktir. Işığın bir kısmı camdan süzülür, bir kısmı tavana yükselir.",
+        "Koridor, salon ve restoran duvarlarında dolaylı ışık vermek için kullanılır."
+      ],
+      "images": [
+        {
+          "file": "tools/data/ext-images/g/164009.jpg"
+        }
+      ],
+      "finishes": [],
+      "shades": [
+        "cam-opal"
+      ],
+      "kelvin": [
+        2700,
+        3000,
+        4000
+      ],
+      "options": [],
+      "specs": [
+        [
+          "Cam",
+          "Opal cam"
+        ],
+        [
+          "Kaide",
+          "Metal, elektrostatik toz boyalı"
+        ],
+        [
+          "Ölçüler",
+          "22,5 × 15 × 12,5 cm"
+        ],
+        [
+          "Montaj",
+          "Duvar"
+        ],
+        [
+          "Özelleştirme",
+          "Işık rengi seçilir"
+        ]
+      ]
+    }
+  ]
+}

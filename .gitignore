@@ -53,3 +53,6 @@ __pycache__/
 
 # external product images (re-downloadable)
 /tools/data/ext-images/
+
+# local only: this repository is public
+/tools/data/build-outdoor.mjs

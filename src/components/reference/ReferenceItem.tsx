@@ -41,7 +41,7 @@ export function ReferenceItem({ reference: r, page, priority }: ReferenceItemPro
           <div className="ref-copy">
             {r.logo?.asset && (
               <span className="ref-logo">
-                <SanityImage image={r.logo} alt={r.title} width={320} height={96} fit="max" sizes="180px" noBlur />
+                <SanityImage image={r.logo} alt={r.title} width={320} height={320} fit="max" sizes="180px" noBlur />
               </span>
             )}
             {paragraphs && (
