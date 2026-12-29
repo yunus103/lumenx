@@ -291,7 +291,7 @@ export const referencesPageQuery = groq`*[_type == "referencesPage"][0] {
 // A reference without a cover is shown by its logo alone.
 export const referenceListQuery = groq`*[_type == "clientReference" && (defined(cover.asset) || defined(logo.asset))] | order(order asc, _createdAt desc) {
   _id, title, "slug": slug.current, location, year, summary,
-  logo ${lightImageFields},
+  logo ${imageFields},
   cover ${imageFields},
   // filter before dereferencing: a filter after the projection turns every item into null
   "products": products[defined(@->slug.current)]->{ _id, name, slug, "cover": gallery[0] ${lightImageFields} },

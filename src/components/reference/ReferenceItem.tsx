@@ -15,6 +15,8 @@ export function ReferenceItem({ reference: r, page, priority }: ReferenceItemPro
   const headingId = `ref-${r._id}`;
   const paragraphs = r.summary?.split(/\n\s*\n/).filter(Boolean);
   const hasProducts = !!r.products?.length;
+  // SanityImage crops to width x height, so a logo has to ask for its own ratio
+  const logoRatio = r.logo?.asset?.metadata?.dimensions?.aspectRatio ?? 1;
 
   return (
     <article className="ref" id={r.slug} aria-labelledby={headingId}>
@@ -41,7 +43,7 @@ export function ReferenceItem({ reference: r, page, priority }: ReferenceItemPro
           <div className="ref-copy">
             {r.logo?.asset && (
               <span className="ref-logo">
-                <SanityImage image={r.logo} alt={r.title} width={320} height={320} fit="max" sizes="180px" noBlur />
+                <SanityImage image={r.logo} alt={r.title} width={320} height={Math.round(320 / logoRatio)} fit="max" sizes="180px" noBlur />
               </span>
             )}
             {paragraphs && (
